@@ -1,5 +1,5 @@
 /** Aggregates for the dashboard, progress page and dictionary. */
-import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
+import { and, desc, eq, ilike, isNull, or, sql } from "drizzle-orm";
 import type { DB } from "@/server/db";
 import * as s from "@/server/db/schema";
 import { SKILLS } from "@/content/types";
@@ -55,7 +55,7 @@ export async function lessonHistory(db: DB, userId: string, languageCode: string
 }
 
 /** Integrated dictionary over the verified course vocabulary (both directions). */
-export async function searchDictionary(db: DB, languageCode: string, q: string) {
+export async function searchDictionary(db: DB, languageCode: string, q: string, userId?: string) {
   const query = q.trim();
   if (!query) return [];
   const like = `%${query.replace(/[%_\\]/g, (c) => `\\${c}`)}%`;
@@ -66,6 +66,8 @@ export async function searchDictionary(db: DB, languageCode: string, q: string) 
     .where(
       and(
         eq(s.vocabItems.languageCode, languageCode),
+        // Course words, plus the learner's own saved words (never other learners').
+        userId ? or(isNull(s.vocabItems.ownerId), eq(s.vocabItems.ownerId, userId)) : isNull(s.vocabItems.ownerId),
         or(ilike(s.vocabItems.term, like), ilike(s.vocabItems.reading, like), sql`${s.vocabItems.translation}->>'it' ilike ${like}`),
       ),
     )

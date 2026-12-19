@@ -19,6 +19,10 @@ export const deReadings: ReadingDef[] = [
     subtitle: T("La giornata tipo di uno studente di Lipsia: verbi separabili e ordine delle parole."),
     genre: "narrative",
     source: { kind: "original" },
+    objectives: {
+      grammar: [T("Verbi separabili e parentesi verbale"), T("Posizione del verbo (V2) e inversione"), T("Accusativo con «anrufen»")],
+      comprehension: [T("Capire la routine quotidiana di una persona"), T("Trovare orari e luoghi nel testo")],
+    },
     paragraphs: [
       {
         text: "Jonas ist 22 Jahre alt und studiert Informatik in Leipzig. Er wohnt in einer WG mit zwei Freundinnen. Die Wohnung ist alt, aber sie ist hell und gemütlich.",
@@ -62,6 +66,10 @@ export const deReadings: ReadingDef[] = [
     subtitle: T("Un'email formale per segnalare un problema in casa: Perfekt, «weil» e «Sie»."),
     genre: "email",
     source: { kind: "original" },
+    objectives: {
+      grammar: [T("Perfekt con haben e sein"), T("Subordinate con «weil» e «dass» (verbo in fondo)"), T("Forma di cortesia «Sie» e formule della lettera formale")],
+      comprehension: [T("Capire scopo e richiesta di un'email formale"), T("Riconoscere il registro formale")],
+    },
     paragraphs: [
       {
         text: "Sehr geehrte Frau Hoffmann,\nich schreibe Ihnen, weil die Heizung in meiner Wohnung seit Montag nicht funktioniert. Ich habe schon zweimal versucht, Sie anzurufen, aber ich habe Sie leider nicht erreicht.",
@@ -107,6 +115,10 @@ export const deReadings: ReadingDef[] = [
     subtitle: T("Articolo sull'urbanistica di prossimità: passivo, Konjunktiv II e composti."),
     genre: "article",
     source: { kind: "original" },
+    objectives: {
+      grammar: [T("Passivo con «werden» (wird getestet, wurden umgewandelt)"), T("Konjunktiv I nel discorso indiretto (funktioniere, fehle) e Konjunktiv II per le ipotesi (wäre, hätten)"), T("Parole composte (Großstadt, Grünflächen)")],
+      comprehension: [T("Individuare problema, proposta e obiezioni"), T("Distinguere fatti e valutazioni dell'autore")],
+    },
     paragraphs: [
       {
         text: "Wer in einer Großstadt lebt, verbringt oft mehr als eine Stunde täglich im Verkehr. Stadtplaner diskutieren deshalb seit einigen Jahren über ein Modell, das in Paris als „Stadt der Viertelstunde“ bekannt geworden ist: Alles, was man für den Alltag braucht, soll innerhalb von fünfzehn Minuten zu Fuß oder mit dem Rad erreichbar sein.",
@@ -158,6 +170,10 @@ export const deReadings: ReadingDef[] = [
     subtitle: T("L'incipit di Kafka: la trasformazione di Gregor Samsa raccontata con calma burocratica."),
     genre: "literary",
     source: { kind: "public_domain", author: "Franz Kafka", work: "Die Verwandlung", year: 1915 },
+    objectives: {
+      grammar: [T("Präteritum narrativo (erwachte, fand, lag)"), T("Attributi participiali estesi (von bogenförmigen Versteifungen geteilten Bauch)"), T("Subordinate con «als» e «wenn», relativa con «dessen»")],
+      comprehension: [T("Cogliere il contrasto tra evento assurdo e tono calmo"), T("Inferire lo stato d'animo di Gregor")],
+    },
     paragraphs: [
       {
         text: "Als Gregor Samsa eines Morgens aus unruhigen Träumen erwachte, fand er sich in seinem Bett zu einem ungeheueren Ungeziefer verwandelt. Er lag auf seinem panzerartig harten Rücken und sah, wenn er den Kopf ein wenig hob, seinen gewölbten, braunen, von bogenförmigen Versteifungen geteilten Bauch, auf dessen Höhe sich die Bettdecke, zum gänzlichen Niedergleiten bereit, kaum noch erhalten konnte. Seine vielen, im Vergleich zu seinem sonstigen Umfang kläglich dünnen Beine flimmerten ihm hilflos vor den Augen.",

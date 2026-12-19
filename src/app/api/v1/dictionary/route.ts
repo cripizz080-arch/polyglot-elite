@@ -3,7 +3,7 @@ import { searchDictionary } from "@/server/services/dashboard";
 import { authed } from "@/server/http/handler";
 
 export const GET = authed(z.object({ lang: z.string().min(2).max(3), q: z.string().max(80) }), async ({ db, user, body }) => {
-  const rows = await searchDictionary(db, body.lang, body.q);
+  const rows = await searchDictionary(db, body.lang, body.q, user.id);
   return {
     results: rows.map(({ vocab, lesson }) => ({
       id: vocab.id,

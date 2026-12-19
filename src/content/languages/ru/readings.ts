@@ -20,6 +20,10 @@ export const ruReadings: ReadingDef[] = [
     subtitle: T("Ira presenta sé stessa e la sua famiglia: età, possesso e caso prepositivo."),
     genre: "narrative",
     source: { kind: "original" },
+    objectives: {
+      grammar: [T("Costruzione «у меня есть» per il possesso"), T("Caso prepositivo dopo «в» (в Казани, в парке)"), T("Età con «мне … лет»")],
+      comprehension: [T("Capire una presentazione personale"), T("Trovare informazioni sui membri della famiglia")],
+    },
     paragraphs: [
       {
         text: "Меня зовут Ира. Мне двадцать пять лет. Я живу в Казани и работаю в больнице. Я медсестра.",
@@ -65,6 +69,10 @@ export const ruReadings: ReadingDef[] = [
     subtitle: T("Il racconto di un fine settimana: l'aspetto verbale al passato."),
     genre: "blog",
     source: { kind: "original" },
+    objectives: {
+      grammar: [T("Aspetto perfettivo e imperfettivo al passato (читала / дочитала)"), T("Verbi di moto e prefissi (поехать, вернуться)"), T("Accordo del passato con il genere (спала, работала)")],
+      comprehension: [T("Ricostruire la sequenza degli eventi"), T("Distinguere azioni concluse e abitudini")],
+    },
     paragraphs: [
       {
         text: "В субботу утром я долго спала, потому что всю неделю много работала. Потом я позвонила подруге Наташе, и мы решили поехать за город.",
@@ -111,6 +119,10 @@ export const ruReadings: ReadingDef[] = [
     subtitle: T("Articolo di cultura: storia e significato della dacia per i russi."),
     genre: "article",
     source: { kind: "original" },
+    objectives: {
+      grammar: [T("Genitivo plurale dopo «из» e i numerali (тысячи машин)"), T("Frasi relative con «который»"), T("Strumentale con «с» (дом с участком)")],
+      comprehension: [T("Capire storia e funzione di un'istituzione culturale"), T("Distinguere informazioni storiche e opinioni")],
+    },
     paragraphs: [
       {
         text: "Летом в пятницу вечером из больших российских городов выезжают тысячи машин. Многие едут не на море, а на дачу: в небольшой загородный дом с участком земли, где часто есть огород.",
@@ -157,6 +169,10 @@ export const ruReadings: ReadingDef[] = [
     subtitle: T("L'incipit di Tolstoj: la famiglia Oblonskij nel caos."),
     genre: "literary",
     source: { kind: "public_domain", author: "Лев Толстой", work: "Анна Каренина", year: 1877 },
+    objectives: {
+      grammar: [T("Participi attivi (бывшею, сошедшиеся) e strumentale arcaico in -ею / -ою"), T("Ordine delle parole ed enfasi (Всё смешалось в доме Облонских)"), T("Comparativo con «более … чем»")],
+      comprehension: [T("Cogliere il senso della massima d'apertura"), T("Inferire il conflitto tra i personaggi")],
+    },
     paragraphs: [
       {
         text: "Все счастливые семьи похожи друг на друга, каждая несчастливая семья несчастлива по-своему.",

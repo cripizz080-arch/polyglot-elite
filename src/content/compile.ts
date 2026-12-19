@@ -60,6 +60,7 @@ export interface CompiledReading {
   subtitle: LocalizedText;
   genre: Reading["genre"];
   source: Reading["source"];
+  objectives: Reading["objectives"];
   paragraphs: Reading["paragraphs"];
   notes: Reading["notes"];
   /** Glossary entries with the id of the vocab_items row they were published as. */
@@ -260,6 +261,7 @@ export function compileCourse(def: CourseDef): CompiledCourse {
       subtitle: r.subtitle,
       genre: r.genre,
       source: r.source,
+      objectives: r.objectives,
       paragraphs: r.paragraphs,
       notes: r.notes,
       glossary,

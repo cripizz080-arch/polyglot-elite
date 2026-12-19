@@ -3,13 +3,15 @@
  * Refuses to publish content that fails validation. Rows removed from the source are
  * deleted; a release entry is recorded whenever the content checksum changes.
  */
-import { and, eq, inArray, notInArray, sql, desc } from "drizzle-orm";
+import { and, eq, inArray, isNull, notInArray, sql, desc } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import type { DB } from "@/server/db";
 import * as s from "@/server/db/schema";
 import { compileCourse } from "@/content/compile";
-import { validateCourse } from "@/content/validate";
+import { validateCourse, validateNlp } from "@/content/validate";
 import type { CourseDef } from "@/content/types";
+import { loadCourseNlp, readingProfile, type CourseNlp } from "@/content/nlp";
+import { readingHash } from "@/content/reading-hash";
 
 /** Builds `{ col: excluded.col }` for every non-key column, for ON CONFLICT DO UPDATE. */
 function excludedSet(table: PgTable, columns: string[]) {
@@ -17,10 +19,16 @@ function excludedSet(table: PgTable, columns: string[]) {
   return Object.fromEntries(columns.map((c) => [c, sql.raw(`excluded."${cfg[c]!.name}"`)]));
 }
 
-export async function publishCourse(db: DB, def: CourseDef): Promise<{ code: string; changed: boolean; stats: Record<string, number> }> {
+export async function publishCourse(
+  db: DB,
+  def: CourseDef,
+  nlp: CourseNlp | null = loadCourseNlp(def.code),
+): Promise<{ code: string; changed: boolean; stats: Record<string, number> }> {
   const c = compileCourse(def);
   const report = validateCourse(c);
+  report.errors.push(...validateNlp(c, nlp, readingHash).errors);
   if (report.errors.length) throw new Error(`Content for ${def.code} failed validation:\n- ${report.errors.join("\n- ")}`);
+  const textNlp = (id: string) => nlp?.texts[id.slice(`${def.code}.r.`.length)];
   const v = c.course.contentVersion;
   const code = c.course.code;
 
@@ -100,12 +108,32 @@ export async function publishCourse(db: DB, def: CourseDef): Promise<{ code: str
     if (c.readings.length)
       await tx
         .insert(s.readings)
-        .values(c.readings.map((r) => ({ ...r, languageCode: code, contentVersion: v })))
+        .values(
+          c.readings.map((r) => {
+            const a = textNlp(r.id)!;
+            return {
+              ...r,
+              languageCode: code,
+              profile: readingProfile(r.cefr as Exclude<typeof r.cefr, "A0">, r.wordCount, a.stats),
+              analysis: { title: a.title, paragraphs: a.paragraphs },
+              contentVersion: v,
+            };
+          }),
+        )
         .onConflictDoUpdate({
           target: s.readings.id,
-          set: excludedSet(s.readings, ["cefr", "title", "subtitle", "genre", "source", "paragraphs", "notes", "glossary", "questions", "wordCount", "position", "contentVersion"]),
+          set: excludedSet(s.readings, ["cefr", "title", "subtitle", "genre", "source", "objectives", "paragraphs", "notes", "glossary", "questions", "wordCount", "profile", "analysis", "position", "contentVersion"]),
         });
     await tx.delete(s.readings).where(and(eq(s.readings.languageCode, code), c.readings.length ? notInArray(s.readings.id, c.readings.map((r) => r.id)) : sql`true`));
+
+    // Dictionary data for the lemmas of the texts (Wiktionary), replaced as a whole.
+    const lexicon = Object.entries(nlp?.lexicon ?? {});
+    for (let i = 0; i < lexicon.length; i += 500)
+      await tx
+        .insert(s.lexiconEntries)
+        .values(lexicon.slice(i, i + 500).map(([lemma, data]) => ({ languageCode: code, lemma, data, contentVersion: v })))
+        .onConflictDoUpdate({ target: [s.lexiconEntries.languageCode, s.lexiconEntries.lemma], set: excludedSet(s.lexiconEntries, ["data", "contentVersion"]) });
+    await tx.delete(s.lexiconEntries).where(and(eq(s.lexiconEntries.languageCode, code), lexicon.length ? notInArray(s.lexiconEntries.lemma, lexicon.map(([l]) => l)) : sql`true`));
 
     // Remove rows that no longer exist in the source (children first).
     const lessonIds = c.lessons.map((l) => l.id);
@@ -117,7 +145,8 @@ export async function publishCourse(db: DB, def: CourseDef): Promise<{ code: str
       .innerJoin(s.levels, eq(s.modules.levelId, s.levels.id))
       .where(eq(s.levels.languageCode, code));
     await tx.delete(s.exercises).where(and(inArray(s.exercises.lessonId, langLessons), c.exercises.length ? notInArray(s.exercises.id, c.exercises.map((e) => e.id)) : sql`true`));
-    await tx.delete(s.vocabItems).where(and(eq(s.vocabItems.languageCode, code), c.vocab.length ? notInArray(s.vocabItems.id, c.vocab.map((w) => w.globalId)) : sql`true`));
+    // Personal words saved by learners are never touched by publishing.
+    await tx.delete(s.vocabItems).where(and(eq(s.vocabItems.languageCode, code), isNull(s.vocabItems.ownerId), c.vocab.length ? notInArray(s.vocabItems.id, c.vocab.map((w) => w.globalId)) : sql`true`));
     await tx.delete(s.placementItems).where(and(eq(s.placementItems.languageCode, code), c.placement.length ? notInArray(s.placementItems.id, c.placement.map((x) => x.id)) : sql`true`));
     if (lessonIds.length) await tx.delete(s.lessons).where(and(inArray(s.lessons.id, langLessons), notInArray(s.lessons.id, lessonIds)));
 

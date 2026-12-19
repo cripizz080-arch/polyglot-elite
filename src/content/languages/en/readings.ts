@@ -19,6 +19,10 @@ export const enReadings: ReadingDef[] = [
     subtitle: T("Un'email a un'amica: casa nuova, lavoro e un invito."),
     genre: "email",
     source: { kind: "original" },
+    objectives: {
+      grammar: [T("Presente di «to be» e presente semplice (I work, I start)"), T("«There is» e «can» per proporre qualcosa"), T("Aggettivi possessivi (my)")],
+      comprehension: [T("Capire lo scopo di un messaggio informale"), T("Trovare informazioni precise: luoghi, orari, persone")],
+    },
     paragraphs: [
       {
         text: "Hi Laura,\nHow are you? I am in my new flat in Manchester now. It is small, but it is very nice. It has a big window and a lot of light. My neighbours are friendly.",
@@ -62,6 +66,10 @@ export const enReadings: ReadingDef[] = [
     subtitle: T("Un racconto breve al passato: una sera sfortunata e un incontro inatteso."),
     genre: "narrative",
     source: { kind: "original" },
+    objectives: {
+      grammar: [T("Past simple regolare e irregolare (worked, left, ran)"), T("Past continuous per lo sfondo (it was raining)"), T("Connettivi narrativi (when, then, so, but)")],
+      comprehension: [T("Seguire l'ordine degli eventi in un racconto"), T("Dedurre lo stato d'animo del protagonista")],
+    },
     paragraphs: [
       {
         text: "Last Friday I worked late. When I left the office, it was dark and it was raining. I ran to the station, but I was too late: the last train left at 11:15, and it was 11:20.",
@@ -110,6 +118,10 @@ export const enReadings: ReadingDef[] = [
     subtitle: T("Articolo divulgativo sulla curva dell'oblio e sulla ripetizione dilazionata."),
     genre: "article",
     source: { kind: "original" },
+    objectives: {
+      grammar: [T("Past perfect (had learned) e passivo (is now known as)"), T("Terzo condizionale con inversione (Had Ebbinghaus been able…)"), T("Gerundio come soggetto (Reviewing works best…)")],
+      comprehension: [T("Distinguere tesi, dati ed esempi in un articolo divulgativo"), T("Spiegare un concetto con parole proprie")],
+    },
     paragraphs: [
       {
         text: "In the 1880s, the German psychologist Hermann Ebbinghaus spent years memorising lists of nonsense syllables and testing himself at different intervals. His results were striking: most of what he had learned disappeared within a day unless he reviewed it. The shape of that decline is now known as the forgetting curve.",
@@ -161,6 +173,10 @@ export const enReadings: ReadingDef[] = [
     subtitle: T("L'incipit del romanzo di Jane Austen: ironia, società e matrimonio."),
     genre: "literary",
     source: { kind: "public_domain", author: "Jane Austen", work: "Pride and Prejudice", year: 1813 },
+    objectives: {
+      grammar: [T("Sintassi della prosa ottocentesca: incisi e subordinate"), T("Present perfect nel dialogo (have you heard, has just been)"), T("Registro formale e ironia verbale")],
+      comprehension: [T("Cogliere l'ironia della frase d'apertura"), T("Inferire rapporti e caratteri dai dialoghi")],
+    },
     paragraphs: [
       {
         text: "It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.",

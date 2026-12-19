@@ -8,7 +8,8 @@
  *   answer to each question updates the learner model, so re-reading after the correction
  *   does not inflate the profile.
  */
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { randomUUID } from "node:crypto";
 import type { DB } from "@/server/db";
 import * as s from "@/server/db/schema";
 import type { Cefr } from "@/server/db/schema";
@@ -18,6 +19,7 @@ import { cefrIndex } from "@/content/cefr";
 import { describeAnswer, evaluate, type EvaluationResult } from "@/server/engine/evaluate";
 import { decodeAnswer, toPublic, type PublicExercise } from "@/server/engine/public-view";
 import { newCard } from "@/server/engine/fsrs";
+import { describeForm, headLemma, POS_IT, type AnalyzedToken, type LexiconData } from "@/lib/morphology";
 import { addActivity, recordError, updateSkill } from "./learner-model";
 import { getEnrollment, getLanguage, LearningError } from "./learning";
 
@@ -44,6 +46,7 @@ export async function listReadings(db: DB, user: User, languageCode: string) {
       genre: s.readings.genre,
       source: s.readings.source,
       wordCount: s.readings.wordCount,
+      profile: s.readings.profile,
       glossary: s.readings.glossary,
       firstScore: s.readingProgress.firstScore,
       bestScore: s.readingProgress.bestScore,
@@ -138,6 +141,9 @@ export async function getReading(db: DB, user: User, readingId: string) {
     ];
   });
 
+  const analysis = reading.analysis;
+  const words = analysis ? await wordData(db, user, reading.languageCode, [...analysis.title, ...analysis.paragraphs.flat()]) : { lexicon: {}, vocab: {} };
+
   const answered = await firstAndLastAnswers(db, user.id, reading.questions.map((q) => q.id));
   const progress = await db.query.readingProgress.findFirst({ where: and(eq(s.readingProgress.userId, user.id), eq(s.readingProgress.readingId, reading.id)) });
 
@@ -151,10 +157,20 @@ export async function getReading(db: DB, user: User, readingId: string) {
       genre: reading.genre,
       source: reading.source,
       wordCount: reading.wordCount,
+      profile: reading.profile,
+      objectives: {
+        grammar: reading.objectives.grammar.map((o) => o[nl] ?? o.it ?? ""),
+        comprehension: reading.objectives.comprehension.map((o) => o[nl] ?? o.it ?? ""),
+      },
       paragraphs: reading.paragraphs.map((p) => ({ text: p.text, translation: p.translation[nl] ?? p.translation.it ?? "" })),
       notes: reading.notes.map((n) => ({ anchor: n.anchor, kind: n.kind, note: n.note[nl] ?? n.note.it ?? "" })),
     },
     glossary,
+    analysis,
+    /** Wiktionary data by lemma, for the words of this text. */
+    lexicon: words.lexicon,
+    /** Course and personal dictionary entries by normalized lemma, for the words of this text. */
+    vocab: words.vocab,
     questions: reading.questions.map((q) => ({
       id: q.id,
       skill: q.skill,
@@ -273,7 +289,7 @@ export async function checkReadingAnswer(
 /** Adds a word (from a reading glossary or the course) to the learner's spaced repetition. */
 export async function saveWordForReview(db: DB, user: User, vocabId: string): Promise<{ added: boolean }> {
   const v = await db.query.vocabItems.findFirst({ where: eq(s.vocabItems.id, vocabId) });
-  if (!v) throw new LearningError("not_found", "Parola non trovata.");
+  if (!v || (v.ownerId && v.ownerId !== user.id)) throw new LearningError("not_found", "Parola non trovata.");
   const enrollment = await getEnrollment(db, user.id, v.languageCode);
   if (!enrollment) throw new LearningError("forbidden", "Iscriviti a questa lingua per salvarne le parole.");
   const inserted = await db
@@ -282,4 +298,168 @@ export async function saveWordForReview(db: DB, user: User, vocabId: string): Pr
     .onConflictDoNothing()
     .returning({ id: s.srsCards.id });
   return { added: inserted.length > 0 };
+}
+
+/* ───────────── Word analysis and personal words ───────────── */
+
+const ARTICLE = /^(the|a|an|to|el|la|los|las|lo|un|una|der|die|das|ein|eine)\s+/i;
+/** Normalizes a dictionary term or lemma for matching: no article, no stress marks, lower case. */
+export const lemmaKey = (term: string) => term.normalize("NFD").replace(/\u0301/g, "").normalize("NFC").toLocaleLowerCase().replace(ARTICLE, "").trim();
+
+export interface WordVocab {
+  id: string;
+  term: string;
+  reading: string | null;
+  translation: string;
+  partOfSpeech: string;
+  gender: string | null;
+  ipa: string | null;
+  notes: string | null;
+  example: string | null;
+  exampleTranslation: string | null;
+  details: (typeof s.vocabItems.$inferSelect)["details"];
+  personal: boolean;
+  saved: boolean;
+}
+
+/** Wiktionary entries and course / personal vocabulary for the lemmas of a set of tokens. */
+async function wordData(db: DB, user: User, languageCode: string, tokens: AnalyzedToken[]) {
+  const lemmas = [...new Set(tokens.flatMap((t) => [t.l, ...(t.k ? [t.k] : []), ...(t.alt ?? [])]))];
+  const lexRows = lemmas.length
+    ? await db
+        .select({ lemma: s.lexiconEntries.lemma, data: s.lexiconEntries.data })
+        .from(s.lexiconEntries)
+        .where(and(eq(s.lexiconEntries.languageCode, languageCode), inArray(s.lexiconEntries.lemma, lemmas)))
+    : [];
+  const lexicon: Record<string, LexiconData> = Object.fromEntries(lexRows.map((r) => [r.lemma, r.data]));
+
+  const keys = new Set(lemmas.map(lemmaKey));
+  const items = await db
+    .select()
+    .from(s.vocabItems)
+    .where(and(eq(s.vocabItems.languageCode, languageCode), or(isNull(s.vocabItems.ownerId), eq(s.vocabItems.ownerId, user.id))));
+  const matching = items.filter((v) => keys.has(lemmaKey(v.term)) || (v.reading && keys.has(lemmaKey(v.reading))));
+  const saved = await savedVocabIds(db, user.id, matching.map((v) => v.id));
+  const nl = user.nativeLanguage;
+  const vocab: Record<string, WordVocab[]> = {};
+  for (const v of matching) {
+    const key = keys.has(lemmaKey(v.term)) ? lemmaKey(v.term) : lemmaKey(v.reading!);
+    (vocab[key] ??= []).push({
+      id: v.id,
+      term: v.term,
+      reading: v.reading,
+      translation: v.translation[nl] ?? v.translation.it ?? "",
+      partOfSpeech: v.partOfSpeech,
+      gender: v.gender,
+      ipa: v.ipa,
+      notes: v.notes ? (v.notes[nl] ?? v.notes.it ?? null) : null,
+      example: v.example,
+      exampleTranslation: v.exampleTranslation ? (v.exampleTranslation[nl] ?? v.exampleTranslation.it ?? null) : null,
+      details: v.details,
+      personal: v.ownerId !== null,
+      saved: saved.has(v.id),
+    });
+  }
+  // Personal words first: they hold the learner's own meaning.
+  for (const list of Object.values(vocab)) list.sort((a, b) => Number(b.personal) - Number(a.personal));
+  return { lexicon, vocab };
+}
+
+/** UD part of speech -> the course's vocabulary part-of-speech names. */
+const UPOS_TO_VOCAB: Record<string, string> = {
+  NOUN: "noun", PROPN: "noun", VERB: "verb", AUX: "verb", ADJ: "adjective", ADV: "adverb", PRON: "pronoun",
+  DET: "article", ADP: "preposition", CCONJ: "conjunction", SCONJ: "conjunction", NUM: "number", INTJ: "interjection", PART: "particle",
+};
+const GENDER_FROM_UD: Record<string, string> = { Masc: "m", Fem: "f", Neut: "n" };
+
+function sentenceAround(text: string, start: number, end: number): string {
+  const before = text.slice(0, start);
+  const from = Math.max(before.lastIndexOf(". "), before.lastIndexOf("! "), before.lastIndexOf("? "), before.lastIndexOf("\n")) + 1;
+  const rest = text.slice(end);
+  const m = rest.search(/[.!?…](\s|$)|\n/);
+  const to = m === -1 ? text.length : end + m + 1;
+  return text.slice(from, to).trim();
+}
+
+/**
+ * Saves a word met in a text as a personal vocabulary item, with the meaning the learner
+ * worked out in that context and the sentence it came from, and adds it to spaced repetition.
+ * Saving the same lemma again updates the meaning and keeps the existing card.
+ */
+export async function savePersonalWord(
+  db: DB,
+  user: User,
+  input: { readingId: string; paragraph: number; start: number; meaning: string },
+): Promise<{ vocabId: string; created: boolean }> {
+  const reading = await db.query.readings.findFirst({ where: eq(s.readings.id, input.readingId) });
+  if (!reading || !reading.analysis) throw new LearningError("not_found", "Testo non trovato.");
+  const enrollment = await getEnrollment(db, user.id, reading.languageCode);
+  if (!enrollment) throw new LearningError("forbidden", "Iscriviti a questa lingua per salvarne le parole.");
+  const isTitle = input.paragraph === -1;
+  const tokens = isTitle ? reading.analysis.title : reading.analysis.paragraphs[input.paragraph];
+  const text = isTitle ? reading.title : reading.paragraphs[input.paragraph]?.text;
+  const token = tokens?.find((t) => t.s === input.start);
+  if (!token || text === undefined) throw new LearningError("invalid", "Parola non trovata nel testo.");
+  const meaning = input.meaning.trim();
+  if (!meaning) throw new LearningError("invalid", "Scrivi il significato della parola in questo contesto.");
+
+  const lemma = headLemma(token);
+  const lex = (await db.query.lexiconEntries.findFirst({ where: and(eq(s.lexiconEntries.languageCode, reading.languageCode), eq(s.lexiconEntries.lemma, lemma)) }))?.data;
+  const feats = Object.fromEntries((token.m ?? "").split("|").filter(Boolean).map((kv) => kv.split("=") as [string, string]));
+  const gender = token.p === "NOUN" && feats.Gender ? (GENDER_FROM_UD[feats.Gender] ?? null) : null;
+  const canon = lex?.pos.find((b) => b.canon)?.canon ?? null;
+  const form = token.k && !token.kp ? text.slice(token.s, token.e) : text.slice(token.s, token.e);
+  const context = {
+    source: "reading" as const,
+    readingId: reading.id,
+    readingTitle: reading.title,
+    sentence: sentenceAround(text, token.s, token.e),
+    form,
+    lemma,
+    analysis: [POS_IT[token.p] ?? token.p, describeForm(token, reading.languageCode)].filter(Boolean).join(", ") || null,
+  };
+
+  return db.transaction(async (tx) => {
+    const existing = (
+      await tx
+        .select()
+        .from(s.vocabItems)
+        .where(and(eq(s.vocabItems.ownerId, user.id), eq(s.vocabItems.languageCode, reading.languageCode)))
+    ).find((v) => lemmaKey(v.term) === lemmaKey(lemma));
+    let vocabId: string;
+    let created = false;
+    if (existing) {
+      vocabId = existing.id;
+      await tx.update(s.vocabItems).set({ translation: { it: meaning }, example: context.sentence, context }).where(eq(s.vocabItems.id, existing.id));
+    } else {
+      vocabId = `${reading.languageCode}.u.${randomUUID()}`;
+      created = true;
+      await tx.insert(s.vocabItems).values({
+        id: vocabId,
+        languageCode: reading.languageCode,
+        lessonId: null,
+        term: lemma,
+        reading: canon && canon !== lemma ? canon : null,
+        partOfSpeech: UPOS_TO_VOCAB[token.p] ?? "phrase",
+        gender,
+        translation: { it: meaning },
+        example: context.sentence,
+        exampleTranslation: null,
+        notes: null,
+        ipa: lex?.ipa ?? null,
+        details: null,
+        cefr: reading.cefr,
+        tags: ["personal", `reading:${reading.id}`],
+        contentVersion: reading.contentVersion,
+        origin: "personal",
+        ownerId: user.id,
+        context,
+      });
+    }
+    await tx
+      .insert(s.srsCards)
+      .values({ userId: user.id, languageCode: reading.languageCode, vocabItemId: vocabId, ...newCard(new Date()) })
+      .onConflictDoNothing();
+    return { vocabId, created };
+  });
 }

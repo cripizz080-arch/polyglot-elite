@@ -19,6 +19,10 @@ export const esReadings: ReadingDef[] = [
     subtitle: T("Lucía descrive il suo quartiere di Valencia e le sue abitudini."),
     genre: "narrative",
     source: { kind: "original" },
+    objectives: {
+      grammar: [T("Ser, estar e hay"), T("Presente dei verbi regolari e riflessivi"), T("Preposizioni di luogo")],
+      comprehension: [T("Capire la descrizione di un luogo"), T("Riconoscere abitudini e preferenze")],
+    },
     paragraphs: [
       {
         text: "Me llamo Lucía y vivo en Ruzafa, un barrio de Valencia. Mi piso está en una calle tranquila, cerca del mercado. Es pequeño, pero tiene un balcón con muchas plantas.",
@@ -63,6 +67,10 @@ export const esReadings: ReadingDef[] = [
     subtitle: T("Un post di viaggio al passato: indefinido e imperfetto a confronto."),
     genre: "blog",
     source: { kind: "original" },
+    objectives: {
+      grammar: [T("Pretérito indefinido e imperfecto a confronto"), T("Marcatori temporali del passato (el mes pasado, por la tarde, mientras)"), T("Perifrasi «tener que» ed «empezar a»")],
+      comprehension: [T("Ricostruire la sequenza di un viaggio"), T("Distinguere fatti e impressioni personali")],
+    },
     paragraphs: [
       {
         text: "El mes pasado mi novio y yo pasamos un fin de semana en Sevilla. Llegamos el viernes por la noche en tren. Hacía calor, aunque era octubre, y las calles del centro estaban llenas de gente.",
@@ -112,6 +120,10 @@ export const esReadings: ReadingDef[] = [
     subtitle: T("Articolo d'opinione sul lavoro da casa, con il congiuntivo in contesto."),
     genre: "article",
     source: { kind: "original" },
+    objectives: {
+      grammar: [T("Congiuntivo dopo consiglio, valutazione e opinione negata (recomiendan que, es importante que, no creo que)"), T("«Como si» + congiuntivo trapassato"), T("Connettivi argomentativi (sin embargo, también, tampoco)")],
+      comprehension: [T("Individuare la tesi e gli argomenti a favore e contro"), T("Riconoscere il punto di vista dell'autore")],
+    },
     paragraphs: [
       {
         text: "Desde 2020, millones de personas trabajan desde casa al menos un día a la semana. Para muchos, el cambio ha sido positivo: ya no pierden dos horas diarias en el transporte y pueden organizar su tiempo con más libertad.",
@@ -163,6 +175,10 @@ export const esReadings: ReadingDef[] = [
     subtitle: T("L'incipit di Cervantes: il ritratto dell'hidalgo prima della follia."),
     genre: "literary",
     source: { kind: "public_domain", author: "Miguel de Cervantes", work: "El ingenioso hidalgo don Quijote de la Mancha", year: 1605 },
+    objectives: {
+      grammar: [T("Lessico e ortografia del Siglo de Oro"), T("Periodi lunghi con subordinate in cascata"), T("Ironia e tono parodico")],
+      comprehension: [T("Ricostruire il ritratto del protagonista"), T("Cogliere la parodia dei romanzi cavallereschi")],
+    },
     paragraphs: [
       {
         text: "En un lugar de la Mancha, de cuyo nombre no quiero acordarme, no ha mucho tiempo que vivía un hidalgo de los de lanza en astillero, adarga antigua, rocín flaco y galgo corredor. Una olla de algo más vaca que carnero, salpicón las más noches, duelos y quebrantos los sábados, lentejas los viernes, algún palomino de añadidura los domingos, consumían las tres partes de su hacienda. […]",

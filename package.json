@@ -20,7 +20,9 @@
     "test:e2e": "playwright test --trace off",
     "reminders:send": "tsx --conditions=react-server scripts/send-reminders.ts",
     "db:backup": "tsx scripts/db-backup.ts",
-    "db:restore": "tsx scripts/db-restore.ts"
+    "db:restore": "tsx scripts/db-restore.ts",
+    "nlp:setup": "bash scripts/nlp/setup.sh",
+    "nlp:analyze": "mkdir -p .cache/nlp && tsx scripts/nlp/export-texts.ts .cache/nlp/texts.json && .venv-nlp/bin/python scripts/nlp/analyze.py .cache/nlp/texts.json .cache/wiktionary src/content/languages"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",

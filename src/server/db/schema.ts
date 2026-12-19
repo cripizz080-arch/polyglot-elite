@@ -24,6 +24,7 @@ import {
   uniqueIndex,
   index,
   date,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import type {
   LanguageConfig,
@@ -34,6 +35,7 @@ import type {
   VocabDetails,
 } from "@/content/types";
 import type { CompiledReading } from "@/content/compile";
+import type { LexiconData, ReadingAnalysis, ReadingProfile } from "@/content/nlp";
 
 /* ───────────────────────────── CONTENT ───────────────────────────── */
 
@@ -125,8 +127,43 @@ export const vocabItems = pgTable(
     cefr: text("cefr").$type<Cefr>().notNull(),
     tags: text("tags").array().notNull(),
     contentVersion: integer("content_version").notNull(),
+    /**
+     * "course": published content (lessons, reading glossaries).
+     * "personal": a word a learner saved from a text, with their own meaning; owned by them.
+     */
+    origin: text("origin").$type<"course" | "personal">().notNull().default("course"),
+    ownerId: uuid("owner_id").references((): AnyPgColumn => users.id, { onDelete: "cascade" }),
+    /** Where a personal word was met: text, sentence and lemma analysis. */
+    context: jsonb("context").$type<VocabContext>(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("vocab_lang_idx").on(t.languageCode), index("vocab_term_idx").on(t.term)],
+  (t) => [index("vocab_lang_idx").on(t.languageCode), index("vocab_term_idx").on(t.term), index("vocab_owner_idx").on(t.ownerId)],
+);
+
+export interface VocabContext {
+  source: "reading";
+  readingId: string;
+  readingTitle: string;
+  sentence: string;
+  /** Form met in the text and its analysis, e.g. "fängt … an" → anfangen, verb, 3rd sing. present. */
+  form: string;
+  lemma: string;
+  analysis: string | null;
+}
+
+/**
+ * Dictionary data for every lemma met in the Reading Studio, imported from Wiktionary
+ * (wiktextract, CC BY-SA 4.0) by scripts/nlp/analyze.py and published with the course.
+ */
+export const lexiconEntries = pgTable(
+  "lexicon_entries",
+  {
+    languageCode: text("language_code").notNull().references(() => languages.code),
+    lemma: text("lemma").notNull(),
+    data: jsonb("data").$type<LexiconData>().notNull(),
+    contentVersion: integer("content_version").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.languageCode, t.lemma] })],
 );
 
 export const exercises = pgTable(
@@ -178,6 +215,11 @@ export const readings = pgTable(
     glossary: jsonb("glossary").$type<CompiledReading["glossary"]>().notNull(),
     questions: jsonb("questions").$type<CompiledReading["questions"]>().notNull(),
     wordCount: integer("word_count").notNull(),
+    objectives: jsonb("objectives").$type<CompiledReading["objectives"]>().notNull().default({ grammar: [], comprehension: [] }),
+    /** Reading time and lexical profile, computed from the NLP analysis. */
+    profile: jsonb("profile").$type<ReadingProfile>(),
+    /** Lemma, part of speech and features of every word (title first, then each paragraph). */
+    analysis: jsonb("analysis").$type<ReadingAnalysis>(),
     position: integer("position").notNull(),
     contentVersion: integer("content_version").notNull(),
   },

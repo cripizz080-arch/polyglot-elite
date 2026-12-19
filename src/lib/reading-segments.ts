@@ -14,6 +14,8 @@ export interface Segment {
   gloss: number | null;
   /** Index into the notes, or null. */
   note: number | null;
+  /** Offset of the segment in the text (to find its morphological analysis). */
+  start: number;
 }
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -53,13 +55,13 @@ export function segmentText(text: string, glossForms: string[][], anchors: strin
       for (let k = last; k < until; ) {
         let e = k + 1;
         while (e < until && noteAt[offset + e] === noteAt[offset + k]) e++;
-        out.push({ text: chunk.slice(k, e), word: false, gloss: null, note: note(offset + k) });
+        out.push({ text: chunk.slice(k, e), word: false, gloss: null, note: note(offset + k), start: offset + k });
         k = e;
       }
     };
     for (const m of chunk.matchAll(WORD)) {
       emitGap(m.index);
-      out.push({ text: m[0], word: true, gloss: null, note: note(offset + m.index) });
+      out.push({ text: m[0], word: true, gloss: null, note: note(offset + m.index), start: offset + m.index });
       last = m.index + m[0].length;
     }
     emitGap(chunk.length);
@@ -70,7 +72,7 @@ export function segmentText(text: string, glossForms: string[][], anchors: strin
     let e = k + 1;
     if (glossAt[k] !== -1) {
       while (e < text.length && glossAt[e] === glossAt[k]) e++;
-      out.push({ text: text.slice(k, e), word: true, gloss: glossAt[k]!, note: note(k) });
+      out.push({ text: text.slice(k, e), word: true, gloss: glossAt[k]!, note: note(k), start: k });
     } else {
       while (e < text.length && glossAt[e] === -1) e++;
       pushPlain(text.slice(k, e), k);

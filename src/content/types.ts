@@ -292,7 +292,14 @@ export const readingSourceSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("original") }),
   /** Authentic text in the public domain (author died more than 70 years ago). */
   z.object({ kind: z.literal("public_domain"), author: z.string().min(1), work: z.string().min(1), year: z.number().int() }),
+  /** Authentic text under an open licence that allows reuse (e.g. CC BY 4.0): attribution is shown. */
+  z.object({ kind: z.literal("licensed"), author: z.string().min(1), work: z.string().min(1), year: z.number().int().optional(), license: z.string().min(1), url: z.string().url() }),
 ]);
+
+export const READING_GENRES = [
+  "narrative", "dialogue", "article", "email", "letter", "informative", "biography", "history",
+  "philosophy", "science", "literary", "argumentative", "essay", "interview", "blog",
+] as const;
 
 export const readingDefSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
@@ -301,8 +308,10 @@ export const readingDefSchema = z.object({
   title: z.string().min(1),
   /** Italian title / short description. */
   subtitle: localizedTextSchema,
-  genre: z.enum(["dialogue", "narrative", "article", "email", "essay", "literary", "interview", "blog"]),
+  genre: z.enum(READING_GENRES),
   source: readingSourceSchema,
+  /** What the text trains: grammar in context and comprehension skills (Italian, shown to the learner). */
+  objectives: z.object({ grammar: z.array(localizedTextSchema).min(1), comprehension: z.array(localizedTextSchema).min(1) }),
   /** Each paragraph: target-language text and its Italian translation (revealed on demand). */
   paragraphs: z.array(z.object({ text: z.string().min(1), translation: localizedTextSchema })).min(1),
   glossary: z.array(glossaryEntrySchema).min(3),

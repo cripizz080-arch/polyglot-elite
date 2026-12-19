@@ -1,13 +1,18 @@
 /** Validates every course: schema + pedagogical lint. Exits 1 on errors. */
 import { COURSES } from "@/content/registry";
 import { compileCourse } from "@/content/compile";
-import { validateCourse } from "@/content/validate";
+import { validateCourse, validateNlp } from "@/content/validate";
+import { loadCourseNlp } from "@/content/nlp";
+import { readingHash } from "@/content/reading-hash";
 
 let failed = false;
 for (const def of COURSES) {
   try {
     const compiled = compileCourse(def);
     const { errors, warnings } = validateCourse(compiled);
+    const nlpReport = validateNlp(compiled, loadCourseNlp(def.code), readingHash);
+    errors.push(...nlpReport.errors);
+    warnings.push(...nlpReport.warnings);
     const s = compiled.stats;
     console.log(`\n[${def.code}] ${def.status} v${def.contentVersion} · ${s.lessons} lessons · ${s.exercises} exercises (${s.authoredExercises} authored) · ${s.vocab} words · ${s.placementItems} placement items · ${s.readings} readings`);
     warnings.forEach((w) => console.log(`  ⚠ ${w}`));

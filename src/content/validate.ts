@@ -5,6 +5,7 @@
 import type { CompiledCourse } from "./compile";
 import { normalizeAnswer } from "@/lib/text";
 import { cefrIndex } from "./cefr";
+import type { CourseNlp } from "./nlp";
 
 export interface ValidationReport {
   errors: string[];
@@ -154,5 +155,33 @@ export function validateCourse(c: CompiledCourse): ValidationReport {
   }
   if (course.status !== "planned" && c.lessons.length === 0) errors.push(`${course.code}: status ${course.status} but no lessons`);
 
+  return { errors, warnings };
+}
+
+/**
+ * Checks the offline NLP analysis against the texts: every reading must have an analysis
+ * computed from its current wording (same hash), and every analysed lemma that is a content
+ * word should be in the lexicon. Re-run `npm run nlp:analyze` after editing a text.
+ */
+export function validateNlp(c: CompiledCourse, nlp: CourseNlp | null, hashOf: (r: CompiledCourse["readings"][number]) => string): ValidationReport {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  if (c.readings.length === 0) return { errors, warnings };
+  if (!nlp) {
+    errors.push(`${c.course.code}: no NLP analysis for the readings (run npm run nlp:analyze)`);
+    return { errors, warnings };
+  }
+  for (const r of c.readings) {
+    const local = r.id.slice(`${c.course.code}.r.`.length);
+    const a = nlp.texts[local];
+    if (!a) errors.push(`${r.id}: no NLP analysis (run npm run nlp:analyze)`);
+    else if (a.hash !== hashOf(r)) errors.push(`${r.id}: NLP analysis is out of date, the text changed (run npm run nlp:analyze)`);
+    else if (a.paragraphs.length !== r.paragraphs.length) errors.push(`${r.id}: NLP analysis has ${a.paragraphs.length} paragraphs, text has ${r.paragraphs.length}`);
+    else {
+      const uncertain = a.paragraphs.flat().filter((t) => t.c === 0).length;
+      const total = a.paragraphs.flat().length;
+      if (total && uncertain / total > 0.15) warnings.push(`${r.id}: ${Math.round((uncertain / total) * 100)}% of words have an uncertain analysis`);
+    }
+  }
   return { errors, warnings };
 }
