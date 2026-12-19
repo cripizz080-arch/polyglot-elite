@@ -21,7 +21,7 @@ Il percorso completo, lettura compresa, è verificato da un test end-to-end nel 
 
 ## Repository, backup e CI
 
-- Il codice è versionato con Git (primo commit il 19 dicembre 2026). `.env.local` e le chiavi non sono nel repository.
+- Il codice è su GitHub, repository **pubblico**: https://github.com/cripizz080-arch/polyglot-elite (ramo `main`). `.env.local` e le chiavi non sono nel repository; prima della pubblicazione tutta la cronologia è stata controllata per escludere segreti.
 - `npm run db:backup` e `npm run db:restore` salvano e ripristinano il database; procedura provata. Dettagli in [docs/OPERATIONS.md](docs/OPERATIONS.md).
 - `docker-compose.yml` avvia un PostgreSQL locale con dati persistenti.
 - GitHub Actions (`.github/workflows/ci.yml`) esegue a ogni push tutti i controlli: typecheck, lint, contenuti, test, build, end-to-end.
@@ -100,7 +100,7 @@ Dettagli e motivazioni in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 Programma «Polyglot Elite 2.0», in quest'ordine:
 
-1. Protezione del progetto: backup e CI fatti; il repository GitHub privato esiste ma questa sessione non ha ancora il permesso di scriverci (l'app GitHub di Claude va autorizzata sul repository).
+1. Protezione del progetto: fatta (repository GitHub, backup e ripristino provati, CI). Da verificare al primo push: l'esecuzione della CI su GitHub Actions.
 2. Reading Studio come biblioteca: metadati fatti (tempo di lettura, difficoltà lessicale, obiettivi, fonte e licenza); mancano i testi: oggi 4 per lingua, obiettivo 220 per lingua fino al C2.
 3. Motore morfologico: fatto. Prossimi passi: traduzione contestuale su richiesta con l'AI (solo con chiave, con cache), collocazioni da corpus.
 4. Listening Lab, Speaking Studio, Writing Lab, Examination Center.
