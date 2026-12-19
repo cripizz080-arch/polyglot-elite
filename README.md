@@ -14,6 +14,7 @@ Documentazione:
 | [docs/DATABASE.md](docs/DATABASE.md) | Schema dati e migrazioni |
 | [docs/AI_SYSTEM.md](docs/AI_SYSTEM.md) | Tutor AI: provider, configurazione, costi, limiti |
 | [docs/CONTENT_GUIDELINES.md](docs/CONTENT_GUIDELINES.md) | Come si scrivono, validano e pubblicano i contenuti, testi del Reading Studio compresi |
+| [docs/OPERATIONS.md](docs/OPERATIONS.md) | Database persistente, backup e ripristino, segreti, integrazione continua |
 
 ## Requisiti
 

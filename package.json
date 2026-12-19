@@ -18,7 +18,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test --trace off",
-    "reminders:send": "tsx --conditions=react-server scripts/send-reminders.ts"
+    "reminders:send": "tsx --conditions=react-server scripts/send-reminders.ts",
+    "db:backup": "tsx scripts/db-backup.ts",
+    "db:restore": "tsx scripts/db-restore.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",

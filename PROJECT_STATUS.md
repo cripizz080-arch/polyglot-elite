@@ -1,6 +1,6 @@
 # Stato del progetto
 
-Ultimo aggiornamento: 18 dicembre 2026. Questo file è la memoria del progetto tra una sessione di lavoro e l'altra: va aggiornato alla fine di ogni intervento.
+Ultimo aggiornamento: 19 dicembre 2026. Questo file è la memoria del progetto tra una sessione di lavoro e l'altra: va aggiornato alla fine di ogni intervento.
 
 ## In sintesi
 
@@ -18,6 +18,13 @@ Polyglot Elite è un'applicazione Next.js + PostgreSQL funzionante, con cui una 
 10. esportare i propri dati ed eliminare l'account.
 
 Il percorso completo, lettura compresa, è verificato da un test end-to-end nel browser (`tests/e2e/main-flow.spec.ts`).
+
+## Repository, backup e CI
+
+- Il codice è versionato con Git (primo commit il 19 dicembre 2026). `.env.local` e le chiavi non sono nel repository.
+- `npm run db:backup` e `npm run db:restore` salvano e ripristinano il database; procedura provata. Dettagli in [docs/OPERATIONS.md](docs/OPERATIONS.md).
+- `docker-compose.yml` avvia un PostgreSQL locale con dati persistenti.
+- GitHub Actions (`.github/workflows/ci.yml`) esegue a ogni push tutti i controlli: typecheck, lint, contenuti, test, build, end-to-end.
 
 ## Contenuti pubblicati
 
@@ -90,8 +97,11 @@ Dettagli e motivazioni in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Prossimi interventi
 
-1. Contenuti A2 per le quattro lingue (passato e futuro, descrizioni, testi brevi), con test di fine modulo.
-2. Più testi nel Reading Studio (almeno due per livello e lingua, fino al C2) e riconoscimento delle forme flesse nella ricerca al clic.
-3. Examination Center: esame di fine livello A1 con le quattro abilità e rubriche; tabella dei criteri di passaggio.
-4. Writing Lab: testi lunghi con revisione AI strutturata (originale, errori evidenziati, motivazioni, versione migliorata).
-5. Pannello di revisione dei contenuti con stato di validazione per esercizio.
+Programma «Polyglot Elite 2.0», in quest'ordine:
+
+1. Protezione del progetto: repository GitHub privato, backup, CI (in corso).
+2. Reading Studio come biblioteca: più testi per livello fino al C2, con metadati completi (tempo di lettura, difficoltà lessicale, obiettivi grammaticali e di comprensione, fonte e licenza).
+3. Motore morfologico: lemma, forma e analisi grammaticale della parola cliccata, con fallback quando l'analisi non è sicura.
+4. Listening Lab, Speaking Studio, Writing Lab, Examination Center.
+5. Motore adattivo esteso a tutti i laboratori e stima del livello basata sulla stabilità delle prestazioni.
+6. Contenuti A2 e oltre per il percorso a lezioni.
