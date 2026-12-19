@@ -251,7 +251,10 @@ export function WordPanel({
       />
 
       <p className="mt-6 text-xs leading-relaxed text-muted">
-        Analisi grammaticale automatica (spaCy), con i lemmi verificati sulle tabelle di flessione di Wiktionary. Definizioni e pronuncia: Wiktionary, licenza CC BY-SA 4.0.
+        {token.src === "review"
+          ? "Analisi grammaticale di questa parola rivista a mano dalla redazione del corso."
+          : "Analisi grammaticale automatica (spaCy), con i lemmi verificati sulle tabelle di flessione di Wiktionary."}{" "}
+        Definizioni e pronuncia: Wiktionary, licenza CC BY-SA 4.0.
       </p>
     </div>
   );

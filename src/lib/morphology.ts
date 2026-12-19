@@ -19,7 +19,7 @@ export interface AnalyzedToken {
   m?: string;
   /** Wiktionary inflection tags for this form, when they were used to check or correct the lemma */
   wt?: string[];
-  /** "wiktionary" when the lemma was corrected from Wiktionary's inflection tables */
+  /** "wiktionary" when the lemma was corrected from Wiktionary's inflection tables; "review" when a reviewer fixed it by hand (analysis-corrections.json) */
   src?: string;
   /** 0 when the analysis is uncertain (several possible lemmas, or lemma unknown to the dictionary) */
   c?: 0;
@@ -155,7 +155,7 @@ function tenseMood(f: Record<string, string>, lang: string): string | null {
 
 /** Italian description of a token's form, e.g. "3ª persona singolare, presente indicativo". */
 export function describeForm(t: AnalyzedToken, lang: string): string | null {
-  if (t.src === "wiktionary" && t.wt?.length) return describeWiktTags(t.wt);
+  if ((t.src === "wiktionary" || t.src === "review") && t.wt?.length) return describeWiktTags(t.wt);
   const f = feats(t.m);
   const parts: string[] = [];
   if (t.p === "VERB" || t.p === "AUX") {
@@ -197,7 +197,7 @@ const WIKT_TAG_IT: Record<string, string> = {
   strong: "declinazione forte", weak: "declinazione debole", mixed: "declinazione mista", definite: "determinato",
   indefinite: "indeterminato", short: "forma breve", animate: "animato", inanimate: "inanimato", "with-voseo": "voseo",
   vos: "vos", usted: "usted", ustedes: "ustedes", affirmative: "affermativo", negative: "negativo", reflexive: "riflessivo",
-  passive: "passivo", active: "attivo", "past-perfect": "trapassato", progressive: "progressivo", possessive: "possessivo",
+  passive: "passivo", active: "attivo", "with-enclitic": "con pronome enclitico", "past-perfect": "trapassato", progressive: "progressivo", possessive: "possessivo",
 };
 
 export function describeWiktTags(tags: string[]): string {

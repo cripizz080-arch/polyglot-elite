@@ -8,7 +8,7 @@
  */
 import { createHash } from "node:crypto";
 import { courseDefSchema, type Course, type CourseDef, type ExercisePayload, type LocalizedText, type Reading } from "./types";
-import { LEVEL_DIFFICULTY } from "./cefr";
+import { LEVEL_DIFFICULTY, cefrIndex } from "./cefr";
 import { seededRandom, shuffle } from "@/lib/text";
 import type { Cefr, Skill } from "@/server/db/schema";
 
@@ -247,7 +247,9 @@ export function compileCourse(def: CourseDef): CompiledCourse {
     });
   }
 
-  course.readings.forEach((r, position) => {
+  // The library is shown from the easiest level up; within a level the authored order is kept.
+  const readingsByLevel = [...course.readings].sort((a, b) => cefrIndex(a.cefr) - cefrIndex(b.cefr));
+  readingsByLevel.forEach((r, position) => {
     const rid = `${code}.r.${r.id}`;
     const glossary = r.glossary.map(({ match, ...g }) => {
       const vocabId = `${code}.rv.${r.id}.${g.id}`;

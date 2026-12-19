@@ -5,6 +5,7 @@ import { buildLevels } from "../../cefr";
 import { enPlacement } from "./placement";
 import { enTopics } from "./topics";
 import { enReadings } from "./readings";
+import { enLibrary } from "./library";
 
 const enA0: ModuleDef[] = [
   {
@@ -481,7 +482,7 @@ export const english: CourseDef = {
   },
   levels: buildLevels({ A0: enA0, A1: enA1 }),
   placement: enPlacement,
-  readings: enReadings,
+  readings: [...enReadings, ...enLibrary],
   topicLabels: enTopics,
 };
 

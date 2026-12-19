@@ -24,6 +24,19 @@ describe("course content quality gate", () => {
     }
   });
 
+  it("the reading library runs from A1 to C2 in level order, with unique ids", () => {
+    for (const def of COURSES.filter((d) => d.status === "available")) {
+      const c = compileCourse(def);
+      const levels = c.readings.map((r) => r.cefr);
+      for (const cefr of ["A1", "A2", "B1", "B2", "C1", "C2"]) expect(levels, `${def.code} ${cefr}`).toContain(cefr);
+      const order = ["A1", "A2", "B1", "B2", "C1", "C2"];
+      const idx = levels.map((l) => order.indexOf(l));
+      expect(idx, def.code).toEqual([...idx].sort((a, b) => a - b));
+      expect(c.readings.map((r) => r.position)).toEqual(c.readings.map((_, i) => i));
+      expect(new Set(c.readings.map((r) => r.id)).size).toBe(c.readings.length);
+    }
+  });
+
   it("compilation is deterministic (stable checksum)", () => {
     for (const def of COURSES) expect(compileCourse(def).checksum).toBe(compileCourse(def).checksum);
   });

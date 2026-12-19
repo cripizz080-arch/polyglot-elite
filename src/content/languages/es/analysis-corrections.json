@@ -1,0 +1,152 @@
+{
+ "about": "Hand-reviewed corrections applied by scripts/nlp/analyze.py on top of the automatic analysis. Each entry fixes every occurrence of the form in that reading.",
+ "corrections": [
+  {
+   "reading": "niebla",
+   "form": "palma",
+   "lemma": "palma",
+   "pos": "NOUN",
+   "tags": [
+    "feminine",
+    "singular"
+   ],
+   "note": "«con la mano palma abajo»: sostantivo, non il verbo «palmar»"
+  },
+  {
+   "reading": "niebla",
+   "form": "quedóse",
+   "lemma": "quedar",
+   "pos": "VERB",
+   "tags": [
+    "third-person",
+    "singular",
+    "preterite",
+    "indicative",
+    "reflexive",
+    "with-enclitic"
+   ],
+   "note": "enclisi arcaica: «quedóse» = «se quedó»"
+  },
+  {
+   "reading": "niebla",
+   "form": "augusta",
+   "lemma": "augusto",
+   "pos": "ADJ",
+   "tags": [
+    "feminine",
+    "singular"
+   ],
+   "note": "aggettivo («actitud … augusta»), gioco di parole con il nome Augusto"
+  },
+  {
+   "reading": "la-siesta",
+   "form": "es",
+   "lemma": "ser",
+   "pos": "AUX",
+   "tags": [
+    "third-person",
+    "singular",
+    "present",
+    "indicative"
+   ],
+   "note": "«es decir»: verbo «ser»"
+  },
+  {
+   "reading": "la-siesta",
+   "form": "duerme",
+   "lemma": "dormir",
+   "pos": "VERB",
+   "tags": [
+    "third-person",
+    "singular",
+    "present",
+    "indicative"
+   ],
+   "note": "verbo, non sostantivo"
+  },
+  {
+   "reading": "frida-kahlo",
+   "form": "pintada",
+   "lemma": "pintar",
+   "pos": "VERB",
+   "tags": [
+    "participle",
+    "feminine",
+    "singular"
+   ],
+   "note": "«una casa pintada de azul»: participio"
+  },
+  {
+   "reading": "turismo-masivo",
+   "form": "visitados",
+   "lemma": "visitar",
+   "pos": "VERB",
+   "tags": [
+    "participle",
+    "masculine",
+    "plural"
+   ],
+   "note": "«los barrios más visitados»: participio"
+  },
+  {
+   "reading": "turismo-masivo",
+   "form": "pensados",
+   "lemma": "pensar",
+   "pos": "VERB",
+   "tags": [
+    "participle",
+    "masculine",
+    "plural"
+   ],
+   "note": "«negocios pensados para…»: participio"
+  },
+  {
+   "reading": "turismo-masivo",
+   "form": "definitiva",
+   "lemma": "definitivo",
+   "pos": "ADJ",
+   "tags": [
+    "feminine",
+    "singular"
+   ],
+   "note": "nella locuzione «en definitiva»"
+  },
+  {
+   "reading": "un-idioma-muchas-voces",
+   "form": "note",
+   "lemma": "notar",
+   "pos": "VERB",
+   "tags": [
+    "third-person",
+    "singular",
+    "present",
+    "subjunctive"
+   ],
+   "note": "«aunque cada uno note»: congiuntivo"
+  },
+  {
+   "reading": "un-idioma-muchas-voces",
+   "form": "vosotros",
+   "lemma": "vosotros",
+   "pos": "PRON",
+   "tags": [
+    "second-person",
+    "plural",
+    "informal"
+   ],
+   "note": "pronome personale"
+  },
+  {
+   "reading": "un-idioma-muchas-voces",
+   "form": "vos",
+   "lemma": "vos",
+   "pos": "PRON",
+   "tags": [
+    "second-person",
+    "singular",
+    "vos"
+   ],
+   "note": "pronome del voseo"
+  }
+ ]
+}

@@ -6,6 +6,7 @@ import { ruA1 } from "./a1";
 import { ruPlacement } from "./placement";
 import { ruTopics } from "./topics";
 import { ruReadings } from "./readings";
+import { ruLibrary } from "./library";
 
 export const russian: CourseDef = {
   code: "ru",
@@ -50,6 +51,6 @@ export const russian: CourseDef = {
   },
   levels: buildLevels({ A0: ruA0, A1: ruA1 }),
   placement: ruPlacement,
-  readings: ruReadings,
+  readings: [...ruReadings, ...ruLibrary],
   topicLabels: ruTopics,
 };

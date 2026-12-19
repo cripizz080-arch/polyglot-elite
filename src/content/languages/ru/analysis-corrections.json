@@ -1,0 +1,180 @@
+{
+ "about": "Hand-reviewed corrections applied by scripts/nlp/analyze.py on top of the automatic analysis. Each entry fixes every occurrence of the form in that reading.",
+ "corrections": [
+  {
+   "reading": "pismo-iz-peterburga",
+   "form": "светло",
+   "lemma": "светло",
+   "pos": "ADV",
+   "tags": [],
+   "note": "predicativo impersonale: «на улице светло»"
+  },
+  {
+   "reading": "pismo-iz-peterburga",
+   "form": "набережным",
+   "lemma": "набережная",
+   "pos": "NOUN",
+   "tags": [
+    "dative",
+    "plural"
+   ],
+   "note": "«гуляют по набережным»: dativo plurale"
+  },
+  {
+   "reading": "pismo-iz-peterburga",
+   "form": "больше",
+   "lemma": "больше",
+   "pos": "ADV",
+   "tags": [
+    "comparative"
+   ],
+   "note": "«Больше всего» = più di tutto"
+  },
+  {
+   "reading": "pismo-iz-peterburga",
+   "form": "всего",
+   "lemma": "весь",
+   "pos": "DET",
+   "tags": [
+    "genitive",
+    "neuter",
+    "singular"
+   ],
+   "note": "«больше всего»: genitivo di «всё»"
+  },
+  {
+   "reading": "gagarin",
+   "form": "аэроклубе",
+   "lemma": "аэроклуб",
+   "pos": "NOUN",
+   "tags": [
+    "prepositional",
+    "singular"
+   ],
+   "note": "«в аэроклубе»: prepositivo"
+  },
+  {
+   "reading": "gagarin",
+   "form": "литейщика",
+   "lemma": "литейщик",
+   "pos": "NOUN",
+   "tags": [
+    "accusative",
+    "singular",
+    "animate"
+   ],
+   "note": "«учился на литейщика»"
+  },
+  {
+   "reading": "baykal",
+   "form": "живёт",
+   "lemma": "жить",
+   "pos": "VERB",
+   "tags": [
+    "third-person",
+    "singular",
+    "present",
+    "imperfective"
+   ],
+   "note": "verbo, non sostantivo"
+  },
+  {
+   "reading": "baykal",
+   "form": "одна",
+   "lemma": "один",
+   "pos": "NUM",
+   "tags": [
+    "feminine",
+    "nominative"
+   ],
+   "note": "«только одна — Ангара»"
+  },
+  {
+   "reading": "kirillitsa",
+   "form": "знакомое",
+   "lemma": "знакомый",
+   "pos": "ADJ",
+   "tags": [
+    "neuter",
+    "nominative",
+    "singular"
+   ],
+   "note": "aggettivo: «письмо, хорошо знакомое книжникам»"
+  },
+  {
+   "reading": "kirillitsa",
+   "form": "фиту",
+   "lemma": "фита",
+   "pos": "NOUN",
+   "tags": [
+    "accusative",
+    "singular"
+   ],
+   "note": "nome della lettera «ѳ»"
+  },
+  {
+   "reading": "kirillitsa",
+   "form": "сложившееся",
+   "lemma": "сложиться",
+   "pos": "VERB",
+   "tags": [
+    "participle",
+    "active",
+    "past",
+    "neuter",
+    "nominative"
+   ],
+   "note": "participio attivo passato di «сложиться»"
+  },
+  {
+   "reading": "kirillitsa",
+   "form": "всего",
+   "lemma": "весь",
+   "pos": "DET",
+   "tags": [
+    "genitive",
+    "neuter",
+    "singular"
+   ],
+   "note": "«скорее всего»: genitivo di «всё»"
+  },
+  {
+   "reading": "zapiski-iz-podpolya",
+   "form": "поврежу",
+   "lemma": "повредить",
+   "pos": "VERB",
+   "tags": [
+    "first-person",
+    "singular",
+    "future",
+    "perfective"
+   ],
+   "note": "futuro perfettivo"
+  },
+  {
+   "reading": "zapiski-iz-podpolya",
+   "form": "насолю",
+   "lemma": "насолить",
+   "pos": "VERB",
+   "tags": [
+    "first-person",
+    "singular",
+    "future",
+    "perfective"
+   ],
+   "note": "futuro perfettivo"
+  },
+  {
+   "reading": "zapiski-iz-podpolya",
+   "form": "её",
+   "lemma": "она",
+   "pos": "PRON",
+   "tags": [
+    "accusative",
+    "feminine",
+    "singular"
+   ],
+   "note": "«пускай же её ещё крепче болит»"
+  }
+ ]
+}

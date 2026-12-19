@@ -182,7 +182,12 @@ describe("next recommended reading", () => {
     expect((await nextRecommendedReading(db(), user.id, "es", "A2"))?.id).toBe("es.r.fin-de-semana-sevilla");
     expect((await nextRecommendedReading(db(), user.id, "es", null))?.id).toBe("es.r.mi-barrio");
     await db().insert(s.readingProgress).values({ userId: user.id, readingId: "es.r.fin-de-semana-sevilla", languageCode: "es", attempts: 1, firstScore: 1, bestScore: 1 });
+    // The library is ordered by level: the other A2 text comes before the B1 ones.
+    expect((await nextRecommendedReading(db(), user.id, "es", "A2"))?.id).toBe("es.r.frida-kahlo");
+    await db().insert(s.readingProgress).values({ userId: user.id, readingId: "es.r.frida-kahlo", languageCode: "es", attempts: 1, firstScore: 1, bestScore: 1 });
     expect((await nextRecommendedReading(db(), user.id, "es", "A2"))?.id).toBe("es.r.teletrabajo");
+    expect((await nextRecommendedReading(db(), user.id, "es", "C2"))?.id).toBe("es.r.niebla");
+    await db().insert(s.readingProgress).values({ userId: user.id, readingId: "es.r.niebla", languageCode: "es", attempts: 1, firstScore: 1, bestScore: 1 });
     expect(await nextRecommendedReading(db(), user.id, "es", "C2")).toBeNull();
   });
 });

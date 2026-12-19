@@ -178,7 +178,9 @@ def resolve_lemma(tok, entries, form_of):
         return (lem[:1].upper() + lem[1:]), 1, None, None
     spacy_lemma = plain(tok.lemma_ if tok.lang_ == "de" else tok.lemma_.lower())
     form = plain(tok.text).lower()
-    raw = form_of.get(form, [])
+    # A single token is never the inflected form of a multi-word entry ("садись, пожалуйста"), and
+    # a lone letter is not a form of anything (Wiktionary lists "С" under "азбука Брайля").
+    raw = [] if len(form) == 1 else [c for c in form_of.get(form, []) if " " not in c[0]]
     cands = [(lem, pos, tags) for lem, pos, tags in raw if compatible(upos, pos)]
 
     known = known_lemma(entries, spacy_lemma, upos)
@@ -299,6 +301,36 @@ def sentence_of(doc, start):
     return None
 
 
+def load_corrections(path):
+    """
+    Hand-reviewed corrections for tokens the automatic analysis gets wrong (archaic enclitics,
+    rare homographs in literary texts). Keyed by (reading id, lowercase surface form): every
+    occurrence of that form in that reading takes the reviewed lemma, part of speech and tags.
+    """
+    if not os.path.exists(path):
+        return {}
+    data = json.load(open(path, encoding="utf-8"))
+    return {(c["reading"], c["form"].lower()): c for c in data.get("corrections", [])}
+
+
+def apply_corrections(tokens, segment, reading_id, corrections, lang, applied):
+    for t in tokens:
+        c = corrections.get((reading_id, segment[t["s"]:t["e"]].lower()))
+        if not c:
+            continue
+        applied.add((reading_id, c["form"].lower()))
+        t["l"], t["p"], t["src"] = c["lemma"], c["pos"], "review"
+        for k in ("c", "alt", "m", "wt", "cp"):
+            t.pop(k, None)
+        if c.get("tags"):
+            t["wt"] = c["tags"]
+        z = wordfreq.zipf_frequency(c["lemma"], lang)
+        if z:
+            t["z"] = round(z, 2)
+        else:
+            t.pop("z", None)
+
+
 def main():
     texts_path, wikt_dir, out_root = sys.argv[1:4]
     only = set(sys.argv[4].split(",")) if len(sys.argv) > 4 else None
@@ -310,6 +342,8 @@ def main():
         print(f"[{lang}] loading model and Wiktionary…", flush=True)
         nlp = spacy.load(MODELS[lang])
         entries, form_of = load_wiktionary(os.path.join(wikt_dir, f"{lang}.jsonl.gz"))
+        corrections = load_corrections(os.path.join(out_root, lang, "analysis-corrections.json"))
+        applied = set()
         texts = {}
         examples = defaultdict(list)
         used = defaultdict(set)  # lemma -> UPOS seen
@@ -318,6 +352,8 @@ def main():
             segs = [r["title"], *r["paragraphs"]]
             docs = [merge_hyphenated(d, entries) for d in nlp.pipe(segs)]
             analyzed = [analyze_doc(d, lang, entries, form_of) for d in docs]
+            for seg, toks in zip(segs, analyzed):
+                apply_corrections(toks, seg, r["id"], corrections, lang, applied)
             content = [t for seg in analyzed[1:] for t in seg if t["p"] in CONTENT_POS and not t.get("kp")]
             zs = [t.get("z", 0) for t in content]
             stats = {
@@ -391,6 +427,9 @@ def main():
             json.dump({"generator": gen, "texts": texts}, f, ensure_ascii=False, separators=(",", ":"))
         with open(os.path.join(out_root, lang, "lexicon.json"), "w", encoding="utf-8") as f:
             json.dump({"generator": gen, "source": "Wiktionary (wiktextract), CC BY-SA 4.0", "entries": lexicon}, f, ensure_ascii=False, separators=(",", ":"))
+        unused = sorted(set(corrections) - applied)
+        if unused:
+            sys.exit(f"[{lang}] corrections that match no token: {unused}")
         covered = sum(1 for l in used if l in lexicon)
         print(f"[{lang}] {len(texts)} texts, {total} tokens, {low} flagged as uncertain ({low / max(total, 1):.1%}), lexicon {covered}/{len(used)} lemmas", flush=True)
 

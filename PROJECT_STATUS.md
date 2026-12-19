@@ -12,7 +12,7 @@ Polyglot Elite è un'applicazione Next.js + PostgreSQL funzionante, con cui una 
 4. seguire il percorso: teoria, esercizi interattivi corretti sul server con spiegazione, riepilogo di sessione;
 5. avanzare solo superando le lezioni (80% al primo tentativo);
 6. ripassare il lessico con FSRS e consultare il dizionario del corso;
-7. leggere testi graduati dall'A1 al C1 nel Reading Studio, con glossario al clic, analisi di qualsiasi parola nel contesto (forma base, forma grammaticale, significato, frequenza), salvataggio delle parole con il proprio significato, note, audio, traduzione su richiesta e domande di comprensione;
+7. leggere testi graduati dall'A1 al C2 nel Reading Studio (dieci per lingua, tra cui due testi autentici di pubblico dominio), con glossario al clic, analisi di qualsiasi parola nel contesto (forma base, forma grammaticale, significato, frequenza), salvataggio delle parole con il proprio significato, note, audio, traduzione su richiesta e domande di comprensione;
 8. vedere Knowledge Map, punti deboli, errori ricorrenti, analisi e suggerimenti motivati su cosa studiare;
 9. conversare con il tutor AI (se una chiave è configurata);
 10. esportare i propri dati ed eliminare l'account.
@@ -30,12 +30,12 @@ Il percorso completo, lettura compresa, è verificato da un test end-to-end nel 
 
 | Lingua | Lezioni | Esercizi (scritti a mano) | Parole (lezioni + glossari) | Item del test d'ingresso | Testi del Reading Studio |
 |---|---|---|---|---|---|
-| Inglese | 8 | 91 (62) | 80 | 31 | 4: A1, A2, B2, C1 (Austen) |
-| Spagnolo | 13 | 156 (103) | 118 | 32 | 4: A1, A2, B1, C1 (Cervantes) |
-| Tedesco | 10 | 122 (78) | 106 | 30 | 4: A1, A2, B2, C1 (Kafka) |
-| Russo | 9 | 115 (75) | 98 | 30 | 4: A1, A2, B1, C1 (Tolstoj) |
+| Inglese | 8 | 91 (62) | 139 | 31 | 10: 2 A1, 2 A2, 1 B1, 2 B2, 2 C1 (Austen), 1 C2 (Mill) |
+| Spagnolo | 13 | 156 (103) | 178 | 32 | 10: 2 A1, 2 A2, 2 B1, 1 B2, 2 C1 (Cervantes), 1 C2 (Unamuno) |
+| Tedesco | 10 | 122 (78) | 162 | 30 | 10: 2 A1, 2 A2, 2 B1, 1 B2, 2 C1 (Kafka), 1 C2 (Kant) |
+| Russo | 9 | 115 (75) | 166 | 30 | 10: 2 A1, 2 A2, 2 B1, 1 B2, 2 C1 (Tolstoj), 1 C2 (Dostoevskij) |
 
-Le lezioni coprono **A0 e A1**. I livelli A2–C2 hanno obiettivi «can do» definiti e compaiono nel percorso come «in preparazione». Il test d'ingresso contiene item fino al C2, quindi stima correttamente anche studenti avanzati. Uno studente intermedio o avanzato oggi trova, oltre al tutor e al ripasso, i testi del Reading Studio fino al C1 (quattro per lingua, tra cui un incipit letterario autentico di pubblico dominio), ma nessuna lezione sopra l'A1. Questo resta il limite principale del prodotto.
+Le lezioni coprono **A0 e A1**. I livelli A2–C2 hanno obiettivi «can do» definiti e compaiono nel percorso come «in preparazione». Il test d'ingresso contiene item fino al C2, quindi stima correttamente anche studenti avanzati. Uno studente intermedio o avanzato oggi trova, oltre al tutor e al ripasso, i testi del Reading Studio fino al C2 (dieci per lingua, tra cui due testi autentici di pubblico dominio), ma nessuna lezione sopra l'A1. Questo resta il limite principale del prodotto.
 
 ## Funzionalità completate e verificate
 
@@ -51,7 +51,7 @@ Le lezioni coprono **A0 e A1**. I livelli A2–C2 hanno obiettivi «can do» def
 | Knowledge Map a 6 stati basata sulle evidenze | completa | unit, integrazione |
 | Grammar Academy (consultazione per lingua, livello, unità) | completa per i contenuti esistenti | manuale nel browser |
 | Vocabulary Lab (ripasso, dizionario con IPA, forme, collocazioni, etimologia; archivio) | completo | manuale nel browser |
-| Analisi morfologica dei testi: lemma, categoria e forma nel testo di ogni parola (spaCy per lingua, lemmi verificati su Wiktionary), verbi separabili e phrasal verb uniti, composti tedeschi scomposti, analisi incerte segnalate; lessico Wiktionary con IPA, definizioni, sinonimi, contrari, esempi da altri testi; parole personali salvate con il significato nel contesto, private per utente | completa per i 16 testi | unit (`morphology`, `validateNlp`), integrazione (salvataggio, privacy, esportazione), e2e, screenshot desktop e mobile |
+| Analisi morfologica dei testi: lemma, categoria e forma nel testo di ogni parola (spaCy per lingua, lemmi verificati su Wiktionary), verbi separabili e phrasal verb uniti, composti tedeschi scomposti, analisi incerte segnalate; lessico Wiktionary con IPA, definizioni, sinonimi, contrari, esempi da altri testi; parole personali salvate con il significato nel contesto, private per utente | completa per i 40 testi, con correzioni riviste a mano (`analysis-corrections.json`) | unit (`morphology`, `validateNlp`), integrazione (salvataggio, privacy, esportazione), e2e, screenshot desktop e mobile |
 | Reading Studio: elenco calibrato sul livello (i+1), lettura assistita (glossario e frasi idiomatiche al clic, ricerca nel dizionario per le altre parole, note su grammatica, lessico, cultura e stile), audio per paragrafo e intero testo con voce lenta, traduzione su richiesta, aggiunta delle parole al ripasso, domande di comprensione corrette sul server (conta solo il primo tentativo), suggerimento nella panoramica | completo | unit (segmentazione, suggerimenti), integrazione, e2e, screenshot desktop, mobile e tema scuro |
 | AI Professor: 15 modalità, analisi degli errori in 10 categorie, memoria degli errori ricorrenti, limite giornaliero | completo; risposte reali richiedono una chiave | integrazione con provider finto |
 | Overview, Analytics, suggerimenti motivati | completi | unit (`recommend`), manuale |
@@ -59,7 +59,7 @@ Le lezioni coprono **A0 e A1**. I livelli A2–C2 hanno obiettivi «can do» def
 | GDPR: esportazione JSON, eliminazione account con password, consenso al microfono revocabile | complete | integrazione, e2e, browser |
 | Design system chiaro/scuro, responsive, tastiera cirillica a schermo | completo | screenshot desktop e mobile |
 
-Test: 105 test Vitest (unit e integrazione su PostgreSQL reale) e 1 test end-to-end Playwright. `typecheck`, `lint`, `content:validate` e `next build` passano.
+Test: 108 test Vitest (unit e integrazione su PostgreSQL reale) e 1 test end-to-end Playwright. `typecheck`, `lint`, `content:validate` e `next build` passano.
 
 ## Funzionalità non ancora sviluppate
 
@@ -82,8 +82,8 @@ Le sezioni che non esistono non compaiono nella navigazione: nessun pulsante por
 - Il riconoscimento vocale misura l'intelligibilità (il browser ha capito la frase?), non l'accuratezza fonetica: l'interfaccia lo dice esplicitamente.
 - Le spiegazioni sono scritte solo in italiano (`SUPPORTED_NATIVE_LANGUAGES`).
 - I promemoria email richiedono un job pianificato esterno: non esiste uno scheduler interno.
-- Analisi morfologica: è automatica e calcolata in anticipo, non in tempo reale. Parole incerte: inglese e spagnolo 0,2%, tedesco 1,6%, russo 2,9%; l'interfaccia le segnala con le alternative. Errori noti: alcune forme ambigue (tedesco «funktioniert», presente o participio) seguono la lettura di spaCy, che può sbagliare; il «Sie» di cortesia è segnalato come incerto. Le definizioni Wiktionary sono in inglese: traduzioni italiane per accezione esistono solo per l'inglese, per le altre lingue l'interfaccia lo dichiara e lo studente scrive il proprio significato. L'audio dei testi è la sintesi vocale del browser, non una registrazione di parlanti nativi.
-- Reading Studio: quattro testi per lingua sono pochi per un uso continuativo; le traduzioni italiane sono del corso.
+- Analisi morfologica: è automatica e calcolata in anticipo, non in tempo reale. Parole incerte: inglese e spagnolo 0,1%, tedesco 1,2%, russo 1,4%; l'interfaccia le segnala con le alternative. Le parole latine nel testo di Kant restano segnate come incerte. Gli errori trovati nella revisione a campione dei nuovi testi (forme arcaiche come «quedóse», omografi come «palma» letto come verbo) sono corretti a mano in `analysis-corrections.json`, ma la revisione non è stata fatta parola per parola: errori «sicuri» dell'analisi automatica possono restare. Errori noti: alcune forme ambigue (tedesco «funktioniert», presente o participio) seguono la lettura di spaCy, che può sbagliare; il «Sie» di cortesia è segnalato come incerto. Le definizioni Wiktionary sono in inglese: traduzioni italiane per accezione esistono solo per l'inglese, per le altre lingue l'interfaccia lo dichiara e lo studente scrive il proprio significato. L'audio dei testi è la sintesi vocale del browser, non una registrazione di parlanti nativi.
+- Reading Studio: dieci testi per lingua (40 in tutto) sono ancora lontani dall'obiettivo di 220 per lingua. Ogni testo è scritto e verificato a mano (traduzione, glossario, note, domande): ho preferito pochi testi curati a molti testi ripetitivi. Le traduzioni italiane sono del corso. I fatti dei testi informativi e biografici sono verificati sulle conoscenze generali, non su fonti citate nel testo.
 - Next.js rigenera `AGENTS.md` a ogni `next dev`: il file è versionato per tenere pulito l'albero di lavoro.
 
 ## Decisioni architetturali principali
@@ -100,8 +100,8 @@ Dettagli e motivazioni in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 Programma «Polyglot Elite 2.0», in quest'ordine:
 
-1. Protezione del progetto: fatta (repository GitHub, backup e ripristino provati, CI). Da verificare al primo push: l'esecuzione della CI su GitHub Actions.
-2. Reading Studio come biblioteca: metadati fatti (tempo di lettura, difficoltà lessicale, obiettivi, fonte e licenza); mancano i testi: oggi 4 per lingua, obiettivo 220 per lingua fino al C2.
+1. Protezione del progetto: fatta (repository GitHub, backup e ripristino provati, CI). CI su GitHub Actions verde.
+2. Reading Studio come biblioteca: metadati fatti; 10 testi per lingua dall'A1 al C2, con generi nuovi (dialogo, lettera, biografia, testo informativo, storico, scientifico, argomentativo, filosofico, letterario). Obiettivo 220 per lingua: mancano circa 210 testi per lingua, da scrivere a lotti con la stessa revisione.
 3. Motore morfologico: fatto. Prossimi passi: traduzione contestuale su richiesta con l'AI (solo con chiave, con cache), collocazioni da corpus.
 4. Listening Lab, Speaking Studio, Writing Lab, Examination Center.
 5. Motore adattivo esteso a tutti i laboratori e stima del livello basata sulla stabilità delle prestazioni.

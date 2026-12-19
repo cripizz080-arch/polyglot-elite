@@ -6,6 +6,7 @@ import { esA1 } from "./a1";
 import { esPlacement } from "./placement";
 import { esTopics } from "./topics";
 import { esReadings } from "./readings";
+import { esLibrary } from "./library";
 
 export const spanish: CourseDef = {
   code: "es",
@@ -35,6 +36,6 @@ export const spanish: CourseDef = {
   },
   levels: buildLevels({ A0: esA0, A1: esA1 }),
   placement: esPlacement,
-  readings: esReadings,
+  readings: [...esReadings, ...esLibrary],
   topicLabels: esTopics,
 };

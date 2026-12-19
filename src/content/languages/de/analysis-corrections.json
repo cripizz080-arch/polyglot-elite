@@ -1,0 +1,84 @@
+{
+ "about": "Hand-reviewed corrections applied by scripts/nlp/analyze.py on top of the automatic analysis. Each entry fixes every occurrence of the form in that reading.",
+ "corrections": [
+  {
+   "reading": "einstein",
+   "form": "ihm",
+   "lemma": "er",
+   "pos": "PRON",
+   "tags": [
+    "dative",
+    "masculine",
+    "singular"
+   ],
+   "note": "«Die Schule hat ihm nicht gefallen»: dativo di «er»"
+  },
+  {
+   "reading": "beim-baecker",
+   "form": "geschnitten",
+   "lemma": "schneiden",
+   "pos": "VERB",
+   "tags": [
+    "participle"
+   ],
+   "note": "Partizip II di «schneiden»"
+  },
+  {
+   "reading": "beim-baecker",
+   "form": "danke",
+   "lemma": "danke",
+   "pos": "INTJ",
+   "tags": [],
+   "note": "formula di ringraziamento"
+  },
+  {
+   "reading": "muelltrennung",
+   "form": "essensreste",
+   "lemma": "Essensrest",
+   "pos": "NOUN",
+   "tags": [
+    "plural"
+   ],
+   "note": "composto: das Essen + der Rest"
+  },
+  {
+   "reading": "mauerfall",
+   "form": "grenzsoldaten",
+   "lemma": "Grenzsoldat",
+   "pos": "NOUN",
+   "tags": [
+    "plural",
+    "dative"
+   ],
+   "note": "«die Grenzsoldaten»: plurale di «der Grenzsoldat»"
+  },
+  {
+   "reading": "mauerfall",
+   "form": "wiedervereinigt",
+   "lemma": "wiedervereinigen",
+   "pos": "VERB",
+   "tags": [
+    "participle"
+   ],
+   "note": "«war … wiedervereinigt»: participio con valore di stato"
+  },
+  {
+   "reading": "warum-wir-schlafen",
+   "form": "herz-kreislauf-erkrankungen",
+   "lemma": "Herz-Kreislauf-Erkrankung",
+   "pos": "NOUN",
+   "tags": [
+    "plural"
+   ],
+   "note": "composto con trattini"
+  },
+  {
+   "reading": "was-ist-aufklaerung",
+   "form": "selbstverschuldet",
+   "lemma": "selbstverschuldet",
+   "pos": "ADJ",
+   "tags": [],
+   "note": "aggettivo predicativo in prima posizione"
+  }
+ ]
+}

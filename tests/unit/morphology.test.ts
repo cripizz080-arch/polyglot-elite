@@ -2,6 +2,8 @@
  * Morphological analysis: Italian descriptions of forms, lemma matching, sentence extraction,
  * and the content check that keeps the published analysis in step with the texts.
  */
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { describeForm, frequencyLabel, headLemma, lemmaKey, sentenceAround, tokenAt, type AnalyzedToken } from "@/lib/morphology";
 import { validateNlp } from "@/content/validate";
@@ -95,3 +97,30 @@ describe("validateNlp", () => {
     expect(validateNlp(course, broken, readingHash).errors.some((e) => e.includes("outside the title"))).toBe(true);
   });
 });
+
+describe("hand-reviewed corrections", () => {
+  it("are applied by the analysis and described from their tags", async () => {
+    const analysis = (await import("@/content/languages/es/reading-analysis.json")).default as unknown as {
+      texts: Record<string, { paragraphs: AnalyzedToken[][] }>;
+    };
+    const tok = analysis.texts["niebla"]?.paragraphs[0]?.find((t) => t.l === "quedar");
+    expect(tok).toMatchObject({ p: "VERB", src: "review" });
+    expect(tok?.c).toBeUndefined();
+    expect(describeForm(tok!, "es")).toBe("3ª persona, singolare, pretérito indefinido, indicativo, riflessivo, con pronome enclitico");
+  });
+
+  it("every correction names a form that exists in its reading", () => {
+    for (const code of ["en", "es", "de", "ru"]) {
+      const file = path.join(process.cwd(), "src/content/languages", code, "analysis-corrections.json");
+      const corrections: { reading: string; form: string }[] = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")).corrections : [];
+      const def = COURSES.find((c) => c.code === code)!;
+      for (const c of corrections) {
+        const r = (def.readings ?? []).find((x) => x.id === c.reading);
+        expect(r, `${code} ${c.reading}`).toBeDefined();
+        const text = [r!.title, ...r!.paragraphs.map((p) => p.text)].join(" ").toLocaleLowerCase();
+        expect(text, `${code} ${c.reading} ${c.form}`).toContain(c.form.toLocaleLowerCase());
+      }
+    }
+  });
+});
+

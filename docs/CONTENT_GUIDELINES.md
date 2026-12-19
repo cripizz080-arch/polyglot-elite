@@ -121,11 +121,13 @@ Il primo comando crea l'ambiente Python (`.venv-nlp`) con i modelli spaCy e scar
 
 Come viene scelto il lemma: si tiene quello di spaCy se Wiktionary lo conosce con una categoria compatibile; altrimenti decidono le tabelle di flessione di Wiktionary, e se offrono più lemmi vince il più frequente (wordfreq) solo se lo è nettamente, altrimenti la parola è segnata come incerta con le alternative. Verbi separabili tedeschi e phrasal verb inglesi sono uniti; i composti tedeschi sono scomposti quando le parti sono nel dizionario.
 
+Correzioni riviste a mano: quando l'analisi automatica sbaglia (forme arcaiche come lo spagnolo «quedóse», omografi, parole che spaCy etichetta male), la correzione va in `src/content/languages/<lingua>/analysis-corrections.json` con testo, forma, lemma, categoria, tag e una nota sul perché. `nlp:analyze` la applica a ogni occorrenza della forma in quel testo, segna la parola come rivista (lo studente lo vede nel pannello) e si ferma se una correzione non trova più la sua forma. Per i testi nuovi, rivedere almeno le parole incerte e quelle il cui lemma è stato cambiato da Wiktionary.
+
 Licenze: i dati Wiktionary (CC BY-SA 4.0) sono attribuiti nell'interfaccia. Il modello spaCy spagnolo è GPL-3.0 ed è usato solo offline per generare i file, non è distribuito con l'applicazione.
 
 ## Fonti e testi autentici
 
-I testi delle lezioni e i testi originali del Reading Studio sono scritti per il corso. Testi autentici entrano solo in pubblico dominio (autore morto da più di 70 anni) o con licenza compatibile, con fonte registrata accanto al contenuto (`source`: autore, opera, anno; per testi sotto licenza `kind: "licensed"` con licenza e URL) e mostrata allo studente. Oggi i testi autentici sono gli incipit di *Pride and Prejudice* (1813), *Don Quijote* (1605, grafia modernizzata, omissioni segnate con […]), *Die Verwandlung* (1915) e *Anna Karenina* (1877, ortografia moderna). Le traduzioni italiane sono del corso, non di traduttori editi.
+I testi delle lezioni e i testi originali del Reading Studio sono scritti per il corso. Testi autentici entrano solo in pubblico dominio (autore morto da più di 70 anni) o con licenza compatibile, con fonte registrata accanto al contenuto (`source`: autore, opera, anno; per testi sotto licenza `kind: "licensed"` con licenza e URL) e mostrata allo studente. Oggi i testi autentici sono gli incipit di *Pride and Prejudice* (1813), *Don Quijote* (1605, grafia modernizzata, omissioni segnate con […]), *Die Verwandlung* (1915), *Anna Karenina* (1877, ortografia moderna), *Niebla* di Unamuno (1914), *Записки из подполья* di Dostoevskij (1864, con «ё»), l'inizio di *Was ist Aufklärung?* di Kant (1784, grafia moderna) e un passo del capitolo II di *On Liberty* di Mill (1859). Le traduzioni italiane sono del corso, non di traduttori editi.
 
 ## Revisione linguistica
 
