@@ -1,0 +1,560 @@
+/**
+ * POLYGLOT database schema (PostgreSQL, Drizzle ORM).
+ *
+ * Two families of tables:
+ *  1. CONTENT  — languages, levels, modules, units, lessons, exercises, vocabulary,
+ *                placement items. Authored in `src/content/**`, validated, then seeded.
+ *                Every content row carries the `contentVersion` it was published with.
+ *  2. LEARNER  — users, sessions, enrollments, progress, attempts, SRS cards, error
+ *                patterns, assessments, tutor conversations, daily activity.
+ *
+ * Adding a language never requires a schema change: language-specific rules live in
+ * `languages.config` (jsonb) and in the course content itself.
+ */
+import {
+  pgTable,
+  text,
+  integer,
+  boolean,
+  timestamp,
+  jsonb,
+  real,
+  uuid,
+  primaryKey,
+  uniqueIndex,
+  index,
+  date,
+} from "drizzle-orm/pg-core";
+import type {
+  LanguageConfig,
+  LocalizedText,
+  ExercisePayload,
+  ExplanationBlock,
+  CanDo,
+  VocabDetails,
+} from "@/content/types";
+import type { CompiledReading } from "@/content/compile";
+
+/* ───────────────────────────── CONTENT ───────────────────────────── */
+
+export const languages = pgTable("languages", {
+  code: text("code").primaryKey(), // BCP-47 primary subtag, e.g. "es", "ja", "ar"
+  name: jsonb("name").$type<LocalizedText>().notNull(),
+  nativeName: text("native_name").notNull(),
+  status: text("status").$type<"available" | "beta" | "planned">().notNull(),
+  config: jsonb("config").$type<LanguageConfig>().notNull(),
+  contentVersion: integer("content_version").notNull().default(0),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Audit trail of published content releases (content is versioned per language). */
+export const contentReleases = pgTable("content_releases", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  languageCode: text("language_code").notNull().references(() => languages.code),
+  version: integer("version").notNull(),
+  checksum: text("checksum").notNull(),
+  stats: jsonb("stats").$type<Record<string, number>>().notNull(),
+  publishedAt: timestamp("published_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const levels = pgTable(
+  "levels",
+  {
+    id: text("id").primaryKey(), // e.g. "es.A0"
+    languageCode: text("language_code").notNull().references(() => languages.code),
+    cefr: text("cefr").$type<Cefr>().notNull(),
+    title: jsonb("title").$type<LocalizedText>().notNull(),
+    description: jsonb("description").$type<LocalizedText>().notNull(),
+    canDo: jsonb("can_do").$type<CanDo[]>().notNull(),
+    position: integer("position").notNull(),
+    contentVersion: integer("content_version").notNull(),
+  },
+  (t) => [index("levels_lang_idx").on(t.languageCode)],
+);
+
+export const modules = pgTable("modules", {
+  id: text("id").primaryKey(),
+  levelId: text("level_id").notNull().references(() => levels.id, { onDelete: "cascade" }),
+  title: jsonb("title").$type<LocalizedText>().notNull(),
+  description: jsonb("description").$type<LocalizedText>().notNull(),
+  position: integer("position").notNull(),
+  contentVersion: integer("content_version").notNull(),
+});
+
+export const units = pgTable("units", {
+  id: text("id").primaryKey(),
+  moduleId: text("module_id").notNull().references(() => modules.id, { onDelete: "cascade" }),
+  title: jsonb("title").$type<LocalizedText>().notNull(),
+  goal: jsonb("goal").$type<LocalizedText>().notNull(),
+  position: integer("position").notNull(),
+  contentVersion: integer("content_version").notNull(),
+});
+
+export const lessons = pgTable("lessons", {
+  id: text("id").primaryKey(),
+  unitId: text("unit_id").notNull().references(() => units.id, { onDelete: "cascade" }),
+  kind: text("kind").$type<"lesson" | "unit_test">().notNull(),
+  title: jsonb("title").$type<LocalizedText>().notNull(),
+  objectives: jsonb("objectives").$type<LocalizedText[]>().notNull(),
+  explanation: jsonb("explanation").$type<ExplanationBlock[]>().notNull(),
+  skills: text("skills").array().$type<Skill[]>().notNull(),
+  passThreshold: real("pass_threshold").notNull(),
+  position: integer("position").notNull(),
+  /** Global order inside the language course (used for sequential unlocking). */
+  courseOrder: integer("course_order").notNull(),
+  estimatedMinutes: integer("estimated_minutes").notNull(),
+  contentVersion: integer("content_version").notNull(),
+});
+
+export const vocabItems = pgTable(
+  "vocab_items",
+  {
+    id: text("id").primaryKey(), // e.g. "es.v.hola"
+    languageCode: text("language_code").notNull().references(() => languages.code),
+    lessonId: text("lesson_id").references(() => lessons.id, { onDelete: "set null" }),
+    term: text("term").notNull(),
+    reading: text("reading"), // kana / pinyin / transliteration when relevant
+    partOfSpeech: text("part_of_speech").notNull(),
+    gender: text("gender"),
+    translation: jsonb("translation").$type<LocalizedText>().notNull(),
+    example: text("example"),
+    exampleTranslation: jsonb("example_translation").$type<LocalizedText>(),
+    notes: jsonb("notes").$type<LocalizedText>(),
+    ipa: text("ipa"),
+    details: jsonb("details").$type<VocabDetails>(),
+    cefr: text("cefr").$type<Cefr>().notNull(),
+    tags: text("tags").array().notNull(),
+    contentVersion: integer("content_version").notNull(),
+  },
+  (t) => [index("vocab_lang_idx").on(t.languageCode), index("vocab_term_idx").on(t.term)],
+);
+
+export const exercises = pgTable(
+  "exercises",
+  {
+    id: text("id").primaryKey(),
+    lessonId: text("lesson_id").notNull().references(() => lessons.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    skill: text("skill").$type<Skill>().notNull(),
+    cefr: text("cefr").$type<Cefr>().notNull(),
+    topics: text("topics").array().notNull(),
+    /** Full payload INCLUDING solution. Never sent to the client as is. */
+    payload: jsonb("payload").$type<ExercisePayload>().notNull(),
+    /** "authored" = written and reviewed by a human; "generated" = derived deterministically from verified vocabulary. */
+    origin: text("origin").$type<"authored" | "generated">().notNull(),
+    contentVersion: integer("content_version").notNull(),
+  },
+  (t) => [index("exercises_lesson_idx").on(t.lessonId)],
+);
+
+export const placementItems = pgTable(
+  "placement_items",
+  {
+    id: text("id").primaryKey(),
+    languageCode: text("language_code").notNull().references(() => languages.code),
+    cefr: text("cefr").$type<Cefr>().notNull(),
+    skill: text("skill").$type<Skill>().notNull(),
+    /** Rasch difficulty (logits). */
+    difficulty: real("difficulty").notNull(),
+    payload: jsonb("payload").$type<ExercisePayload>().notNull(),
+    contentVersion: integer("content_version").notNull(),
+  },
+  (t) => [index("placement_lang_idx").on(t.languageCode)],
+);
+
+/** Graded texts of the Reading Studio. `questions` holds full payloads INCLUDING solutions. */
+export const readings = pgTable(
+  "readings",
+  {
+    id: text("id").primaryKey(),
+    languageCode: text("language_code").notNull().references(() => languages.code),
+    cefr: text("cefr").$type<Cefr>().notNull(),
+    title: text("title").notNull(),
+    subtitle: jsonb("subtitle").$type<LocalizedText>().notNull(),
+    genre: text("genre").$type<CompiledReading["genre"]>().notNull(),
+    source: jsonb("source").$type<CompiledReading["source"]>().notNull(),
+    paragraphs: jsonb("paragraphs").$type<CompiledReading["paragraphs"]>().notNull(),
+    notes: jsonb("notes").$type<CompiledReading["notes"]>().notNull(),
+    glossary: jsonb("glossary").$type<CompiledReading["glossary"]>().notNull(),
+    questions: jsonb("questions").$type<CompiledReading["questions"]>().notNull(),
+    wordCount: integer("word_count").notNull(),
+    position: integer("position").notNull(),
+    contentVersion: integer("content_version").notNull(),
+  },
+  (t) => [index("readings_lang_idx").on(t.languageCode)],
+);
+
+/* ───────────────────────────── LEARNER ───────────────────────────── */
+
+/** Reading Studio: comprehension results per text. */
+export const readingProgress = pgTable(
+  "reading_progress",
+  {
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    readingId: text("reading_id").notNull().references(() => readings.id, { onDelete: "cascade" }),
+    languageCode: text("language_code").notNull(),
+    attempts: integer("attempts").notNull().default(0),
+    /** First-attempt comprehension score (0..1): the one that counts for the learner model. */
+    firstScore: real("first_score").notNull(),
+    bestScore: real("best_score").notNull(),
+    completedAt: timestamp("completed_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.readingId] })],
+);
+
+export const users = pgTable("users", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  email: text("email").notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  displayName: text("display_name").notNull(),
+  nativeLanguage: text("native_language").notNull().default("it"),
+  dailyGoalXp: integer("daily_goal_xp").notNull().default(30),
+  pace: text("pace").$type<"relaxed" | "regular" | "intensive">().notNull().default("regular"),
+  timezone: text("timezone").notNull().default("Europe/Rome"),
+  reminderEnabled: boolean("reminder_enabled").notNull().default(false),
+  reminderTime: text("reminder_time").notNull().default("19:00"),
+  activeLanguage: text("active_language"),
+  /** When the learner agreed to microphone use for speech recognition (null = not given or withdrawn). */
+  voiceConsentAt: timestamp("voice_consent_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const sessions = pgTable(
+  "sessions",
+  {
+    id: text("id").primaryKey(), // sha256(token) — the raw token only lives in the cookie
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("sessions_user_idx").on(t.userId)],
+);
+
+export const passwordResetTokens = pgTable("password_reset_tokens", {
+  id: text("id").primaryKey(), // sha256(token)
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true }),
+});
+
+/** Failed login attempts, for brute-force throttling. */
+export const authThrottle = pgTable("auth_throttle", {
+  key: text("key").primaryKey(),
+  failures: integer("failures").notNull().default(0),
+  lockedUntil: timestamp("locked_until", { withTimezone: true }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const enrollments = pgTable(
+  "enrollments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    languageCode: text("language_code").notNull().references(() => languages.code),
+    /** Level estimated by the app (placement + course evidence). NOT an official certification. */
+    estimatedLevel: text("estimated_level").$type<Cefr>(),
+    placementStatus: text("placement_status").$type<"pending" | "completed" | "skipped">().notNull().default("pending"),
+    xp: integer("xp").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("enrollments_user_lang_uq").on(t.userId, t.languageCode)],
+);
+
+export const placementSessions = pgTable("placement_sessions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  languageCode: text("language_code").notNull().references(() => languages.code),
+  status: text("status").$type<"active" | "completed" | "abandoned">().notNull().default("active"),
+  responses: jsonb("responses").$type<PlacementResponse[]>().notNull().default([]),
+  currentItemId: text("current_item_id"),
+  result: jsonb("result").$type<PlacementResult>(),
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+  completedAt: timestamp("completed_at", { withTimezone: true }),
+});
+
+export const lessonProgress = pgTable(
+  "lesson_progress",
+  {
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    lessonId: text("lesson_id").notNull().references(() => lessons.id, { onDelete: "cascade" }),
+    status: text("status").$type<"in_progress" | "completed">().notNull(),
+    bestScore: real("best_score").notNull().default(0),
+    attempts: integer("attempts").notNull().default(0),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.lessonId] })],
+);
+
+export const lessonAttempts = pgTable(
+  "lesson_attempts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    /** Null for cross-lesson sessions (weak-point remediation). */
+    lessonId: text("lesson_id").references(() => lessons.id, { onDelete: "cascade" }),
+    languageCode: text("language_code").notNull(),
+    mode: text("mode").$type<"lesson" | "weak_points">().notNull().default("lesson"),
+    /** Exercises served in this session, in order (answers to other exercises are rejected). */
+    exerciseIds: text("exercise_ids").array().notNull(),
+    /** Topics targeted by a remediation session. */
+    focusTopics: text("focus_topics").array().notNull().default([]),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    score: real("score"),
+    passed: boolean("passed"),
+  },
+  (t) => [index("lesson_attempts_user_idx").on(t.userId)],
+);
+
+export const exerciseAttempts = pgTable(
+  "exercise_attempts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    lessonAttemptId: uuid("lesson_attempt_id").references(() => lessonAttempts.id, { onDelete: "cascade" }),
+    exerciseId: text("exercise_id").notNull(),
+    languageCode: text("language_code").notNull(),
+    skill: text("skill").$type<Skill>().notNull(),
+    answer: jsonb("answer").notNull(),
+    verdict: text("verdict").$type<Verdict>().notNull(),
+    score: real("score").notNull(),
+    errorType: text("error_type").$type<ErrorType>(),
+    topics: text("topics").array().notNull(),
+    responseMs: integer("response_ms"),
+    /** First answer of this exercise inside the attempt (re-tries of mistakes do not count for the score). */
+    firstTry: boolean("first_try").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("exercise_attempts_user_idx").on(t.userId, t.createdAt), index("exercise_attempts_la_idx").on(t.lessonAttemptId)],
+);
+
+/** Rolling mastery per skill (exponential moving average, 0..1). */
+export const skillScores = pgTable(
+  "skill_scores",
+  {
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    languageCode: text("language_code").notNull(),
+    skill: text("skill").$type<Skill>().notNull(),
+    score: real("score").notNull(),
+    evidence: integer("evidence").notNull().default(0),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.languageCode, t.skill] })],
+);
+
+/** Mastery per linguistic topic (e.g. "es.grammar.ser-estar"); drives weak-point remediation. */
+export const topicMastery = pgTable(
+  "topic_mastery",
+  {
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    languageCode: text("language_code").notNull(),
+    topic: text("topic").notNull(),
+    mastery: real("mastery").notNull(),
+    correct: integer("correct").notNull().default(0),
+    total: integer("total").notNull().default(0),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.languageCode, t.topic] })],
+);
+
+/** Recurring errors (aggregated by type + topic) — read by the AI tutor and the dashboard. */
+export const errorPatterns = pgTable(
+  "error_patterns",
+  {
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    languageCode: text("language_code").notNull(),
+    errorType: text("error_type").$type<ErrorType>().notNull(),
+    topic: text("topic").notNull(),
+    occurrences: integer("occurrences").notNull().default(0),
+    lastExample: jsonb("last_example").$type<{ given: string; expected: string }>(),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.languageCode, t.errorType, t.topic] })],
+);
+
+export const srsCards = pgTable(
+  "srs_cards",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    languageCode: text("language_code").notNull(),
+    vocabItemId: text("vocab_item_id").notNull().references(() => vocabItems.id, { onDelete: "cascade" }),
+    state: text("state").$type<SrsState>().notNull().default("new"),
+    stability: real("stability").notNull().default(0),
+    difficulty: real("difficulty").notNull().default(0),
+    due: timestamp("due", { withTimezone: true }).notNull().defaultNow(),
+    lastReview: timestamp("last_review", { withTimezone: true }),
+    reps: integer("reps").notNull().default(0),
+    lapses: integer("lapses").notNull().default(0),
+    suspended: boolean("suspended").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("srs_user_vocab_uq").on(t.userId, t.vocabItemId), index("srs_due_idx").on(t.userId, t.languageCode, t.due)],
+);
+
+export const srsReviews = pgTable("srs_reviews", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  cardId: uuid("card_id").notNull().references(() => srsCards.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  rating: integer("rating").notNull(), // 1 again, 2 hard, 3 good, 4 easy
+  mode: text("mode").$type<"recognition" | "production">().notNull(),
+  elapsedDays: real("elapsed_days").notNull(),
+  scheduledDays: real("scheduled_days").notNull(),
+  responseMs: integer("response_ms"),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const assessmentResults = pgTable(
+  "assessment_results",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    languageCode: text("language_code").notNull(),
+    kind: text("kind").$type<"placement" | "unit_test" | "module_test" | "level_exam">().notNull(),
+    refId: text("ref_id").notNull(),
+    score: real("score").notNull(),
+    perSkill: jsonb("per_skill").$type<Partial<Record<Skill, number>>>().notNull(),
+    level: text("level").$type<Cefr>(),
+    passed: boolean("passed").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("assessment_user_idx").on(t.userId, t.languageCode)],
+);
+
+export const dailyActivity = pgTable(
+  "daily_activity",
+  {
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    day: date("day").notNull(),
+    xp: integer("xp").notNull().default(0),
+    exercises: integer("exercises").notNull().default(0),
+    correct: integer("correct").notNull().default(0),
+    reviews: integer("reviews").notNull().default(0),
+    lessonsCompleted: integer("lessons_completed").notNull().default(0),
+    activeSeconds: integer("active_seconds").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.day] })],
+);
+
+export const achievements = pgTable(
+  "achievements",
+  {
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    code: text("code").notNull(),
+    unlockedAt: timestamp("unlocked_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.code] })],
+);
+
+export const bookmarks = pgTable(
+  "bookmarks",
+  {
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    kind: text("kind").$type<"lesson" | "vocab">().notNull(),
+    refId: text("ref_id").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.kind, t.refId] })],
+);
+
+export const tutorConversations = pgTable(
+  "tutor_conversations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    languageCode: text("language_code").notNull(),
+    mode: text("mode").$type<TutorMode>().notNull(),
+    level: text("level").$type<Cefr>().notNull(),
+    scenario: text("scenario"),
+    title: text("title").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("tutor_conv_user_idx").on(t.userId)],
+);
+
+export const tutorMessages = pgTable(
+  "tutor_messages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    conversationId: uuid("conversation_id").notNull().references(() => tutorConversations.id, { onDelete: "cascade" }),
+    role: text("role").$type<"user" | "assistant">().notNull(),
+    content: text("content").notNull(),
+    analysis: jsonb("analysis").$type<TutorAnalysis>(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("tutor_msg_conv_idx").on(t.conversationId, t.createdAt)],
+);
+
+/* ───────────────────────────── shared types ───────────────────────────── */
+
+export type Cefr = "A0" | "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+export type Skill = "reading" | "listening" | "speaking" | "writing" | "grammar" | "vocabulary";
+export type Verdict = "correct" | "almost" | "incorrect" | "skipped";
+export type ErrorType =
+  | "grammar"
+  | "lexical"
+  | "syntax"
+  | "spelling"
+  | "accent"
+  | "comprehension"
+  | "pronunciation"
+  | "script"
+  | "morphology"
+  | "semantic"
+  | "pragmatic"
+  | "naturalness";
+export type SrsState = "new" | "learning" | "review" | "relearning";
+export type TutorMode =
+  | "free"
+  | "everyday"
+  | "roleplay"
+  | "lesson"
+  | "socratic"
+  | "professor"
+  | "native"
+  | "examiner"
+  | "philosophy"
+  | "science"
+  | "professional"
+  | "academic"
+  | "literature"
+  | "history_politics"
+  | "immersion";
+
+export interface PlacementResponse {
+  itemId: string;
+  difficulty: number;
+  skill: Skill;
+  cefr: Cefr;
+  correct: boolean;
+  responseMs?: number;
+}
+
+export interface PlacementResult {
+  theta: number;
+  standardError: number;
+  level: Cefr;
+  perSkill: Partial<Record<Skill, { correct: number; total: number }>>;
+  perLevel: Partial<Record<Cefr, { correct: number; total: number }>>;
+  itemsAnswered: number;
+}
+
+export interface TutorCorrection {
+  type: "grammar" | "morphology" | "syntax" | "lexical" | "semantic" | "pragmatic" | "spelling" | "phonetic" | "register" | "naturalness";
+  original: string;
+  corrected: string;
+  explanation: string;
+  rule: string;
+  alternatives: string[];
+  avoidTip: string;
+}
+
+export interface TutorAnalysis {
+  corrections: TutorCorrection[];
+  betterVersion: string | null;
+  vocabularyTips: string[];
+  nextStepHint: string | null;
+}

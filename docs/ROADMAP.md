@@ -1,0 +1,64 @@
+# Roadmap
+
+Stato per milestone. «Fatto» significa implementato e coperto da test; «parziale» indica cosa manca.
+
+## Milestone 1: Core Platform (fatta)
+
+- Architettura modulare, PostgreSQL con migrazioni, autenticazione con sessioni lato server.
+- Design system (chiaro e scuro, responsive, tipografia latina e cirillica).
+- Overview, selezione delle quattro lingue, profili indipendenti per lingua, lingua attiva.
+
+## Milestone 2: Learning Engine (parziale)
+
+Fatto:
+- Struttura A0–C2 con descrittori «can do» per ogni livello e lingua.
+- Lezioni con teoria strutturata (regole, tabelle, esempi con audio, note culturali) ed esercizi di 7 tipi.
+- Progressione per padronanza, ripresentazione degli errori, test di fine unità.
+- Knowledge Map con 6 stati e prerequisiti.
+- Recupero dei punti deboli (sessioni mirate sugli argomenti sotto il 60%).
+
+Manca:
+- Contenuti A2, B1, B2, C1, C2 (priorità assoluta).
+- Esami di fine modulo e di fine livello.
+
+## Milestone 3: Grammar & Vocabulary (parziale)
+
+Fatto:
+- Grammar Academy: consultazione per lingua, livello e unità; panoramica grammaticale e fonologica della lingua.
+- Vocabulary Lab: dizionario del corso (IPA, genere, forme flesse, collocazioni, sinonimi, contrari, famiglia lessicale, etimologia, registro), ripasso FSRS in riconoscimento e produzione, archivio con stabilità della memoria.
+
+Manca:
+- Laboratorio di analisi della frase e albero sintattico.
+- Grammatica contrastiva tra le quattro lingue.
+- Distinzione nel ripasso tra riconoscere, pronunciare, usare in contesto e distinguere da parole simili (oggi: riconoscimento e produzione scritta).
+
+## Milestone 4: AI Professor (fatta, con una dipendenza esterna)
+
+- Tutor indipendente dal fornitore (Anthropic o compatibile OpenAI), output strutturato e validato.
+- 15 modalità: lezione privata, socratica, professore, madrelingua, esaminatore, conversazione libera, quotidiana, roleplay con scenari, filosofia, scienza, professionale, accademica, letteratura, storia e politica, solo lingua target.
+- Analisi degli errori in 10 categorie con spiegazione, regola, alternative e consiglio per non ripeterlo; memoria degli errori ricorrenti e dei punti deboli.
+- Limite giornaliero per utente per il controllo dei costi.
+
+Serve una chiave API per le risposte reali (vedi AI_SYSTEM.md).
+
+## Milestone 5: Immersion (parziale)
+
+Fatto: **Reading Studio**. Quattro testi per lingua dall'A1 al C1 (originali del corso e un incipit letterario di pubblico dominio: Austen, Cervantes, Kafka, Tolstoj), proposti secondo il livello stimato (testi del livello e di quello appena sopra). Lettura assistita: glossario al clic anche per espressioni di più parole, ricerca nel dizionario del corso per le altre parole, note su grammatica, lessico, cultura e stile ancorate al testo, audio con voce lenta, traduzione per paragrafo su richiesta, aggiunta delle parole al ripasso FSRS. Domande di comprensione (senso globale, dettagli, significati impliciti, lessico nel contesto) corrette sul server; conta solo il primo tentativo. Il testo successivo consigliato compare tra i suggerimenti della panoramica.
+
+Manca: Listening Lab, Speaking Studio, Writing Lab, modalità Full Immersion con interfaccia nella lingua studiata, audio registrato da parlanti nativi, più testi per livello fino al C2.
+
+## Milestone 6: Assessment (parziale)
+
+Fatto: test d'ingresso adattivo, test di fine unità, storico delle valutazioni, analisi per competenza.
+
+Manca: esami di fine livello sulle quattro abilità con rubriche, simulazioni ispirate a Cambridge/IELTS/TOEFL, DELE/SIELE, Goethe/telc, TORFL (con punteggi separati per sistema), report esportabili.
+
+## Milestone 7: Advanced Mastery (da fare)
+
+Contenuti C1–C2, letteratura, filosofia, cultura, linguaggio accademico, sfumature.
+
+## Milestone 8: Production Quality (parziale)
+
+Fatto: test automatici (unit, integrazione su database reale, end-to-end), lint, build di produzione, protezione CSRF, limitazione dei tentativi di accesso, esportazione ed eliminazione dei dati.
+
+Manca: monitoraggio e logging strutturato, rate limiting generale delle API, backup automatici, audit di accessibilità con strumenti, deploy documentato.

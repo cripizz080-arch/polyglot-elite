@@ -1,0 +1,26 @@
+/** Validates every course: schema + pedagogical lint. Exits 1 on errors. */
+import { COURSES } from "@/content/registry";
+import { compileCourse } from "@/content/compile";
+import { validateCourse } from "@/content/validate";
+
+let failed = false;
+for (const def of COURSES) {
+  try {
+    const compiled = compileCourse(def);
+    const { errors, warnings } = validateCourse(compiled);
+    const s = compiled.stats;
+    console.log(`\n[${def.code}] ${def.status} v${def.contentVersion} · ${s.lessons} lessons · ${s.exercises} exercises (${s.authoredExercises} authored) · ${s.vocab} words · ${s.placementItems} placement items · ${s.readings} readings`);
+    warnings.forEach((w) => console.log(`  ⚠ ${w}`));
+    errors.forEach((e) => console.log(`  ✖ ${e}`));
+    if (errors.length) failed = true;
+  } catch (err) {
+    failed = true;
+    console.log(`\n[${def.code}] ✖ schema error`);
+    console.log(err instanceof Error ? err.message.slice(0, 2000) : err);
+  }
+}
+if (failed) {
+  console.log("\nContent validation FAILED");
+  process.exit(1);
+}
+console.log("\nContent validation passed");
