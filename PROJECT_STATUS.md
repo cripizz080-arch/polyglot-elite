@@ -29,6 +29,7 @@ Il percorso completo, con lettura, ascolto, scrittura, l'avvio di un compito ora
 - Il codice è su GitHub, repository **pubblico**: https://github.com/cripizz080-arch/polyglot-elite (ramo `main`). `.env.local` e le chiavi non sono nel repository; prima della pubblicazione tutta la cronologia è stata controllata per escludere segreti.
 - `npm run db:backup` e `npm run db:restore` salvano e ripristinano il database; procedura provata. Dettagli in [docs/OPERATIONS.md](docs/OPERATIONS.md).
 - `docker-compose.yml` avvia un PostgreSQL locale con dati persistenti.
+- Pubblicazione online: `deploy/huggingface/` contiene lo Space Docker di Hugging Face (database, LanguageTool, Whisper e app in un container, backup del database in un dataset privato). Immagine costruita e provata in locale: registrazione, percorso, letture, audio, correzione con LanguageTool, trascrizione con Whisper, copia e ripristino del database. Lo Space non è ancora online: la chiave Hugging Face salvata nell'ambiente viene rifiutata (401). Dettagli in [docs/OPERATIONS.md](docs/OPERATIONS.md).
 - GitHub Actions (`.github/workflows/ci.yml`) esegue a ogni push tutti i controlli: typecheck, lint, contenuti, test, build, end-to-end. Per il test end-to-end la CI avvia un vero LanguageTool (servizio Docker), come in locale; i test unitari e di integrazione usano correttore, riconoscitore e AI finti.
 
 ## Contenuti pubblicati
@@ -137,4 +138,5 @@ Programma «Polyglot Elite 2.0», in quest'ordine:
 5. Writing Lab e Speaking Studio: fatti (48 consegne e 48 compiti orali). Prossimi passi: più consegne per livello, immagini con licenza per la descrizione.
 6. Examination Center: fatto (simulazioni A1–C2, quattro sezioni a tempo, soglie, storico). Prossimi passi: più materiali per livello, formati per sistema di certificazione, report PDF.
 7. Motore adattivo esteso a tutti i laboratori e stima del livello basata sulla stabilità delle prestazioni: fatto. Prossimi passi: calibrare soglie e pesi sui dati, suggerimenti che usano i passi mancanti del profilo, esercizi di richiamo attivo generati dalle parole fragili usate nei laboratori.
-8. Contenuti A2 e oltre per il percorso a lezioni; più testi, ascolti, consegne e compiti orali per livello.
+8. Pubblicazione online su Hugging Face Spaces: pacchetto pronto e provato, manca una chiave Hugging Face valida per creare lo Space.
+9. Contenuti A2 e oltre per il percorso a lezioni; più testi, ascolti, consegne e compiti orali per livello.
