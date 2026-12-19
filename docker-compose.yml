@@ -1,0 +1,25 @@
+# Local PostgreSQL with persistent storage.
+#   docker compose up -d     start (data survives restarts and `docker compose down`)
+#   docker compose down -v   stop AND delete the data volume
+# Matches DATABASE_URL=postgres://postgres:polyglot@localhost:5432/polyglot
+# The password here is for a local development database only; use your own in production.
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: polyglot
+      POSTGRES_DB: polyglot
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

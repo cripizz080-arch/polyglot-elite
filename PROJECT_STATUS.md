@@ -1,0 +1,108 @@
+# Stato del progetto
+
+Ultimo aggiornamento: 19 dicembre 2026. Questo file è la memoria del progetto tra una sessione di lavoro e l'altra: va aggiornato alla fine di ogni intervento.
+
+## In sintesi
+
+Polyglot Elite è un'applicazione Next.js + PostgreSQL funzionante, con cui una persona può:
+
+1. registrarsi, accedere, recuperare la password;
+2. scegliere una o più delle quattro lingue (inglese, spagnolo, tedesco, russo), ciascuna con profilo indipendente;
+3. sostenere un test d'ingresso adattivo e ricevere un livello stimato con errore di misura;
+4. seguire il percorso: teoria, esercizi interattivi corretti sul server con spiegazione, riepilogo di sessione;
+5. avanzare solo superando le lezioni (80% al primo tentativo);
+6. ripassare il lessico con FSRS e consultare il dizionario del corso;
+7. leggere testi graduati dall'A1 al C1 nel Reading Studio, con glossario al clic, analisi di qualsiasi parola nel contesto (forma base, forma grammaticale, significato, frequenza), salvataggio delle parole con il proprio significato, note, audio, traduzione su richiesta e domande di comprensione;
+8. vedere Knowledge Map, punti deboli, errori ricorrenti, analisi e suggerimenti motivati su cosa studiare;
+9. conversare con il tutor AI (se una chiave è configurata);
+10. esportare i propri dati ed eliminare l'account.
+
+Il percorso completo, lettura compresa, è verificato da un test end-to-end nel browser (`tests/e2e/main-flow.spec.ts`).
+
+## Repository, backup e CI
+
+- Il codice è versionato con Git (primo commit il 19 dicembre 2026). `.env.local` e le chiavi non sono nel repository.
+- `npm run db:backup` e `npm run db:restore` salvano e ripristinano il database; procedura provata. Dettagli in [docs/OPERATIONS.md](docs/OPERATIONS.md).
+- `docker-compose.yml` avvia un PostgreSQL locale con dati persistenti.
+- GitHub Actions (`.github/workflows/ci.yml`) esegue a ogni push tutti i controlli: typecheck, lint, contenuti, test, build, end-to-end.
+
+## Contenuti pubblicati
+
+| Lingua | Lezioni | Esercizi (scritti a mano) | Parole (lezioni + glossari) | Item del test d'ingresso | Testi del Reading Studio |
+|---|---|---|---|---|---|
+| Inglese | 8 | 91 (62) | 80 | 31 | 4: A1, A2, B2, C1 (Austen) |
+| Spagnolo | 13 | 156 (103) | 118 | 32 | 4: A1, A2, B1, C1 (Cervantes) |
+| Tedesco | 10 | 122 (78) | 106 | 30 | 4: A1, A2, B2, C1 (Kafka) |
+| Russo | 9 | 115 (75) | 98 | 30 | 4: A1, A2, B1, C1 (Tolstoj) |
+
+Le lezioni coprono **A0 e A1**. I livelli A2–C2 hanno obiettivi «can do» definiti e compaiono nel percorso come «in preparazione». Il test d'ingresso contiene item fino al C2, quindi stima correttamente anche studenti avanzati. Uno studente intermedio o avanzato oggi trova, oltre al tutor e al ripasso, i testi del Reading Studio fino al C1 (quattro per lingua, tra cui un incipit letterario autentico di pubblico dominio), ma nessuna lezione sopra l'A1. Questo resta il limite principale del prodotto.
+
+## Funzionalità completate e verificate
+
+| Area | Stato | Verifica |
+|---|---|---|
+| Autenticazione (registrazione, login, logout, recupero e cambio password, blocco dopo 5 tentativi) | completa | test di integrazione, e2e |
+| Quattro corsi con configurazione linguistica propria (scrittura, fonologia, grammatica, tastiera, registri) | completa | `content:validate` |
+| Test d'ingresso adattivo (Rasch/EAP, 10–18 item, rotazione delle competenze) | completo | unit, integrazione, e2e |
+| Motore lezioni: 7 tipi di esercizio, correzione sul server, errori tipizzati, ripresentazione degli errori | completo | unit, integrazione, e2e |
+| Progressione per padronanza e sblocco sequenziale | completa | integrazione |
+| Ripetizione dilazionata FSRS v4.5 (riconoscimento e produzione) | completa | unit, integrazione |
+| Modello dell'apprendente: competenze, argomenti, errori ricorrenti | completo | integrazione |
+| Knowledge Map a 6 stati basata sulle evidenze | completa | unit, integrazione |
+| Grammar Academy (consultazione per lingua, livello, unità) | completa per i contenuti esistenti | manuale nel browser |
+| Vocabulary Lab (ripasso, dizionario con IPA, forme, collocazioni, etimologia; archivio) | completo | manuale nel browser |
+| Analisi morfologica dei testi: lemma, categoria e forma nel testo di ogni parola (spaCy per lingua, lemmi verificati su Wiktionary), verbi separabili e phrasal verb uniti, composti tedeschi scomposti, analisi incerte segnalate; lessico Wiktionary con IPA, definizioni, sinonimi, contrari, esempi da altri testi; parole personali salvate con il significato nel contesto, private per utente | completa per i 16 testi | unit (`morphology`, `validateNlp`), integrazione (salvataggio, privacy, esportazione), e2e, screenshot desktop e mobile |
+| Reading Studio: elenco calibrato sul livello (i+1), lettura assistita (glossario e frasi idiomatiche al clic, ricerca nel dizionario per le altre parole, note su grammatica, lessico, cultura e stile), audio per paragrafo e intero testo con voce lenta, traduzione su richiesta, aggiunta delle parole al ripasso, domande di comprensione corrette sul server (conta solo il primo tentativo), suggerimento nella panoramica | completo | unit (segmentazione, suggerimenti), integrazione, e2e, screenshot desktop, mobile e tema scuro |
+| AI Professor: 15 modalità, analisi degli errori in 10 categorie, memoria degli errori ricorrenti, limite giornaliero | completo; risposte reali richiedono una chiave | integrazione con provider finto |
+| Overview, Analytics, suggerimenti motivati | completi | unit (`recommend`), manuale |
+| Impostazioni: profilo, obiettivo, ritmo, fuso orario, tema, promemoria | complete | manuale |
+| GDPR: esportazione JSON, eliminazione account con password, consenso al microfono revocabile | complete | integrazione, e2e, browser |
+| Design system chiaro/scuro, responsive, tastiera cirillica a schermo | completo | screenshot desktop e mobile |
+
+Test: 105 test Vitest (unit e integrazione su PostgreSQL reale) e 1 test end-to-end Playwright. `typecheck`, `lint`, `content:validate` e `next build` passano.
+
+## Funzionalità non ancora sviluppate
+
+Le sezioni che non esistono non compaiono nella navigazione: nessun pulsante porta a una pagina vuota.
+
+- Listening Lab, Speaking Studio, Writing Lab come ambienti dedicati (oggi ascolto, dettato e pronuncia sono esercizi dentro le lezioni; la scrittura libera corretta passa dal tutor).
+- Immersion come ambiente a sé (modalità con interfaccia nella lingua studiata, contenuti autentici audio e video). La lettura assistita esiste nel Reading Studio.
+- Examination Center: test di fine unità esistono, esami di fine modulo e livello e simulazioni d'esame no.
+- Sezione Cultura.
+- Laboratorio di analisi sintattica, albero sintattico, grammatica contrastiva tra le quattro lingue.
+- Pannello amministrativo di revisione dei contenuti (oggi la revisione avviene nel codice con `content:validate`).
+- Contenuti A2–C2.
+- Generazione di esercizi con l'AI (prevista solo con revisione umana: vedi CONTENT_GUIDELINES).
+- Conversazione vocale in tempo reale con il tutor; analisi fonetica strumentale.
+- Modalità offline, notifiche push.
+
+## Problemi noti e limiti
+
+- Sintesi e riconoscimento vocale dipendono dal browser: Firefox non ha riconoscimento vocale; su Linux spesso mancano voci per russo e tedesco. L'interfaccia lo dichiara e propone alternative.
+- Il riconoscimento vocale misura l'intelligibilità (il browser ha capito la frase?), non l'accuratezza fonetica: l'interfaccia lo dice esplicitamente.
+- Le spiegazioni sono scritte solo in italiano (`SUPPORTED_NATIVE_LANGUAGES`).
+- I promemoria email richiedono un job pianificato esterno: non esiste uno scheduler interno.
+- Analisi morfologica: è automatica e calcolata in anticipo, non in tempo reale. Parole incerte: inglese e spagnolo 0,2%, tedesco 1,6%, russo 2,9%; l'interfaccia le segnala con le alternative. Errori noti: alcune forme ambigue (tedesco «funktioniert», presente o participio) seguono la lettura di spaCy, che può sbagliare; il «Sie» di cortesia è segnalato come incerto. Le definizioni Wiktionary sono in inglese: traduzioni italiane per accezione esistono solo per l'inglese, per le altre lingue l'interfaccia lo dichiara e lo studente scrive il proprio significato. L'audio dei testi è la sintesi vocale del browser, non una registrazione di parlanti nativi.
+- Reading Studio: quattro testi per lingua sono pochi per un uso continuativo; le traduzioni italiane sono del corso.
+- Next.js rigenera `AGENTS.md` a ogni `next dev`: il file è versionato per tenere pulito l'albero di lavoro.
+
+## Decisioni architetturali principali
+
+Dettagli e motivazioni in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+- Monolite modulare Next.js (App Router): UI, API REST `/api/v1` e servizi nello stesso progetto, separati per cartella.
+- Drizzle ORM con migrazioni SQL versionate.
+- Contenuti come codice TypeScript tipizzato, validati e pubblicati nel database con versione e checksum.
+- La soluzione degli esercizi non lascia mai il server.
+- Tutor dietro un'interfaccia `TutorProvider` indipendente dal fornitore.
+
+## Prossimi interventi
+
+Programma «Polyglot Elite 2.0», in quest'ordine:
+
+1. Protezione del progetto: backup e CI fatti; il repository GitHub privato esiste ma questa sessione non ha ancora il permesso di scriverci (l'app GitHub di Claude va autorizzata sul repository).
+2. Reading Studio come biblioteca: metadati fatti (tempo di lettura, difficoltà lessicale, obiettivi, fonte e licenza); mancano i testi: oggi 4 per lingua, obiettivo 220 per lingua fino al C2.
+3. Motore morfologico: fatto. Prossimi passi: traduzione contestuale su richiesta con l'AI (solo con chiave, con cache), collocazioni da corpus.
+4. Listening Lab, Speaking Studio, Writing Lab, Examination Center.
+5. Motore adattivo esteso a tutti i laboratori e stima del livello basata sulla stabilità delle prestazioni.
+6. Contenuti A2 e oltre per il percorso a lezioni.

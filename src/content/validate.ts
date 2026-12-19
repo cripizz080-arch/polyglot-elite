@@ -1,0 +1,193 @@
+/**
+ * Pedagogical & linguistic quality gate for course content.
+ * Run with `npm run content:validate`; the seed refuses to publish content with errors.
+ */
+import type { CompiledCourse } from "./compile";
+import { normalizeAnswer } from "@/lib/text";
+import { cefrIndex } from "./cefr";
+import type { CourseNlp } from "./nlp";
+
+export interface ValidationReport {
+  errors: string[];
+  warnings: string[];
+}
+
+/** Unicode ranges that target-language strings must contain, per ISO 15924 script. */
+const SCRIPT_PATTERNS: Record<string, RegExp> = {
+  Jpan: /[\u3040-\u30ff\u4e00-\u9fff]/,
+  Hans: /[\u4e00-\u9fff]/,
+  Hant: /[\u4e00-\u9fff]/,
+  Kore: /[\uac00-\ud7af\u1100-\u11ff]/,
+  Arab: /[\u0600-\u06ff]/,
+  Hebr: /[\u0590-\u05ff]/,
+  Cyrl: /[\u0400-\u04ff]/,
+  Grek: /[\u0370-\u03ff]/,
+  Deva: /[\u0900-\u097f]/,
+  Latn: /[A-Za-zÀ-ɏ]/,
+};
+
+function escapeRe(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+export function validateCourse(c: CompiledCourse): ValidationReport {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  const { course } = c;
+  const scriptRe = SCRIPT_PATTERNS[course.config.script.code];
+  const norm = (s: string) => normalizeAnswer(s, course.config.orthography.extraIgnoredChars);
+
+  const ids = new Set<string>();
+  const dup = (id: string) => {
+    if (ids.has(id)) errors.push(`Duplicate id: ${id}`);
+    ids.add(id);
+  };
+  [...c.levels, ...c.modules, ...c.units, ...c.lessons, ...c.exercises, ...c.placement, ...c.readings, ...c.readings.flatMap((r) => r.questions)].forEach((x) => dup(x.id));
+  c.vocab.forEach((v) => dup(v.globalId));
+
+  // Level coherence: an exercise may not be above the level of its lesson.
+  const lessonCefr = new Map(c.lessons.map((l) => [l.id, l.cefr]));
+  for (const ex of c.exercises) {
+    const lc = lessonCefr.get(ex.lessonId)!;
+    if (cefrIndex(ex.cefr) > cefrIndex(lc)) errors.push(`${ex.id}: exercise level ${ex.cefr} above lesson level ${lc}`);
+  }
+
+  // Every authored topic tag needs a curated label (generated vocabulary topics are labelled from unit titles).
+  const labels = course.topicLabels;
+  const used = new Set<string>();
+  for (const x of [...c.exercises, ...c.readings.flatMap((r) => r.questions)]) for (const t of x.topics) if (!t.startsWith(`${course.code}.vocab.`)) used.add(t);
+  for (const t of used) {
+    if (!t.startsWith(`${course.code}.`)) errors.push(`topic "${t}" does not belong to course ${course.code}`);
+    if (!labels[t]) errors.push(`topic "${t}" has no label in topicLabels`);
+  }
+
+  for (const l of c.lessons) {
+    const count = c.exercises.filter((e) => e.lessonId === l.id).length;
+    const min = l.kind === "unit_test" ? 8 : 6;
+    if (count < min) errors.push(`${l.id}: only ${count} exercises (min ${min})`);
+    if (l.kind === "lesson" && l.explanation.length === 0) warnings.push(`${l.id}: lesson without explanation`);
+  }
+
+  const checkPayload = (id: string, p: CompiledCourse["exercises"][number]["payload"]) => {
+    if (!p.explanation.it.trim()) errors.push(`${id}: missing explanation`);
+    switch (p.type) {
+      case "choice": {
+        if (p.answer >= p.options.length) errors.push(`${id}: answer index out of range`);
+        // Options are compared exactly: some exercises contrast punctuation/case on purpose.
+        if (new Set(p.options.map((o) => o.normalize("NFC").trim())).size !== p.options.length) errors.push(`${id}: duplicate options`);
+        for (const f of p.optionFeedback) {
+          if (f.option === p.answer) errors.push(`${id}: feedback attached to the correct option`);
+          if (f.option >= p.options.length) errors.push(`${id}: feedback for missing option ${f.option}`);
+        }
+        break;
+      }
+      case "cloze": {
+        if (p.text.split("___").length !== 2) errors.push(`${id}: cloze must contain exactly one gap`);
+        const acc = new Set(p.answers.map(norm));
+        for (const e of p.commonErrors) if (acc.has(norm(e.answer))) errors.push(`${id}: common error "${e.answer}" is also an accepted answer`);
+        break;
+      }
+      case "translate": {
+        const acc = new Set(p.answers.map(norm));
+        for (const e of p.commonErrors) if (acc.has(norm(e.answer))) errors.push(`${id}: common error "${e.answer}" is also an accepted answer`);
+        if (scriptRe && !p.answers.some((a) => scriptRe.test(a))) errors.push(`${id}: no accepted answer in script ${course.config.script.code}`);
+        break;
+      }
+      case "order": {
+        for (const d of p.distractors) if (p.tokens.includes(d)) errors.push(`${id}: distractor "${d}" is also a token`);
+        for (const alt of p.alternatives)
+          if ([...alt].sort().join("|") !== [...p.tokens].sort().join("|")) errors.push(`${id}: alternative uses different tokens`);
+        break;
+      }
+      case "match": {
+        if (new Set(p.pairs.map((x) => x.left)).size !== p.pairs.length) errors.push(`${id}: duplicate left items`);
+        if (new Set(p.pairs.map((x) => x.right.it)).size !== p.pairs.length) errors.push(`${id}: duplicate right items`);
+        break;
+      }
+      case "dictation":
+      case "speak":
+        break;
+    }
+  };
+  c.exercises.forEach((e) => checkPayload(e.id, e.payload));
+  c.placement.forEach((p) => checkPayload(p.id, p.payload));
+  c.readings.forEach((r) => r.questions.forEach((q) => checkPayload(q.id, q.payload)));
+
+  // Readings: glossed forms and annotated passages must really occur in the text.
+  for (const r of c.readings) {
+    const text = r.paragraphs.map((p) => p.text).join("\n");
+    // The title is shown and glossed in the reader too.
+    const lower = `${r.title}\n${text}`.toLocaleLowerCase();
+    const occurs = (form: string) => new RegExp(`(^|[^\\p{L}])${escapeRe(form.toLocaleLowerCase())}($|[^\\p{L}])`, "u").test(lower);
+    for (const g of r.glossary) if (!g.match.some(occurs)) errors.push(`${r.id}: glossary word "${g.term}" does not occur in the text (add the inflected form to match)`);
+    for (const n of r.notes) if (!text.includes(n.anchor)) errors.push(`${r.id}: note anchor "${n.anchor}" not found verbatim in the text`);
+    for (const p of r.paragraphs) {
+      if (!p.translation.it.trim()) errors.push(`${r.id}: paragraph without translation`);
+      if (scriptRe && !scriptRe.test(p.text)) errors.push(`${r.id}: paragraph not in script ${course.config.script.code}`);
+    }
+    if (r.questions.length < 3) errors.push(`${r.id}: at least 3 comprehension questions`);
+  }
+
+  // Writing-system check: vocabulary must be written in the language's script.
+  if (scriptRe) {
+    for (const v of c.vocab) if (!scriptRe.test(v.term)) errors.push(`${v.globalId}: term "${v.term}" not in script ${course.config.script.code}`);
+  }
+  const terms = new Map<string, string>();
+  for (const v of c.vocab) {
+    const k = norm(v.term);
+    const prev = terms.get(k);
+    // A reading glossary must not duplicate a word already in the course: it would create a second review card.
+    if (prev && v.lessonId === null) errors.push(`${v.globalId}: glossary word "${v.term}" already exists as ${prev}`);
+    else if (prev) warnings.push(`${v.globalId}: term "${v.term}" already introduced in ${prev}`);
+    else terms.set(k, v.globalId);
+  }
+
+  // Placement coverage.
+  if (course.status === "available") {
+    for (const cefr of ["A1", "A2", "B1", "B2", "C1", "C2"] as const) {
+      const n = c.placement.filter((p) => p.cefr === cefr).length;
+      if (n < 3) errors.push(`placement: only ${n} items at ${cefr} (min 3)`);
+    }
+    const skills = new Set(c.placement.map((p) => p.skill));
+    for (const s of ["grammar", "vocabulary", "reading", "listening"] as const)
+      if (!skills.has(s)) errors.push(`placement: no ${s} items`);
+    if (c.lessons.length === 0) errors.push("available course without lessons");
+  }
+  if (course.status !== "planned" && c.lessons.length === 0) errors.push(`${course.code}: status ${course.status} but no lessons`);
+
+  return { errors, warnings };
+}
+
+/**
+ * Checks the offline NLP analysis against the texts: every reading must have an analysis
+ * computed from its current wording (same hash), and every analysed lemma that is a content
+ * word should be in the lexicon. Re-run `npm run nlp:analyze` after editing a text.
+ */
+export function validateNlp(c: CompiledCourse, nlp: CourseNlp | null, hashOf: (r: CompiledCourse["readings"][number]) => string): ValidationReport {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  if (c.readings.length === 0) return { errors, warnings };
+  if (!nlp) {
+    errors.push(`${c.course.code}: no NLP analysis for the readings (run npm run nlp:analyze)`);
+    return { errors, warnings };
+  }
+  for (const r of c.readings) {
+    const local = r.id.slice(`${c.course.code}.r.`.length);
+    const a = nlp.texts[local];
+    if (!a) errors.push(`${r.id}: no NLP analysis (run npm run nlp:analyze)`);
+    else if (a.hash !== hashOf(r)) errors.push(`${r.id}: NLP analysis is out of date, the text changed (run npm run nlp:analyze)`);
+    else if (a.paragraphs.length !== r.paragraphs.length) errors.push(`${r.id}: NLP analysis has ${a.paragraphs.length} paragraphs, text has ${r.paragraphs.length}`);
+    else {
+      const texts = [r.title, ...r.paragraphs.map((p) => p.text)];
+      [a.title, ...a.paragraphs].forEach((tokens, k) => {
+        const text = texts[k]!;
+        const bad = tokens.find((t) => t.s < 0 || t.e > text.length || t.s >= t.e);
+        if (bad) errors.push(`${r.id}: NLP token ${bad.s}-${bad.e} outside ${k === 0 ? "the title" : `paragraph ${k}`}`);
+      });
+      const uncertain = a.paragraphs.flat().filter((t) => t.c === 0).length;
+      const total = a.paragraphs.flat().length;
+      if (total && uncertain / total > 0.15) warnings.push(`${r.id}: ${Math.round((uncertain / total) * 100)}% of words have an uncertain analysis`);
+    }
+  }
+  return { errors, warnings };
+}

@@ -1,0 +1,147 @@
+# Architettura
+
+## Visione d'insieme
+
+Polyglot Elite è un monolite modulare in Next.js (App Router) con PostgreSQL. Una sola applicazione serve l'interfaccia, le API REST versionate (`/api/v1`) e la logica di dominio, separate per cartella. È una scelta deliberata: un solo deploy, transazioni reali sul database, nessuna latenza tra servizi. I confini tra moduli sono tracciati in modo che un servizio (per esempio il tutor) si possa estrarre in seguito.
+
+```
+Browser ── React (componenti client: esercizi, ripasso, chat)
+   │  fetch JSON, cookie di sessione httpOnly
+   ▼
+Next.js
+  ├─ src/app/(auth)       pagine pubbliche: accesso, registrazione, recupero password
+  ├─ src/app/(app)        pagine dell'area personale (componenti server che leggono dai servizi)
+  ├─ src/app/api/v1       route handler REST: validazione zod → servizi
+  ├─ src/server/services  logica di dominio (apprendimento, ripasso, tutor, analisi, account)
+  ├─ src/server/engine    algoritmi puri e testabili (valutazione, FSRS, test adattivo, vista pubblica)
+  ├─ src/server/ai        adattatori dei fornitori LLM dietro l'interfaccia TutorProvider
+  ├─ src/server/db        schema Drizzle e connessione
+  └─ src/content          corsi come codice tipizzato, compilatore e validatore
+   │
+   ▼
+PostgreSQL (contenuti pubblicati + dati degli studenti)
+```
+
+Stack: Next.js 16, React 19, TypeScript 5.9, Tailwind CSS 4, Drizzle ORM, zod 4, Vitest, Playwright. Font self-hosted (Inter per l'interfaccia, Source Serif 4 per i testi in lingua straniera, entrambi con cirillico).
+
+## Struttura delle cartelle
+
+| Cartella | Contenuto |
+|---|---|
+| `src/app` | Pagine e API. Ogni pagina dell'area personale è un componente server; le parti interattive sono componenti client nella stessa cartella. |
+| `src/components` | Design system (`ui.tsx`), shell di navigazione, esercizi, teoria, grafici. |
+| `src/lib` | Normalizzazione del testo (condivisa da client e server), client API, voce, hook. |
+| `src/server` | Tutto ciò che non deve mai arrivare al browser (`server-only`). |
+| `src/content` | Definizione dei corsi, DSL per gli esercizi, compilatore, validatore, etichette degli argomenti. |
+| `scripts` | Migrazioni, pubblicazione contenuti, validazione, invio promemoria. |
+| `tests` | `unit`, `integration` (PostgreSQL reale), `e2e` (Playwright). |
+
+## Contenuti come codice
+
+Ogni corso è un modulo TypeScript (`src/content/languages/<codice>`) con la propria configurazione linguistica: sistema di scrittura, fonologia, tratti grammaticali, ordine delle parole, registri, ortografia (diacritici significativi o no, caratteri ignorati come l'accento tonico U+0301 del russo), tastiera a schermo, varianti per la voce. Nessuna regola di una lingua viene applicata alle altre: il motore legge solo la configurazione.
+
+Pipeline: definizione → `compileCourse` (id stabili, esercizi di lessico generati in modo deterministico da vocabolario verificato) → `validateCourse` → pubblicazione transazionale e idempotente con versione e checksum (`content_releases`). Il seed rifiuta contenuti con errori. Dettagli in [CONTENT_GUIDELINES.md](CONTENT_GUIDELINES.md).
+
+## Motore didattico
+
+### Valutazione delle risposte
+
+`engine/evaluate.ts` corregge ogni risposta sul server rispetto alla soluzione scritta dall'autore. Il risultato non è solo giusto o sbagliato:
+
+- `correct`, `almost` (refuso, accento grafico mancante, pronuncia quasi riconosciuta: punteggio parziale), `incorrect`, `skipped`;
+- tipo di errore (grammatica, lessico, sintassi, ortografia, accento, comprensione, pronuncia…);
+- feedback mirato per gli errori previsti dall'autore (`commonErrors`, `optionFeedback`);
+- spiegazione del ragionamento linguistico, forma attesa, differenza parola per parola.
+
+Una risposta «Non lo so» è un errore senza tipo: mostra la soluzione e la spiegazione, conta come sbagliata, non genera un errore ricorrente.
+
+### Vista pubblica degli esercizi
+
+`engine/public-view.ts` toglie le soluzioni prima di inviare un esercizio al browser e rimescola le opzioni in modo deterministico per tentativo, con identificatori opachi per abbinamenti e riordino. Eccezione dichiarata: negli esercizi di ascolto e dettato il testo da pronunciare deve arrivare al browser, perché la sintesi vocale avviene lì; uno studente che ispeziona il codice della pagina può leggerlo. Con un servizio di sintesi lato server (audio preregistrato) questa eccezione sparisce.
+
+### Sessioni e progressione
+
+- Una sessione di lezione presenta gli esercizi in ordine didattico (prima riconoscimento, poi produzione).
+- Le risposte sbagliate o quasi giuste vengono ripresentate una volta nella stessa sessione; i secondi tentativi sono registrati ma non cambiano il punteggio.
+- Una lezione è superata con almeno l'80% al primo tentativo. Le lezioni si sbloccano in sequenza; il test d'ingresso sblocca il percorso fino al livello stimato.
+- Le sessioni «punti deboli» raccolgono esercizi sugli argomenti con padronanza sotto il 60%.
+
+### Modello dell'apprendente
+
+Aggiornato a ogni risposta al primo tentativo (`services/learner-model.ts`):
+
+- punteggio per competenza (lettura, ascolto, parlato, scrittura, grammatica, lessico): media mobile esponenziale;
+- padronanza per argomento (tag come `ru.sintaksis.bez-svyazki`, con etichetta italiana in `content/languages/*/topics.ts`);
+- errori ricorrenti per tipo e argomento, con l'ultimo esempio leggibile (risposta data e forma corretta);
+- attività giornaliera, punti esperienza, serie di giorni.
+
+### Knowledge Map
+
+Ogni argomento del corso riceve uno stato calcolato dalle evidenze, mai dal solo completamento (`services/knowledge.ts`):
+
+| Stato | Condizione |
+|---|---|
+| Non affrontato | nessuna risposta e lezione mai aperta |
+| Introdotto | lezione aperta, meno di 3 risposte |
+| In acquisizione | almeno 3 risposte, padronanza sotto 0,6 |
+| In consolidamento | padronanza almeno 0,6 ma non ancora stabile |
+| Acquisito | padronanza almeno 0,8 con almeno 6 risposte in almeno 2 giorni diversi |
+| Padronanza avanzata | padronanza almeno 0,9 con almeno 10 risposte in almeno 3 giorni, recuperata correttamente in un arco di almeno 7 giorni |
+
+I prerequisiti di un argomento sono i due argomenti dello stesso ambito (per esempio «alfavit», «sintaksis») introdotti subito prima nel percorso. È un'approssimazione: un grafo di dipendenze scritto dagli autori è previsto con i contenuti A2.
+
+### Ripetizione dilazionata
+
+FSRS v4.5 con i parametri pubblicati e ritenzione obiettivo 0,9 (`engine/fsrs.ts`, funzioni pure). Le parole entrano nel ripasso quando una lezione è superata. Il ripasso alterna riconoscimento (autovalutazione 1–4) e produzione scritta (corretta sul server, che deriva il voto dalla correttezza).
+
+### Test d'ingresso adattivo
+
+`engine/placement.ts`: modello di Rasch, stima dell'abilità con EAP su griglia e prior normale, selezione dell'item di massima informazione con rotazione delle competenze, da 10 a 18 item, arresto quando l'errore standard scende sotto 0,5. Il livello è il più alto i cui item lo studente risolverebbe con probabilità almeno del 60%, confrontato con l'accuratezza osservata. Il risultato mostra l'errore di misura ed è dichiarato come stima.
+
+### Suggerimenti
+
+`services/recommend.ts` (funzione pura) propone fino a quattro azioni, ognuna con la motivazione: test d'ingresso, ripasso in scadenza, punti deboli, lezione successiva, testo consigliato del Reading Studio, riequilibrio di una competenza molto più debole delle altre, errore ricorrente da discutere con il tutor.
+
+### Reading Studio
+
+`services/reading.ts` calcola la posizione di ogni testo rispetto al livello stimato (`readingFit`: facile, consigliato se è del livello o di quello sopra, impegnativo oltre), restituisce il testo con il glossario arricchito dalle voci di `vocab_items` e le domande in vista pubblica, e corregge le risposte con lo stesso `evaluate` delle lezioni. Solo la prima risposta a ogni domanda aggiorna competenza di lettura, errori ricorrenti e attività; la padronanza per argomento non cambia, perché alimenta le sessioni sui punti deboli, che usano solo esercizi delle lezioni. Quando tutte le domande hanno una risposta si registra `reading_progress`.
+
+Analisi morfologica. È calcolata offline da `scripts/nlp/analyze.py` (spaCy per lingua, lemmi verificati sulle tabelle di flessione di Wiktionary, frequenze wordfreq) e pubblicata con il corso: `readings.analysis` contiene le parole di ogni paragrafo con posizione, lemma e tratti, `lexicon_entries` il lessico per lemma. Si è scelto il calcolo offline perché i modelli NLP non girano bene in una funzione serverless, perché la qualità si verifica una volta sola prima della pubblicazione e perché la lettura non dipende da servizi esterni. Il server invia al lettore l'analisi, il lessico dei lemmi del testo e le voci di vocabolario corrispondenti (corso e parole personali dell'utente); `lib/morphology.ts` traduce i tratti in descrizioni italiane («3ª persona singolare, pretérito indefinido indicativo», «Konjunktiv II», «aspetto perfettivo»). La scheda della parola (`reading/[id]/word-panel.tsx`) mostra forma base, categoria, forma nel testo, frequenza, verbo separabile o composto, segnalazione di incertezza, significati (corso, personale, Wiktionary), sinonimi, contrari ed esempi da altri testi. `savePersonalWord` salva la parola con il significato scritto dallo studente e la frase del testo, e la aggiunge al ripasso FSRS.
+
+Nel browser `lib/reading-segments.ts` divide ogni paragrafo in segmenti: forme del glossario (anche espressioni di più parole, la più lunga vince), parole semplici e passaggi annotati, con confini di parola Unicode validi per alfabeto latino e cirillico. Le parole del glossario sono pulsanti raggiungibili da tastiera; le altre parole aprono la scheda di analisi al clic, e l'elenco di note e glossario nel pannello laterale offre lo stesso accesso da tastiera. Su schermi stretti il pannello diventa un foglio in basso.
+
+## Voce
+
+Sintesi (TTS) e riconoscimento (STT) usano la Web Speech API del browser (`lib/client/speech.ts`):
+
+- nessun costo e nessuna chiave; l'audio del riconoscimento non passa dai server di Polyglot (alcuni browser, come Chrome, lo inviano al proprio servizio di riconoscimento online: le impostazioni lo dichiarano);
+- la disponibilità dipende da browser e voci installate: l'interfaccia la rileva e, se manca, lo dice e propone un'alternativa (saltare l'esercizio di pronuncia, leggere il testo);
+- il riconoscimento misura l'**intelligibilità** (il motore ha capito la frase attesa?), non l'accuratezza fonetica né la vicinanza a un accento nativo. L'interfaccia lo dichiara; nessun punteggio fonetico viene presentato come misura scientifica.
+
+Integrazione futura: un adattatore TTS/STT lato server con valutazione della pronuncia a livello di fonema, dove il fornitore lo supporta in modo affidabile.
+
+## Sicurezza e privacy
+
+- Password con scrypt e sale casuale; sessioni lato server (nel database si salva solo l'hash SHA-256 del token), cookie `httpOnly`, `SameSite=Lax`, `Secure` in produzione, durata 30 giorni.
+- Cambio password: chiude tutte le altre sessioni. Recupero password: token monouso a scadenza.
+- Blocco di 15 minuti dopo 5 accessi falliti per indirizzo email.
+- Difesa CSRF: oltre a `SameSite`, ogni richiesta che modifica dati deve avere `Origin` uguale all'host.
+- Tutti gli input delle API validati con zod; errori di dominio mappati su codici HTTP.
+- Nessuna chiave nel codice: solo variabili d'ambiente lato server.
+- GDPR: esportazione completa in JSON (`GET /api/v1/me/export`, senza hash della password), eliminazione dell'account con conferma della password e cancellazione a cascata di tutti i dati; consenso esplicito all'uso del microfono prima del primo esercizio vocale o della dettatura, salvato sull'account (`users.voice_consent_at`) e revocabile nelle impostazioni; informativa su fornitore AI e riconoscimento vocale nelle impostazioni.
+- Costi AI: limite giornaliero di messaggi al tutor per utente.
+
+## Promemoria
+
+`services/reminders.ts` seleziona gli utenti con promemoria attivo, nell'intervallo di 15 minuti dall'ora scelta nel loro fuso orario, che oggi non hanno ancora studiato. `scripts/send-reminders.ts` li invia per email. Va eseguito da un job pianificato ogni 15 minuti (cron, scheduler della piattaforma di deploy).
+
+## Decisioni e alternative scartate
+
+| Decisione | Motivo | Alternativa scartata |
+|---|---|---|
+| Drizzle invece di Prisma | SQL esplicito, tipi senza generazione di codice, nessun motore binario | Prisma |
+| PostgreSQL senza Supabase | nessuna dipendenza da un fornitore; Supabase resta un hosting possibile per lo stesso schema | Supabase Auth e RLS |
+| Sessioni nel database invece di JWT | revoca immediata (logout, cambio password, eliminazione account) | JWT senza stato |
+| Contenuti in TypeScript | tipi, revisione nel controllo di versione, validazione prima della pubblicazione | CMS esterno (previsto più avanti come pannello di revisione) |
+| Correzione deterministica sul server, AI solo per il tutor | correzioni riproducibili e verificabili; nessun costo per esercizio | correzione di ogni risposta con un LLM |
+| Voce nel browser | costo zero e nessuna chiave per iniziare | servizio cloud fin da subito |
