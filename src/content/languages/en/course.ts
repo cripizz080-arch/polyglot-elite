@@ -7,6 +7,8 @@ import { enTopics } from "./topics";
 import { enReadings } from "./readings";
 import { enLibrary } from "./library";
 import { enListenings } from "./listenings";
+import { enWritingTasks } from "./writing";
+import { enSpeakingTasks } from "./speaking";
 
 const enA0: ModuleDef[] = [
   {
@@ -485,6 +487,8 @@ export const english: CourseDef = {
   placement: enPlacement,
   readings: [...enReadings, ...enLibrary],
   listenings: enListenings,
+  writingTasks: enWritingTasks,
+  speakingTasks: enSpeakingTasks,
   topicLabels: enTopics,
 };
 

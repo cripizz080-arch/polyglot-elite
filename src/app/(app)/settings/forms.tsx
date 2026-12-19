@@ -180,7 +180,7 @@ export function VoiceConsentSetting() {
     <div className="mt-6 max-w-prose">
       <p className="text-[0.9375rem] leading-relaxed">
         Consenso all&apos;uso del microfono: <span className="font-medium">{granted ? "dato" : "non dato"}</span>.{" "}
-        {granted ? "Ritirandolo, gli esercizi di pronuncia e la dettatura al tutor chiederanno di nuovo il consenso." : "Ti verrà chiesto la prima volta che usi un esercizio di pronuncia o la dettatura."}
+        {granted ? "Ritirandolo, lo Speaking Studio, gli esercizi di pronuncia e la dettatura al tutor chiederanno di nuovo il consenso." : "Ti verrà chiesto la prima volta che usi lo Speaking Studio, un esercizio di pronuncia o la dettatura."}
       </p>
       <Button
         type="button"

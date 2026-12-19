@@ -118,6 +118,21 @@ Un ascolto (`listenings.ts` di ogni lingua, funzioni `listeningTasks` del DSL) �
 
 Il lettore (`listening/[id]/player.tsx`) usa un elemento `<audio>` con `preservesPitch` per cambiare velocità senza cambiare il tono, una traccia dei turni (una riga per voce) per riascoltare ogni battuta e `requestAnimationFrame` per fermarsi alla fine di un tratto. Prima di mostrare testo chiede conferma, spiegando che le risposte successive non conteranno.
 
+### Writing Lab
+
+`services/writing.ts`. Una consegna (`writing.ts` di ogni lingua) ha genere, registro, intervallo di parole, punti da coprire, espressioni utili e un testo modello, mostrato solo dopo la consegna. Il controllo unisce gli errori di LanguageTool (`language/grammar.ts`, categorie: grammatica, lessico, sintassi, ortografia, punteggiatura, registro, coerenza, stile) e, al primo controllo, quelli dell'AI; alla pagina arrivano posizione, categoria e un suggerimento, non la correzione. Un problema del primo controllo che sparisce in una versione successiva conta come corretto da solo, a meno che lo studente non abbia chiesto la correzione. Alla consegna: senza AI il punteggio è precisione 0,5 (errori pesati ogni 100 parole), lunghezza 0,2, varietà lessicale 0,15, connettivi 0,15; con l'AI, cinque criteri (vedi AI_SYSTEM). Gli errori del primo testo entrano negli errori ricorrenti (argomenti `xx.writing.<categoria>`) e il punteggio nella competenza di scrittura.
+
+### Speaking Studio
+
+`services/speaking.ts`, `speech/stt.ts`, `speech/metrics.ts`. Sei tipi di compito: lettura ad alta voce, domande ascoltate una alla volta, descrizione, esposizione, argomentazione, conversazione simulata con l'AI. Ogni risposta registrata (MediaRecorder) arriva al server come corpo grezzo, viene trascritta dal riconoscitore e scartata. Per ogni turno si calcolano:
+
+- fluidità (`fluencyMetrics`): tempo di parola, velocità, lunghezza media dei tratti senza pause, pause lunghe, esitazioni («ehm»), quota di tempo parlato;
+- chiarezza (`clarityMetrics`): affidabilità media del riconoscitore e parole incerte;
+- per la lettura, l'allineamento parola per parola con il testo (`alignReadAloud`: giusta, quasi giusta, incerta, capita come un'altra parola, saltata, aggiunta);
+- gli errori di LanguageTool sulla trascrizione, tenendo solo grammatica, lessico, sintassi e registro (ortografia e punteggiatura sono artefatti del riconoscitore).
+
+Il rapporto finale ha sei criteri: grammatica 0,2, lessico 0,2, fluidità 0,2, coerenza 0,15, pronuncia 0,15, adeguatezza 0,1. I pesi si rinormalizzano sui criteri valutati, quindi un criterio non valutato non abbassa il punteggio. Ogni criterio dice se è misurato o valutato dall'AI. «Pronuncia» significa intelligibilità per il riconoscitore, non analisi fonetica: l'interfaccia lo scrive. Se il riconoscitore sente un'altra lingua (probabilità ≥ 0,6) il turno è segnalato. Senza riconoscitore sul server il browser fornisce solo il testo: fluidità e pronuncia risultano «non misurate». Gli errori entrano negli errori ricorrenti (`xx.speaking.<categoria>`), le parole incerte negli errori di pronuncia, i punteggi negli argomenti di fluidità, pronuncia, grammatica e lessico e nella competenza orale.
+
 ## Voce
 
 Gli ascolti del Listening Lab usano audio generato in anticipo (sopra). Negli esercizi delle lezioni e nel Reading Studio, sintesi (TTS) e riconoscimento (STT) usano la Web Speech API del browser (`lib/client/speech.ts`):

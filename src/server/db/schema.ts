@@ -34,7 +34,7 @@ import type {
   CanDo,
   VocabDetails,
 } from "@/content/types";
-import type { CompiledListening, CompiledReading } from "@/content/compile";
+import type { CompiledListening, CompiledReading, CompiledSpeakingTask, CompiledWritingTask } from "@/content/compile";
 import type { ListeningAudio } from "@/content/listening-audio";
 import type { LexiconData, ReadingAnalysis, ReadingProfile } from "@/content/nlp";
 
@@ -257,7 +257,178 @@ export const listenings = pgTable(
   (t) => [index("listenings_lang_idx").on(t.languageCode)],
 );
 
+/** Writing Lab tasks (the whole compiled task in `data`; the model answer is never sent before submission). */
+export const writingTasks = pgTable(
+  "writing_tasks",
+  {
+    id: text("id").primaryKey(),
+    languageCode: text("language_code").notNull().references(() => languages.code),
+    cefr: text("cefr").$type<Cefr>().notNull(),
+    genre: text("genre").$type<CompiledWritingTask["genre"]>().notNull(),
+    data: jsonb("data").$type<CompiledWritingTask>().notNull(),
+    position: integer("position").notNull(),
+    contentVersion: integer("content_version").notNull(),
+  },
+  (t) => [index("writing_tasks_lang_idx").on(t.languageCode)],
+);
+
+/** Speaking Studio tasks, with the rendered audio of their questions / model reading (if any). */
+export const speakingTasks = pgTable(
+  "speaking_tasks",
+  {
+    id: text("id").primaryKey(),
+    languageCode: text("language_code").notNull().references(() => languages.code),
+    cefr: text("cefr").$type<Cefr>().notNull(),
+    kind: text("kind").$type<CompiledSpeakingTask["kind"]>().notNull(),
+    data: jsonb("data").$type<CompiledSpeakingTask>().notNull(),
+    media: jsonb("media").$type<ListeningAudio>(),
+    position: integer("position").notNull(),
+    contentVersion: integer("content_version").notNull(),
+  },
+  (t) => [index("speaking_tasks_lang_idx").on(t.languageCode)],
+);
+
 /* ───────────────────────────── LEARNER ───────────────────────────── */
+
+/** Where a submission or session comes from: the lab itself or an exam simulation. */
+export type LabMode = "lab" | "exam";
+
+/** One issue found in a learner's text (see services/writing.ts). Corrections stay on the server until revealed. */
+export interface WritingIssue {
+  id: string;
+  offset: number;
+  length: number;
+  fragment: string;
+  category: "grammar" | "lexical" | "syntax" | "spelling" | "punctuation" | "register" | "coherence" | "style";
+  source: "languagetool" | "ai";
+  ruleId: string | null;
+  /** Hint in Italian that helps the learner find the fix without giving it away. */
+  hint: string;
+  /** LanguageTool's message, in the target language. */
+  message: string | null;
+  /** Explanation in Italian (AI review). */
+  explanation: string | null;
+  correction: string | null;
+  revealed: boolean;
+}
+
+export interface WritingReview {
+  /** 0..1 per criterion; null when that criterion could not be judged (no AI provider). */
+  criteria: Record<"task" | "coherence" | "vocabulary" | "grammar" | "register", { score: number | null; comment: string | null }>;
+  /** Automatic measures of the final text. */
+  measures: { words: number; sentences: number; paragraphs: number; meanSentenceLength: number; lexicalVariety: number; connectors: string[]; errorsPer100Words: number };
+  pointsCovered: { point: string; covered: boolean }[] | null;
+  strengths: string[];
+  priorities: string[];
+  levelShown: Cefr | null;
+  /** Issues found at the first check, fixed by the learner before submitting. */
+  selfCorrected: number;
+  /** True when the review used an AI provider; false = automatic measures only. */
+  ai: boolean;
+}
+
+export const writingSubmissions = pgTable(
+  "writing_submissions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    languageCode: text("language_code").notNull(),
+    taskId: text("task_id").notNull().references(() => writingTasks.id, { onDelete: "cascade" }),
+    mode: text("mode").$type<LabMode>().notNull().default("lab"),
+    examAttemptId: uuid("exam_attempt_id"),
+    text: text("text").notNull().default(""),
+    /** Number of checks requested before submitting. */
+    checks: integer("checks").notNull().default(0),
+    /** Issues found at the first check (what the learner produced unaided). */
+    firstIssues: jsonb("first_issues").$type<WritingIssue[]>(),
+    /** Issues of the latest check. */
+    issues: jsonb("issues").$type<WritingIssue[]>().notNull().default([]),
+    /** Text of every check, for the learner's history. */
+    drafts: jsonb("drafts").$type<{ text: string; at: string; issues: number }[]>().notNull().default([]),
+    status: text("status").$type<"draft" | "submitted">().notNull().default("draft"),
+    review: jsonb("review").$type<WritingReview>(),
+    /** Overall score 0..1 of the submitted text. */
+    score: real("score"),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    submittedAt: timestamp("submitted_at", { withTimezone: true }),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("writing_submissions_user_idx").on(t.userId, t.languageCode)],
+);
+
+export interface SpeakingCriterion {
+  score: number | null;
+  comment: string | null;
+  source: "measured" | "ai" | null;
+}
+
+export interface SpeakingReport {
+  criteria: Record<"grammar" | "vocabulary" | "fluency" | "coherence" | "pronunciation" | "appropriateness", SpeakingCriterion>;
+  measures: { speakingTime: number; words: number; speechRate: number; meanLengthOfRun: number; longPauses: number; fillers: number; meanConfidence: number | null; readAccuracy: number | null };
+  errors: { category: string; given: string; corrected: string | null; explanation: string | null; turn: number }[];
+  unclearWords: string[];
+  strengths: string[];
+  priorities: string[];
+  ai: boolean;
+  /** CEFR level the performance shows, estimated by the AI. */
+  levelShown?: Cefr | null;
+  /** Turns where the learner spoke another language (detected by the recogniser). */
+  wrongLanguageTurns: number[];
+}
+
+export const speakingSessions = pgTable(
+  "speaking_sessions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    languageCode: text("language_code").notNull(),
+    taskId: text("task_id").notNull().references(() => speakingTasks.id, { onDelete: "cascade" }),
+    mode: text("mode").$type<LabMode>().notNull().default("lab"),
+    examAttemptId: uuid("exam_attempt_id"),
+    status: text("status").$type<"active" | "done">().notNull().default("active"),
+    report: jsonb("report").$type<SpeakingReport>(),
+    score: real("score"),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+  },
+  (t) => [index("speaking_sessions_user_idx").on(t.userId, t.languageCode)],
+);
+
+/** One recorded answer (the audio itself is never stored: only its transcript and measures). */
+export const speakingTurns = pgTable(
+  "speaking_turns",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    sessionId: uuid("session_id").notNull().references(() => speakingSessions.id, { onDelete: "cascade" }),
+    index: integer("index").notNull(),
+    /** What the learner was answering: the question, the AI's line, or the task. */
+    prompt: text("prompt").notNull(),
+    transcript: text("transcript").notNull(),
+    engine: text("engine").notNull(),
+    /** Duration, fluency, clarity and (read aloud) word alignment. */
+    measures: jsonb("measures").$type<Record<string, unknown>>().notNull(),
+    issues: jsonb("issues").$type<{ category: string; fragment: string; message: string; replacements: string[] }[]>().notNull().default([]),
+    /** AI analysis of the turn (corrections), when a provider is configured. */
+    analysis: jsonb("analysis").$type<TutorAnalysis | null>(),
+    /** Roleplay: the AI interlocutor's reply to this turn. */
+    reply: text("reply"),
+    detectedLanguage: text("detected_language"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("speaking_turns_session_idx").on(t.sessionId, t.index)],
+);
+
+/** Every call to the AI provider, for the per-user daily cap (cost control). */
+export const aiUsage = pgTable(
+  "ai_usage",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    kind: text("kind").$type<"tutor" | "writing" | "speaking" | "exam">().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("ai_usage_user_idx").on(t.userId, t.createdAt)],
+);
 
 /** Listening Lab: results per listening, and how much help the learner used. */
 export const listeningProgress = pgTable(
@@ -603,7 +774,11 @@ export type ErrorType =
   | "morphology"
   | "semantic"
   | "pragmatic"
-  | "naturalness";
+  | "naturalness"
+  | "punctuation"
+  | "register"
+  | "coherence"
+  | "fluency";
 export type SrsState = "new" | "learning" | "review" | "relearning";
 export type TutorMode =
   | "free"
@@ -656,3 +831,7 @@ export interface TutorAnalysis {
   vocabularyTips: string[];
   nextStepHint: string | null;
 }
+
+export type WritingTaskRow = typeof writingTasks.$inferSelect;
+export type WritingSubmissionRow = typeof writingSubmissions.$inferSelect;
+export type SpeakingTaskRow = typeof speakingTasks.$inferSelect;

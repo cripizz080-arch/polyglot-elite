@@ -548,6 +548,266 @@
      }
     ]
    }
+  },
+  "speak-dialogo-entrevista": {
+   "hash": "d6a68fe35a8afc8f",
+   "file": "/audio/es/speak-dialogo-entrevista.d6a68fe3.mp3",
+   "durationMs": 7821,
+   "lines": [
+    [
+     300,
+     7521
+    ]
+   ],
+   "engine": "piper-tts 1.9 · es_MX-claude-high",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0.077,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0.077,
+      "heard": "Buenos Dilos, gracias por venir. Para empezar, podría contarme brevemente su trayectoria profesional."
+     }
+    ]
+   }
+  },
+  "speak-dialogo-piso": {
+   "hash": "a1c0c95046cd49d2",
+   "file": "/audio/es/speak-dialogo-piso.a1c0c950.mp3",
+   "durationMs": 4151,
+   "lines": [
+    [
+     300,
+     3851
+    ]
+   ],
+   "engine": "piper-tts 1.9 · es_ES-sharvard-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0.1,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0.1,
+      "heard": "Dígame si soy Carmen. ¿Qué tal todo en el piso?"
+     }
+    ]
+   }
+  },
+  "speak-dialogo-restaurante": {
+   "hash": "dfa2b777b7aa9dd1",
+   "file": "/audio/es/speak-dialogo-restaurante.dfa2b777.mp3",
+   "durationMs": 2434,
+   "lines": [
+    [
+     300,
+     2134
+    ]
+   ],
+   "engine": "piper-tts 1.9 · es_ES-sharvard-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0,
+      "heard": "Buenas tardes. ¿Cuántos son?"
+     }
+    ]
+   }
+  },
+  "speak-leer-noticia": {
+   "hash": "7396c669617e7c28",
+   "file": "/audio/es/speak-leer-noticia.7396c669.mp3",
+   "durationMs": 22569,
+   "lines": [
+    [
+     300,
+     8648
+    ],
+    [
+     8998,
+     16103
+    ],
+    [
+     16453,
+     22269
+    ]
+   ],
+   "engine": "piper-tts 1.9 · es_ES-davefx-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0.033,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0.08,
+      "heard": "El Ayuntamiento de Barcelona ha anunciado que, a partir del próximo tónio del centro histórico, estará cerrado al tráfico privado durante los fines de semana."
+     },
+     {
+      "line": 1,
+      "wer": 0,
+      "heard": "Según el alcalde, la medida reducirá la contaminación y permitirá recuperar el espacio público para los peatones."
+     },
+     {
+      "line": 2,
+      "wer": 0,
+      "heard": "Los comerciantes, sin embargo, temen que la decisión aleje a los clientes que llegan en coche desde las afueras."
+     }
+    ]
+   }
+  },
+  "speak-leer-presentacion": {
+   "hash": "764018bafd8f06b7",
+   "file": "/audio/es/speak-leer-presentacion.764018ba.mp3",
+   "durationMs": 12528,
+   "lines": [
+    [
+     300,
+     2808
+    ],
+    [
+     3158,
+     5259
+    ],
+    [
+     5609,
+     8558
+    ],
+    [
+     8908,
+     12228
+    ]
+   ],
+   "engine": "piper-tts 1.9 · es_ES-sharvard-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0,
+      "heard": "Hola, me llamo Lucía y soy de Sevilla."
+     },
+     {
+      "line": 1,
+      "wer": 0,
+      "heard": "Tengo 20 años y estudio medicina."
+     },
+     {
+      "line": 2,
+      "wer": 0,
+      "heard": "Vivo con dos amigas en un piso pequeño cerca del río."
+     },
+     {
+      "line": 3,
+      "wer": 0,
+      "heard": "Por las tardes me gusta pasear y tomar un café en la plaza."
+     }
+    ]
+   }
+  },
+  "speak-preguntas-rutina": {
+   "hash": "f78cf83a691a0e22",
+   "file": "/audio/es/speak-preguntas-rutina.f78cf83a.mp3",
+   "durationMs": 14804,
+   "lines": [
+    [
+     300,
+     4561
+    ],
+    [
+     4911,
+     7755
+    ],
+    [
+     8105,
+     11170
+    ],
+    [
+     11520,
+     14504
+    ]
+   ],
+   "engine": "piper-tts 1.9 · es_MX-claude-high",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0.028,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0.077,
+      "heard": "¿Cómo es un vida normal para ti de la mañana a la noche?"
+     },
+     {
+      "line": 1,
+      "wer": 0,
+      "heard": "¿Qué hiciste el fin de semana pasado?"
+     },
+     {
+      "line": 2,
+      "wer": 0,
+      "heard": "¿Cómo era tu casa cuando eras pequeño o pequeña?"
+     },
+     {
+      "line": 3,
+      "wer": 0,
+      "heard": "¿Qué planes tienes para las próximas vacaciones?"
+     }
+    ]
+   }
+  },
+  "speak-preguntas-sobre-ti": {
+   "hash": "4ffc1cd5c335f62f",
+   "file": "/audio/es/speak-preguntas-sobre-ti.4ffc1cd5.mp3",
+   "durationMs": 8314,
+   "lines": [
+    [
+     300,
+     2262
+    ],
+    [
+     2612,
+     3912
+    ],
+    [
+     4262,
+     5865
+    ],
+    [
+     6215,
+     8014
+    ]
+   ],
+   "engine": "piper-tts 1.9 · es_ES-davefx-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0,
+      "heard": "¿Cómo te llamas y de dónde eres?"
+     },
+     {
+      "line": 1,
+      "wer": 0,
+      "heard": "¿Dónde vives?"
+     },
+     {
+      "line": 2,
+      "wer": 0,
+      "heard": "Trabajas o estudias"
+     },
+     {
+      "line": 3,
+      "wer": 0,
+      "heard": "¿Qué te gusta hacer los fines de semana?"
+     }
+    ]
+   }
   }
  }
 }

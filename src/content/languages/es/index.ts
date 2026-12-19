@@ -8,6 +8,8 @@ import { esTopics } from "./topics";
 import { esReadings } from "./readings";
 import { esLibrary } from "./library";
 import { esListenings } from "./listenings";
+import { esWritingTasks } from "./writing";
+import { esSpeakingTasks } from "./speaking";
 
 export const spanish: CourseDef = {
   code: "es",
@@ -39,5 +41,7 @@ export const spanish: CourseDef = {
   placement: esPlacement,
   readings: [...esReadings, ...esLibrary],
   listenings: esListenings,
+  writingTasks: esWritingTasks,
+  speakingTasks: esSpeakingTasks,
   topicLabels: esTopics,
 };

@@ -108,3 +108,21 @@ export function open<S extends z.ZodType, P = Record<string, string>>(schema: S,
 }
 
 export const empty = z.object({}).passthrough();
+
+/**
+ * Route for signed-in users whose body is not JSON (audio uploads): the handler reads the
+ * request itself. Same authentication and same-origin check as `authed`.
+ */
+export function authedRaw<P = Record<string, string>>(fn: (ctx: { db: DB; params: P; req: Request; user: CurrentUser }) => Promise<unknown>) {
+  return async (req: Request, route: { params: Promise<P> }) => {
+    try {
+      assertSameOrigin(req);
+      const user = await getCurrentUser();
+      if (!user) throw new HttpError(401, "unauthenticated", "Accedi per continuare.");
+      const result = await fn({ db: getDb(), params: await route.params, req, user });
+      return result instanceof Response ? result : json(200, result ?? { ok: true });
+    } catch (err) {
+      return errorResponse(err);
+    }
+  };
+}

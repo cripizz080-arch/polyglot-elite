@@ -7,7 +7,7 @@ import { normalizeAnswer } from "@/lib/text";
 import { cefrIndex } from "./cefr";
 import type { CourseNlp } from "./nlp";
 import { VOICES } from "./voices";
-import { listeningAudioHash, PUBLIC_DIR, WER_MAX_LISTENING, WER_WARN_LINE, type AudioManifest } from "./listening-audio";
+import { listeningAudioHash, PUBLIC_DIR, speakingAudioKey, speakingAudioScript, WER_MAX_LISTENING, WER_WARN_LINE, type AudioManifest } from "./listening-audio";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
@@ -46,7 +46,7 @@ export function validateCourse(c: CompiledCourse): ValidationReport {
     if (ids.has(id)) errors.push(`Duplicate id: ${id}`);
     ids.add(id);
   };
-  [...c.levels, ...c.modules, ...c.units, ...c.lessons, ...c.exercises, ...c.placement, ...c.readings, ...c.readings.flatMap((r) => r.questions), ...c.listenings, ...c.listenings.flatMap((l) => l.tasks)].forEach((x) => dup(x.id));
+  [...c.levels, ...c.modules, ...c.units, ...c.lessons, ...c.exercises, ...c.placement, ...c.readings, ...c.readings.flatMap((r) => r.questions), ...c.listenings, ...c.listenings.flatMap((l) => l.tasks), ...c.writingTasks, ...c.speakingTasks].forEach((x) => dup(x.id));
   c.vocab.forEach((v) => dup(v.globalId));
 
   // Level coherence: an exercise may not be above the level of its lesson.
@@ -185,6 +185,36 @@ export function validateCourse(c: CompiledCourse): ValidationReport {
     }
   }
 
+  // Writing Lab and Speaking Studio tasks.
+  const countWords = (t: string) => t.split(/\s+/).filter((w) => /\p{L}/u.test(w)).length;
+  for (const w of c.writingTasks) {
+    if (w.words.min >= w.words.max) errors.push(`${w.id}: words.min must be below words.max`);
+    const n = countWords(w.modelAnswer);
+    if (n < w.words.min || n > Math.round(w.words.max * 1.1)) errors.push(`${w.id}: the model answer has ${n} words, outside ${w.words.min}-${w.words.max}`);
+    if (w.genre === "summary" && !w.sourceText) errors.push(`${w.id}: a summary task needs the source text`);
+    if (w.genre !== "sentences" && w.points.length < 2) errors.push(`${w.id}: list at least 2 content points`);
+    if (w.usefulLanguage.length < 2) errors.push(`${w.id}: offer at least 2 useful phrases`);
+    if (w.genre === "formal_letter" && w.register !== "formal") errors.push(`${w.id}: a formal letter has formal register`);
+    if (scriptRe && !scriptRe.test(w.prompt)) errors.push(`${w.id}: prompt not in script ${course.config.script.code}`);
+  }
+  for (const t of c.speakingTasks) {
+    const v = VOICES[t.voice as keyof typeof VOICES] as (typeof VOICES)[keyof typeof VOICES] | undefined;
+    if (!v) errors.push(`${t.id}: unknown voice "${t.voice}"`);
+    else if (v.language !== course.code) errors.push(`${t.id}: voice "${t.voice}" is not a ${course.code} voice`);
+    if (t.kind === "read_aloud") {
+      if (!t.text) errors.push(`${t.id}: read_aloud needs the text`);
+      else if (/\d/.test(t.text)) errors.push(`${t.id}: write numbers in words in a text to read aloud`);
+    }
+    if (t.kind === "answer" && t.questions.length < 3) errors.push(`${t.id}: an answer task needs at least 3 questions`);
+    if (t.kind === "roleplay" && !t.roleplay) errors.push(`${t.id}: a roleplay needs roles, goal and opening line`);
+    if (["describe", "monologue", "argue"].includes(t.kind)) {
+      if (t.points.length < 2) errors.push(`${t.id}: list at least 2 points to cover`);
+      if (!t.modelAnswer) errors.push(`${t.id}: a ${t.kind} task needs a model answer`);
+    }
+    if (t.usefulLanguage.length < 2 && t.kind !== "read_aloud") errors.push(`${t.id}: offer at least 2 useful phrases`);
+    if (t.speakSeconds > 300) errors.push(`${t.id}: speakSeconds is at most 300 (5 minutes per answer)`);
+  }
+
   // Writing-system check: vocabulary must be written in the language's script.
   if (scriptRe) {
     for (const v of c.vocab) if (!scriptRe.test(v.term)) errors.push(`${v.globalId}: term "${v.term}" not in script ${course.config.script.code}`);
@@ -273,6 +303,21 @@ export function validateListeningAudio(c: CompiledCourse, manifest: AudioManifes
       if (a.check.wer > WER_MAX_LISTENING) errors.push(`${l.id}: the recogniser understood only ${Math.round((1 - a.check.wer) * 100)}% of the words: check the voices and the text`);
       for (const x of a.check.lines) if (x.wer > WER_WARN_LINE) warnings.push(`${l.id}: line ${x.line} heard as «${x.heard}» (WER ${x.wer.toFixed(2)})`);
     }
+  }
+  for (const t of c.speakingTasks) {
+    const script = speakingAudioScript(t);
+    if (!script) continue;
+    const key = speakingAudioKey(t.id.slice(`${code}.s.`.length));
+    const a = manifest?.audio[key];
+    if (!a) {
+      errors.push(`${t.id}: no audio for its prompts (run npm run audio:generate)`);
+      continue;
+    }
+    if (a.hash !== listeningAudioHash(script)) errors.push(`${t.id}: prompt audio is out of date (run npm run audio:generate)`);
+    if (!existsSync(join(PUBLIC_DIR, a.file))) errors.push(`${t.id}: audio file ${a.file} is missing`);
+    if (a.lines.length !== script.lines.length) errors.push(`${t.id}: audio has timings for ${a.lines.length} lines, the script has ${script.lines.length}`);
+    if (a.check && a.check.wer > WER_MAX_LISTENING) errors.push(`${t.id}: the recogniser understood only ${Math.round((1 - a.check.wer) * 100)}% of the words of the prompts`);
+    if (a.check) for (const x of a.check.lines) if (x.wer > WER_WARN_LINE) warnings.push(`${t.id}: prompt ${x.line} heard as «${x.heard}» (WER ${x.wer.toFixed(2)})`);
   }
   return { errors, warnings };
 }

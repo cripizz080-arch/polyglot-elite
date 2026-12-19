@@ -77,6 +77,27 @@ L'app non sintetizza audio: i file MP3 degli ascolti sono generati da chi scrive
 
 Le voci hanno licenze libere (CC0, CC BY, CC BY-SA, Apache 2.0, pubblico dominio), registrate con i crediti in `voices.ts` e mostrate sotto ogni ascolto. Nessuna chiave è necessaria: tutto gira in locale.
 
+## Servizi linguistici: correttore e riconoscitore vocale
+
+Writing Lab e Speaking Studio usano due servizi che girano accanto all'app, sulla stessa macchina o in rete privata. Nessuno dei due è obbligatorio: senza, l'app funziona e dichiara cosa manca.
+
+| Servizio | A cosa serve | Variabile | Senza il servizio |
+|---|---|---|---|
+| LanguageTool 6.8 (LGPL), porta 8081 | trova errori di grammatica, lessico, ortografia, registro nei testi scritti e nelle trascrizioni | `LANGUAGETOOL_URL` | nessuna correzione automatica; con l'AI configurata resta la revisione AI |
+| faster-whisper, modello «small» (MIT), porta 8082 | trascrive le registrazioni dello Speaking Studio con i tempi e l'affidabilità di ogni parola | `STT_URL` (facoltativo `STT_TOKEN`) | la trascrizione la fa il browser (Chrome, Edge, Safari): niente misure di fluidità e pronuncia |
+
+Installazione e avvio:
+
+1. `npm run services:setup` (una volta; servono Java 17+, Maven e python3): scarica LanguageTool da Maven Central in `.cache/languagetool` e crea `.venv-stt` con faster-whisper e il modello in `.cache/hf`.
+2. `npm run services:start`: avvia entrambi in primo piano su 127.0.0.1 e li ferma insieme.
+3. In `.env.local`: `LANGUAGETOOL_URL=http://127.0.0.1:8081` e `STT_URL=http://127.0.0.1:8082`.
+
+In produzione si avviano come servizi di sistema (systemd o container) non esposti a internet. In alternativa: l'API pubblica di LanguageTool (`LANGUAGETOOL_USERNAME`, `LANGUAGETOOL_API_KEY`; i testi degli studenti escono dal server) e un'API di trascrizione compatibile OpenAI (`STT_PROVIDER=openai` con `OPENAI_API_KEY`, `OPENAI_STT_MODEL`; dà i tempi delle parole ma non la loro affidabilità, quindi niente misura di intelligibilità).
+
+Le registrazioni arrivano al server (al massimo 15 MB), vengono trascritte in memoria e scartate: non sono mai scritte su disco né nel database. Il servizio di trascrizione non registra le richieste nei log. Si conservano solo trascrizione e misure. Il riconoscitore scrive i numeri in lettere (i token con cifre sono soppressi): così una lettura si confronta parola per parola con il testo e le desinenze dei numerali russi e tedeschi restano visibili.
+
+I test non usano i servizi: correttore e riconoscitore sono sostituiti da versioni finte (`setGrammarCheckerForTests`, `setTranscriberForTests`), quindi la CI non li installa.
+
 ## Integrazione continua
 
 A ogni push GitHub Actions esegue typecheck, lint, validazione dei contenuti, test unitari e di integrazione su un PostgreSQL reale, build di produzione e test end-to-end.

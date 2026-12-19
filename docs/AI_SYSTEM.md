@@ -86,6 +86,16 @@ Ogni risposta del tutor include l'analisi dell'**ultimo** messaggio dello studen
 
 Le correzioni alimentano gli errori ricorrenti (`error_patterns`) usati dalla dashboard, dai suggerimenti e dalle conversazioni successive. In modalità socratica l'analisi è chiusa di default, per lasciare allo studente il tempo di ragionare.
 
+## Writing Lab e Speaking Studio
+
+L'AI non è indispensabile in nessuno dei due laboratori: senza, la valutazione è solo automatica e lo dice.
+
+- **Writing Lab.** Al primo controllo di un testo l'AI segnala dove sono i problemi (frammento, categoria, un suggerimento), senza la correzione, che resta sul server finché lo studente non la chiede o non consegna. Ai controlli successivi l'AI non viene chiamata: si confrontano i problemi ancora presenti. Alla consegna valuta cinque criteri (svolgimento 0,25, coerenza 0,2, lessico 0,2, grammatica 0,25, registro 0,1), i punti della consegna coperti, punti di forza, priorità e il livello dimostrato. Output strutturati validati con zod (`writing_check`, `writing_final_review`).
+- **Speaking Studio.** Nelle conversazioni simulate l'AI fa l'interlocutore: risponde nel ruolo, al livello del compito, annota gli errori della battuta senza correggere dentro la risposta e dice quando l'obiettivo è raggiunto (`speaking_roleplay_turn`). A fine sessione valuta grammatica, lessico, coerenza e adeguatezza da 0 a 5 rispetto al livello, elenca gli errori reali e stima il livello dimostrato (`speaking_final_review`). Al modello si dice che il testo viene da un riconoscitore vocale: non deve segnalare ortografia e punteggiatura e deve trattare una parola strana come possibile errore di riconoscimento. Fluidità e pronuncia non sono mai giudicate dall'AI: sono misurate sui tempi e sull'affidabilità delle parole.
+- Le letture ad alta voce non vanno all'AI.
+
+Le chiamate di tutor, Writing Lab e Speaking Studio contano in un unico limite giornaliero per utente (`AI_DAILY_LIMIT`, tabella `ai_usage`). Oltre il limite la valutazione resta automatica e lo studente ne viene avvisato; le conversazioni simulate si fermano fino al giorno dopo.
+
 ## Costi e limiti
 
 - Limite giornaliero di messaggi per utente: `TUTOR_DAILY_LIMIT` (predefinito 80). L'interfaccia mostra l'uso del giorno.

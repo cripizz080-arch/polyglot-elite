@@ -584,6 +584,266 @@
      }
     ]
    }
+  },
+  "speak-questions-about-you": {
+   "hash": "be202b5f1f6d9ee3",
+   "file": "/audio/en/speak-questions-about-you.be202b5f.mp3",
+   "durationMs": 7490,
+   "lines": [
+    [
+     300,
+     2053
+    ],
+    [
+     2403,
+     3413
+    ],
+    [
+     3763,
+     5110
+    ],
+    [
+     5460,
+     7190
+    ]
+   ],
+   "engine": "piper-tts 1.9 · en_GB-cori-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0,
+      "heard": "What's your name and where are you from?"
+     },
+     {
+      "line": 1,
+      "wer": 0,
+      "heard": "Where do you live?"
+     },
+     {
+      "line": 2,
+      "wer": 0,
+      "heard": "Do you work or study?"
+     },
+     {
+      "line": 3,
+      "wer": 0,
+      "heard": "What do you like doing at the weekend?"
+     }
+    ]
+   }
+  },
+  "speak-questions-routine-past": {
+   "hash": "a446d1782459a8b9",
+   "file": "/audio/en/speak-questions-routine-past.a446d178.mp3",
+   "durationMs": 9765,
+   "lines": [
+    [
+     300,
+     2227
+    ],
+    [
+     2577,
+     4133
+    ],
+    [
+     4483,
+     6759
+    ],
+    [
+     7108,
+     9465
+    ]
+   ],
+   "engine": "piper-tts 1.9 · en_US-kristin-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0,
+      "heard": "What does a normal day look like for you?"
+     },
+     {
+      "line": 1,
+      "wer": 0,
+      "heard": "What did you do last weekend?"
+     },
+     {
+      "line": 2,
+      "wer": 0,
+      "heard": "What was your school like when you were a child?"
+     },
+     {
+      "line": 3,
+      "wer": 0,
+      "heard": "What are you going to do for your next holiday?"
+     }
+    ]
+   }
+  },
+  "speak-read-introduction": {
+   "hash": "cca9140e07f24ac8",
+   "file": "/audio/en/speak-read-introduction.cca9140e.mp3",
+   "durationMs": 12575,
+   "lines": [
+    [
+     300,
+     2912
+    ],
+    [
+     3262,
+     6095
+    ],
+    [
+     6445,
+     8639
+    ],
+    [
+     8989,
+     12275
+    ]
+   ],
+   "engine": "piper-tts 1.9 · en_GB-northern_english_male-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0,
+      "heard": "Hello, my name is Tom and I'm from Manchester."
+     },
+     {
+      "line": 1,
+      "wer": 0,
+      "heard": "I'm 25 years old and I work in a bookshop."
+     },
+     {
+      "line": 2,
+      "wer": 0,
+      "heard": "I live in a small flat with my brother."
+     },
+     {
+      "line": 3,
+      "wer": 0,
+      "heard": "In the evening, I like cooking, reading and watching films."
+     }
+    ]
+   }
+  },
+  "speak-read-news": {
+   "hash": "22f6cc890b01218f",
+   "file": "/audio/en/speak-read-news.22f6cc89.mp3",
+   "durationMs": 21931,
+   "lines": [
+    [
+     300,
+     5490
+    ],
+    [
+     5840,
+     13804
+    ],
+    [
+     14154,
+     21631
+    ]
+   ],
+   "engine": "piper-tts 1.9 · en_GB-cori-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0,
+      "heard": "Scientists in Scotland have discovered that a common seaweed could help reduce the amount of plastic in our oceans."
+     },
+     {
+      "line": 1,
+      "wer": 0,
+      "heard": "The researchers, who have been working on the project for three years, believe that packaging made from the plant could replace plastic bags within a decade."
+     },
+     {
+      "line": 2,
+      "wer": 0,
+      "heard": "However, they warn that the technology is still expensive and that governments will need to support it if it is to succeed."
+     }
+    ]
+   }
+  },
+  "speak-roleplay-cafe": {
+   "hash": "2b14c173ee6047a8",
+   "file": "/audio/en/speak-roleplay-cafe.2b14c173.mp3",
+   "durationMs": 2770,
+   "lines": [
+    [
+     300,
+     2470
+    ]
+   ],
+   "engine": "piper-tts 1.9 · en_GB-cori-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0,
+      "heard": "Hi there. What can I get you?"
+     }
+    ]
+   }
+  },
+  "speak-roleplay-hotel-problem": {
+   "hash": "18db80892580c0e4",
+   "file": "/audio/en/speak-roleplay-hotel-problem.18db8089.mp3",
+   "durationMs": 2365,
+   "lines": [
+    [
+     300,
+     2065
+    ]
+   ],
+   "engine": "piper-tts 1.9 · en_GB-northern_english_male-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0,
+      "heard": "Good evening, how can I help you?"
+     }
+    ]
+   }
+  },
+  "speak-roleplay-job-interview": {
+   "hash": "fb4d2003750f1c10",
+   "file": "/audio/en/speak-roleplay-job-interview.fb4d2003.mp3",
+   "durationMs": 7728,
+   "lines": [
+    [
+     300,
+     7428
+    ]
+   ],
+   "engine": "piper-tts 1.9 · en_US-john-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0,
+      "heard": "Good morning and thanks for coming in. To start with, could you tell me a little about your background?"
+     }
+    ]
+   }
   }
  }
 }

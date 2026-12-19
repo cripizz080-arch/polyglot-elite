@@ -7,7 +7,7 @@
  * language — it never invents sentences.
  */
 import { createHash } from "node:crypto";
-import { courseDefSchema, type Course, type CourseDef, type ExercisePayload, type Listening, type ListeningTask, type LocalizedText, type Reading } from "./types";
+import { courseDefSchema, type Course, type CourseDef, type ExercisePayload, type Listening, type ListeningTask, type LocalizedText, type Reading, type SpeakingTask, type WritingTask } from "./types";
 import { VOICES, type VoiceKey } from "./voices";
 import { LEVEL_DIFFICULTY, cefrIndex } from "./cefr";
 import { seededRandom, shuffle } from "@/lib/text";
@@ -50,6 +50,8 @@ export interface CompiledCourse {
   vocab: (Vocab & { globalId: string; lessonId: string | null; cefr: Cefr })[];
   readings: CompiledReading[];
   listenings: CompiledListening[];
+  writingTasks: CompiledWritingTask[];
+  speakingTasks: CompiledSpeakingTask[];
   placement: { id: string; cefr: Cefr; skill: Skill; difficulty: number; payload: ExercisePayload }[];
   checksum: string;
   stats: Record<string, number>;
@@ -71,6 +73,11 @@ export interface CompiledReading {
   wordCount: number;
   position: number;
 }
+
+/** A writing task with its global id (`<lang>.w.<id>`) and its place in the level order. */
+export type CompiledWritingTask = Omit<WritingTask, "id"> & { id: string; position: number };
+/** A speaking task with its global id (`<lang>.s.<id>`) and its place in the level order. */
+export type CompiledSpeakingTask = Omit<SpeakingTask, "id"> & { id: string; position: number };
 
 export interface CompiledListening {
   id: string;
@@ -112,6 +119,8 @@ export function compileCourse(def: CourseDef): CompiledCourse {
     vocab: [],
     readings: [],
     listenings: [],
+    writingTasks: [],
+    speakingTasks: [],
     placement: [],
     checksum: "",
     stats: {},
@@ -330,6 +339,13 @@ export function compileCourse(def: CourseDef): CompiledCourse {
     });
   });
 
+  [...course.writingTasks]
+    .sort((a, b) => cefrIndex(a.cefr) - cefrIndex(b.cefr))
+    .forEach((w, position) => out.writingTasks.push({ ...w, id: `${code}.w.${w.id}`, position }));
+  [...course.speakingTasks]
+    .sort((a, b) => cefrIndex(a.cefr) - cefrIndex(b.cefr))
+    .forEach((t, position) => out.speakingTasks.push({ ...t, id: `${code}.s.${t.id}`, position }));
+
   out.stats = {
     levelsWithContent: course.levels.filter((l) => l.modules.length > 0).length,
     modules: out.modules.length,
@@ -341,9 +357,11 @@ export function compileCourse(def: CourseDef): CompiledCourse {
     placementItems: out.placement.length,
     readings: out.readings.length,
     listenings: out.listenings.length,
+    writingTasks: out.writingTasks.length,
+    speakingTasks: out.speakingTasks.length,
   };
   out.checksum = createHash("sha256")
-    .update(JSON.stringify({ lessons: out.lessons, exercises: out.exercises, vocab: out.vocab, placement: out.placement, readings: out.readings, listenings: out.listenings, config: course.config }))
+    .update(JSON.stringify({ lessons: out.lessons, exercises: out.exercises, vocab: out.vocab, placement: out.placement, readings: out.readings, listenings: out.listenings, writingTasks: out.writingTasks, speakingTasks: out.speakingTasks, config: course.config }))
     .digest("hex")
     .slice(0, 16);
   return out;

@@ -14,7 +14,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PACE_LENGTH_SCALE, PAUSE_MS, VOICES, type VoiceKey } from "./voices";
-import type { Listening } from "./types";
+import type { Listening, SpeakingTask } from "./types";
 
 export interface LineCheck {
   line: number;
@@ -79,3 +79,30 @@ export function loadAudioManifest(code: string): AudioManifest | null {
 /** Thresholds of the intelligibility check (Whisper round trip). */
 export const WER_MAX_LISTENING = 0.15;
 export const WER_WARN_LINE = 0.3;
+
+/** Manifest key of a speaking task's audio (the same manifest as the listenings). */
+export const speakingAudioKey = (localId: string) => `speak-${localId}`;
+
+/** Splits a text into sentences (for the model reading of read-aloud tasks, one line per sentence). */
+export function splitSentences(text: string): string[] {
+  return text
+    .split(/(?<=[.!?…])\s+/)
+    .map((x) => x.trim())
+    .filter(Boolean);
+}
+
+/**
+ * What a learner hears in a speaking task, as a one-voice script rendered like a listening:
+ * the questions (answer), the AI's opening line (roleplay) or the model reading, sentence by
+ * sentence (read_aloud). Null for tasks without audio.
+ */
+export function speakingAudioScript(t: Pick<SpeakingTask, "kind" | "text" | "questions" | "roleplay" | "voice">): Pick<Listening, "lines" | "speakers" | "pace" | "audio"> | null {
+  const texts = t.kind === "answer" ? t.questions.map((q) => q.text) : t.kind === "roleplay" && t.roleplay ? [t.roleplay.opening] : t.kind === "read_aloud" && t.text ? splitSentences(t.text) : [];
+  if (texts.length === 0) return null;
+  return {
+    speakers: [{ id: "v", name: "", voice: t.voice }],
+    lines: texts.map((text) => ({ speaker: "v", text, translation: { it: "-" } })),
+    pace: "natural",
+    audio: { kind: "tts" },
+  };
+}

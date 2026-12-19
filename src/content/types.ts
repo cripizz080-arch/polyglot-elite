@@ -23,6 +23,10 @@ export const ERROR_TYPES = [
   "semantic",
   "pragmatic",
   "naturalness",
+  "punctuation",
+  "register",
+  "coherence",
+  "fluency",
 ] as const;
 
 export const cefrSchema = z.enum(CEFR_LEVELS);
@@ -395,6 +399,84 @@ export type ListeningDef = z.input<typeof listeningDefSchema>;
 export type Listening = z.output<typeof listeningDefSchema>;
 export type ListeningTask = z.output<typeof listeningTaskSchema>;
 
+/* ───────────── Writing Lab ───────────── */
+
+export const WRITING_GENRES = [
+  "sentences", "paragraph", "message", "email", "formal_letter", "story", "summary", "article", "review", "argumentative", "essay", "report",
+] as const;
+export const REGISTERS = ["informal", "neutral", "formal", "academic"] as const;
+
+/** A phrase offered on request while writing or speaking, with its Italian meaning. */
+export const usefulPhraseSchema = z.object({ text: z.string().min(1), translation: localizedTextSchema });
+
+export const writingTaskDefSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  cefr: cefrSchema.exclude(["A0"]),
+  genre: z.enum(WRITING_GENRES),
+  /** Short Italian title. */
+  title: localizedTextSchema,
+  /** The task as a learner would read it in an exam, in the target language. */
+  prompt: z.string().min(1),
+  /** Italian version of the task, shown on request. */
+  promptTranslation: localizedTextSchema,
+  /** Content points the text must cover, in the target language (checked by the AI review). */
+  points: z.array(z.string().min(1)).default([]),
+  /** Source text for summaries and reactions, in the target language. */
+  sourceText: z.string().min(1).optional(),
+  register: z.enum(REGISTERS),
+  words: z.object({ min: z.number().int().positive(), max: z.number().int().positive() }),
+  /** Suggested time in minutes (also the time allowed when the task is used in an exam). */
+  minutes: z.number().int().positive(),
+  /** What the task trains (Italian), shown before writing. */
+  focus: z.array(localizedTextSchema).min(1),
+  usefulLanguage: z.array(usefulPhraseSchema).default([]),
+  /** Names and words given in the task that the spelling check must accept. */
+  acceptWords: z.array(z.string().min(1)).default([]),
+  /** A model answer written for the course, shown only after the final submission. */
+  modelAnswer: z.string().min(1),
+});
+export type WritingTaskDef = z.input<typeof writingTaskDefSchema>;
+export type WritingTask = z.output<typeof writingTaskDefSchema>;
+
+/* ───────────── Speaking Studio ───────────── */
+
+/**
+ * read_aloud = read a text (pronunciation, against the text); answer = reply to questions heard
+ * one at a time (spontaneity); describe = describe a scene or situation; monologue = talk on a topic
+ * following points; argue = defend a position; roleplay = conversation with the AI in a situation.
+ */
+export const SPEAKING_KINDS = ["read_aloud", "answer", "describe", "monologue", "argue", "roleplay"] as const;
+
+export const speakingTaskDefSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  cefr: cefrSchema.exclude(["A0"]),
+  kind: z.enum(SPEAKING_KINDS),
+  title: localizedTextSchema,
+  /** The instruction in the target language. */
+  prompt: z.string().min(1),
+  promptTranslation: localizedTextSchema,
+  /** read_aloud: the text to read (no digits: write numbers in words). */
+  text: z.string().min(1).optional(),
+  /** answer: questions, heard one at a time (rendered with the course voices). */
+  questions: z.array(z.object({ text: z.string().min(1), translation: localizedTextSchema })).default([]),
+  /** describe / monologue / argue: points to cover, in the target language. */
+  points: z.array(z.string().min(1)).default([]),
+  /** roleplay: who the AI plays, who the learner plays, and what the learner must achieve (Italian). */
+  roleplay: z.object({ aiRole: localizedTextSchema, learnerRole: localizedTextSchema, goal: localizedTextSchema, opening: z.string().min(1) }).optional(),
+  /** Voice of the questions, the opening line and the model reading. */
+  voice: z.string().min(1),
+  register: z.enum(REGISTERS),
+  /** Preparation time and speaking time per answer, in seconds. */
+  prepSeconds: z.number().int().min(0),
+  speakSeconds: z.number().int().positive(),
+  focus: z.array(localizedTextSchema).min(1),
+  usefulLanguage: z.array(usefulPhraseSchema).default([]),
+  /** A model answer (not for read_aloud, whose model is the text itself), shown after the session. */
+  modelAnswer: z.string().min(1).optional(),
+});
+export type SpeakingTaskDef = z.input<typeof speakingTaskDefSchema>;
+export type SpeakingTask = z.output<typeof speakingTaskDefSchema>;
+
 export const courseDefSchema = z.object({
   code: z.string().regex(/^[a-z]{2,3}$/),
   name: localizedTextSchema,
@@ -409,6 +491,10 @@ export const courseDefSchema = z.object({
   readings: z.array(readingDefSchema).default([]),
   /** Graded listenings for the Listening Lab. */
   listenings: z.array(listeningDefSchema).default([]),
+  /** Writing tasks of the Writing Lab (also used by the Examination Center). */
+  writingTasks: z.array(writingTaskDefSchema).default([]),
+  /** Speaking tasks of the Speaking Studio (also used by the Examination Center). */
+  speakingTasks: z.array(speakingTaskDefSchema).default([]),
   /** Italian label for every topic tag used by the course's exercises (see content/topics.ts). */
   topicLabels: z.record(z.string(), z.string().min(1)).default({}),
 });

@@ -81,6 +81,15 @@ Gli id dei contenuti sono testuali e stabili (`ru.u1-alfavit.l1-znakomye.dict-ko
 | `tutor_conversations` | conversazioni con il tutor: lingua, modalità, scenario, livello |
 | `tutor_messages` | messaggi, con l'analisi strutturata delle correzioni |
 
+## Writing Lab e Speaking Studio (migrazione 0006)
+
+- `writing_tasks`, `speaking_tasks`: consegne pubblicate dai contenuti (dati JSON validati, livello, posizione, versione); le consegne orali hanno anche `media`, l'audio di domande, battuta iniziale o lettura modello.
+- `writing_submissions`: un testo per consegna e modalità (`lab` o `exam`, con `exam_attempt_id`). Contiene la bozza, il numero di controlli, i problemi del primo controllo (cosa lo studente ha scritto da solo), quelli dell'ultimo, gli indici dei problemi di cui ha chiesto la correzione, la cronologia delle versioni, la valutazione e il punteggio.
+- `speaking_sessions`, `speaking_turns`: una sessione per tentativo; ogni turno conserva la domanda, la trascrizione, il motore di riconoscimento, le misure (durata, fluidità, chiarezza, allineamento della lettura), gli errori trovati, l'analisi e la risposta dell'interlocutore AI, la lingua riconosciuta. L'audio non c'è: non viene salvato.
+- `ai_usage`: una riga per chiamata all'AI (utente, tipo, momento), per il limite giornaliero.
+
+Tutte queste tabelle sono incluse nell'esportazione dei dati e cancellate con l'account.
+
 ## Indici e vincoli principali
 
 - Unicità di `(user_id, language_code)` sulle iscrizioni; chiavi primarie composte su `lesson_progress`, `skill_scores`, `topic_mastery`, `error_patterns`.

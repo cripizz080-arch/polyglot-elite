@@ -47,7 +47,9 @@ Fatto: **Reading Studio**. Dieci testi per lingua dall'A1 al C2, ordinati per li
 
 Fatto: **Listening Lab**. Sei ascolti per lingua dall'A1 al C2 (dialoghi, messaggi vocali, interviste, discussioni, lezioni, podcast, due testi letterari autentici), con voci neurali distinte per accento e genere, velocità regolabile, riascolto per battuta, sottotitoli e trascrizione solo su richiesta, sei tipi di attività, analisi del dettato e degli errori, suggerimento del prossimo ascolto. L'audio è generato offline (Piper) e ogni file è verificato con un riconoscitore vocale (Whisper).
 
-Manca: Speaking Studio, Writing Lab, modalità Full Immersion con interfaccia nella lingua studiata, audio registrato da parlanti nativi (Reading e Listening), più ascolti e più testi per livello (oggi 10 per lingua, obiettivo 220), traduzione contestuale con l'AI.
+Fatto: **Writing Lab** (12 consegne per lingua A1–C2, controllo con errori tipizzati senza correzione, autocorrezione misurata, valutazione automatica o AI, testi modello) e **Speaking Studio** (12 compiti per lingua A1–C2, registrazione trascritta sul server, fluidità e intelligibilità misurate, lettura allineata parola per parola, conversazioni simulate con l'AI, rapporto a sei criteri). Servizi locali: LanguageTool e faster-whisper.
+
+Manca: modalità Full Immersion con interfaccia nella lingua studiata, audio registrato da parlanti nativi (Reading e Listening), più ascolti e più testi per livello (oggi 10 per lingua, obiettivo 220), traduzione contestuale con l'AI.
 
 ## Milestone 6: Assessment (parziale)
 

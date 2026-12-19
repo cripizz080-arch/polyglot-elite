@@ -139,4 +139,8 @@ export const ERROR_LABEL: Record<string, string> = {
   register: "Registro",
   phonetic: "Fonetica",
   script: "Sistema di scrittura",
+  punctuation: "Punteggiatura",
+  coherence: "Coerenza",
+  fluency: "Fluidità",
+  style: "Stile",
 };

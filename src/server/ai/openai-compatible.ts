@@ -3,7 +3,7 @@
  * server such as Ollama/vLLM via OPENAI_BASE_URL). Uses JSON-schema response format.
  */
 import { z } from "zod";
-import { AiError, tutorTurnSchema, type ChatMessage, type TutorProvider, type TutorTurn } from "./types";
+import { AiError, tutorTurnSchema, type ChatMessage, type StructuredRequest, type TutorProvider, type TutorTurn } from "./types";
 
 export class OpenAICompatibleTutor implements TutorProvider {
   readonly name = "openai-compatible";
@@ -13,16 +13,21 @@ export class OpenAICompatibleTutor implements TutorProvider {
     private baseUrl = "https://api.openai.com/v1",
   ) {}
 
-  async generateTurn({ system, messages }: { system: string; messages: ChatMessage[] }): Promise<TutorTurn> {
+  generateTurn({ system, messages }: { system: string; messages: ChatMessage[] }): Promise<TutorTurn> {
+    return this.generateStructured({ system, messages, schema: tutorTurnSchema, schemaName: "tutor_turn" });
+  }
+
+  async generateStructured<S extends z.ZodType>({ system, messages, schema, schemaName, maxTokens }: StructuredRequest<S>): Promise<z.infer<S>> {
     const res = await fetch(`${this.baseUrl.replace(/\/$/, "")}/chat/completions`, {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${this.apiKey}` },
       body: JSON.stringify({
         model: this.model,
         messages: [{ role: "system", content: system }, ...messages],
-        response_format: { type: "json_schema", json_schema: { name: "tutor_turn", strict: true, schema: z.toJSONSchema(tutorTurnSchema) } },
+        ...(maxTokens ? { max_completion_tokens: maxTokens } : {}),
+        response_format: { type: "json_schema", json_schema: { name: schemaName, strict: true, schema: z.toJSONSchema(schema) } },
       }),
-      signal: AbortSignal.timeout(60_000),
+      signal: AbortSignal.timeout(120_000),
     }).catch(() => {
       throw new AiError("upstream", "Servizio AI non raggiungibile.");
     });
@@ -32,9 +37,9 @@ export class OpenAICompatibleTutor implements TutorProvider {
     const msg = body.choices?.[0]?.message;
     if (msg?.refusal) throw new AiError("refused", "Il modello ha rifiutato di rispondere.");
     try {
-      return tutorTurnSchema.parse(JSON.parse(msg?.content ?? ""));
+      return schema.parse(JSON.parse(msg?.content ?? "")) as z.infer<S>;
     } catch {
-      throw new AiError("invalid_output", "Il tutor ha prodotto una risposta non valida.");
+      throw new AiError("invalid_output", "Il servizio AI ha prodotto una risposta non valida.");
     }
   }
 }

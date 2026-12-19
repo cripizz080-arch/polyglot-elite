@@ -27,6 +27,9 @@ class FakeTutor implements TutorProvider {
       },
     };
   }
+  async generateStructured(): Promise<never> {
+    throw new Error("not used by the tutor");
+  }
 }
 
 describe("tutor", () => {

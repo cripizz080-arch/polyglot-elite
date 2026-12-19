@@ -386,6 +386,266 @@
     ]
    }
   },
+  "speak-fragen-alltag": {
+   "hash": "86c61ee47205d23c",
+   "file": "/audio/de/speak-fragen-alltag.86c61ee4.mp3",
+   "durationMs": 10218,
+   "lines": [
+    [
+     300,
+     2401
+    ],
+    [
+     2751,
+     4760
+    ],
+    [
+     5110,
+     7374
+    ],
+    [
+     7724,
+     9918
+    ]
+   ],
+   "engine": "piper-tts 1.9 · de_DE-thorsten-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0,
+      "heard": "Wie sieht ein normaler Tag bei dir aus?"
+     },
+     {
+      "line": 1,
+      "wer": 0,
+      "heard": "Was hast du letztes Wochenende gemacht?"
+     },
+     {
+      "line": 2,
+      "wer": 0,
+      "heard": "Wie war deine Schule, als du ein Kind warst?"
+     },
+     {
+      "line": 3,
+      "wer": 0,
+      "heard": "Was möchtest du in den nächsten Ferien machen?"
+     }
+    ]
+   }
+  },
+  "speak-fragen-zur-person": {
+   "hash": "d56182106b18a336",
+   "file": "/audio/de/speak-fragen-zur-person.d5618210.mp3",
+   "durationMs": 8018,
+   "lines": [
+    [
+     300,
+     1900
+    ],
+    [
+     2250,
+     3034
+    ],
+    [
+     3384,
+     4856
+    ],
+    [
+     5206,
+     7718
+    ]
+   ],
+   "engine": "piper-tts 1.9 · de_DE-kerstin-low",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0.091,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0,
+      "heard": "Wie heißen Sie und woher kommen Sie?"
+     },
+     {
+      "line": 1,
+      "wer": 0,
+      "heard": "Wo wohnen Sie?"
+     },
+     {
+      "line": 2,
+      "wer": 0.2,
+      "heard": "Was sind Sie vom Beruf?"
+     },
+     {
+      "line": 3,
+      "wer": 0.143,
+      "heard": "Was machen Sie gerne in Ihrer Freizeit?"
+     }
+    ]
+   }
+  },
+  "speak-rollenspiel-arzttermin": {
+   "hash": "0ca54651cc767d22",
+   "file": "/audio/de/speak-rollenspiel-arzttermin.0ca54651.mp3",
+   "durationMs": 6000,
+   "lines": [
+    [
+     300,
+     5700
+    ]
+   ],
+   "engine": "piper-tts 1.9 · de_DE-kerstin-low",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0,
+      "heard": "Praxis-DR. Weber, Sie sprechen mit Frau lang. Was kann ich für Sie tun?"
+     }
+    ]
+   }
+  },
+  "speak-rollenspiel-baeckerei": {
+   "hash": "ce2c9413a1af4ff5",
+   "file": "/audio/de/speak-rollenspiel-baeckerei.ce2c9413.mp3",
+   "durationMs": 3572,
+   "lines": [
+    [
+     300,
+     3272
+    ]
+   ],
+   "engine": "piper-tts 1.9 · de_DE-kerstin-low",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0,
+      "heard": "Hallo! Guten Tag! Was darf es sein?"
+     }
+    ]
+   }
+  },
+  "speak-rollenspiel-gehaltsgespraech": {
+   "hash": "e332e0017d231e0c",
+   "file": "/audio/de/speak-rollenspiel-gehaltsgespraech.e332e001.mp3",
+   "durationMs": 6404,
+   "lines": [
+    [
+     300,
+     6104
+    ]
+   ],
+   "engine": "piper-tts 1.9 · de_DE-kerstin-low",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0,
+      "heard": "Guten Tag, nehmen Sie doch Platz. Sie wollten mit mir über Ihre Situation sprechen."
+     }
+    ]
+   }
+  },
+  "speak-vorlesen-nachricht": {
+   "hash": "661d53a2a6a47e1a",
+   "file": "/audio/de/speak-vorlesen-nachricht.661d53a2.mp3",
+   "durationMs": 20712,
+   "lines": [
+    [
+     300,
+     4932
+    ],
+    [
+     5282,
+     13502
+    ],
+    [
+     13852,
+     20412
+    ]
+   ],
+   "engine": "piper-tts 1.9 · de_DE-thorsten-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0,
+      "heard": "Die Stadt Freiburg will bis zum Jahr 2035 klimaneutral werden."
+     },
+     {
+      "line": 1,
+      "wer": 0,
+      "heard": "Wie der Oberbürgermeister am Montag mitteilte, sollen dafür alle öffentlichen Gebäude mit Solaranlagen ausgestattet und die Radwege deutlich ausgebaut werden."
+     },
+     {
+      "line": 2,
+      "wer": 0,
+      "heard": "Umweltverbände begrüßen den Plan, kritisieren aber, dass für den Wohnungsbau bislang keine verbindlichen Vorgaben vorgesehen sind."
+     }
+    ]
+   }
+  },
+  "speak-vorlesen-vorstellung": {
+   "hash": "c35afd27ed98fe6f",
+   "file": "/audio/de/speak-vorlesen-vorstellung.c35afd27.mp3",
+   "durationMs": 15106,
+   "lines": [
+    [
+     300,
+     3226
+    ],
+    [
+     3576,
+     6919
+    ],
+    [
+     7269,
+     10683
+    ],
+    [
+     11033,
+     14806
+    ]
+   ],
+   "engine": "piper-tts 1.9 · de_DE-thorsten-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0.026,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0,
+      "heard": "Hallo, ich heiße Jonas und komme aus Hamburg."
+     },
+     {
+      "line": 1,
+      "wer": 0,
+      "heard": "Ich bin 22 Jahre alt und studiere Informatik."
+     },
+     {
+      "line": 2,
+      "wer": 0.077,
+      "heard": "Ich wohle mit zwei Freunden in einer Wohnung in der Nähe vom Hafen."
+     },
+     {
+      "line": 3,
+      "wer": 0,
+      "heard": "Am Wochenende spiele ich Fußball und gehe gern ins Kino."
+     }
+    ]
+   }
+  },
   "vor-dem-gesetz": {
    "hash": "4a31605d9ea0609e",
    "file": "/audio/de/vor-dem-gesetz.4a31605d.mp3",

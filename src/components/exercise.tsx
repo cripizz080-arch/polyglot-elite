@@ -109,7 +109,7 @@ export function ClipButton({ clip, rate = 1, label }: { clip: { src: string; sta
 
 /* ───────── on-screen keyboard ───────── */
 
-function insertAt(el: HTMLInputElement | HTMLTextAreaElement | null, value: string, ch: string, set: (v: string) => void) {
+export function insertAt(el: HTMLInputElement | HTMLTextAreaElement | null, value: string, ch: string, set: (v: string) => void) {
   if (!el) return set(value + ch);
   const start = el.selectionStart ?? value.length;
   const end = el.selectionEnd ?? value.length;
@@ -121,7 +121,7 @@ function insertAt(el: HTMLInputElement | HTMLTextAreaElement | null, value: stri
   });
 }
 
-function Keyboard({ rows, onKey, disabled }: { rows: string[][]; onKey: (ch: string) => void; disabled: boolean }) {
+export function Keyboard({ rows, onKey, disabled }: { rows: string[][]; onKey: (ch: string) => void; disabled: boolean }) {
   const [upper, setUpper] = useState(false);
   if (rows.length === 0) return null;
   return (

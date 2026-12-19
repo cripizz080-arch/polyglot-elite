@@ -7,6 +7,8 @@ import { dePlacement } from "./placement";
 import { deTopics } from "./topics";
 import { deReadings } from "./readings";
 import { deListenings } from "./listenings";
+import { deWritingTasks } from "./writing";
+import { deSpeakingTasks } from "./speaking";
 import { deLibrary } from "./library";
 
 export const german: CourseDef = {
@@ -42,5 +44,7 @@ export const german: CourseDef = {
   placement: dePlacement,
   readings: [...deReadings, ...deLibrary],
   listenings: deListenings,
+  writingTasks: deWritingTasks,
+  speakingTasks: deSpeakingTasks,
   topicLabels: deTopics,
 };

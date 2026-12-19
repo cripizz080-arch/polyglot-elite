@@ -25,6 +25,8 @@ const NAV: { group: string; items: { href: string; label: string }[] }[] = [
       { href: "/vocabulary", label: "Vocabulary Lab" },
       { href: "/reading", label: "Reading Studio" },
       { href: "/listening", label: "Listening Lab" },
+      { href: "/writing", label: "Writing Lab" },
+      { href: "/speaking", label: "Speaking Studio" },
       { href: "/professor", label: "AI Professor" },
     ],
   },

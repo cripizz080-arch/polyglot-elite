@@ -454,6 +454,284 @@
     ]
    }
   },
+  "speak-chtenie-novost": {
+   "hash": "f414115546230801",
+   "file": "/audio/ru/speak-chtenie-novost.f4141155.mp3",
+   "durationMs": 19841,
+   "lines": [
+    [
+     300,
+     4967
+    ],
+    [
+     5317,
+     12051
+    ],
+    [
+     12401,
+     19541
+    ]
+   ],
+   "engine": "piper-tts 1.9 · ru_RU-natasha-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0.091,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0.111,
+      "heard": "Казани открылась новая городская библиотека, которая работает круглосуточно."
+     },
+     {
+      "line": 1,
+      "wer": 0.167,
+      "heard": "Как сообщили в администрации города, в здании есть читальные залы, бесплатные интернеты комнаты для занятий в группах."
+     },
+     {
+      "line": 2,
+      "wer": 0,
+      "heard": "По словам директора, за первую неделю библиотеку посетили более трех тысяч человек, большинство из которых составили студенты."
+     }
+    ]
+   }
+  },
+  "speak-chtenie-o-sebe": {
+   "hash": "a2197004cf033d64",
+   "file": "/audio/ru/speak-chtenie-o-sebe.a2197004.mp3",
+   "durationMs": 14297,
+   "lines": [
+    [
+     300,
+     1426
+    ],
+    [
+     1776,
+     3088
+    ],
+    [
+     3438,
+     4762
+    ],
+    [
+     5112,
+     7236
+    ],
+    [
+     7586,
+     11220
+    ],
+    [
+     11570,
+     13997
+    ]
+   ],
+   "engine": "piper-tts 1.9 · ru_RU-natasha-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0,
+      "heard": "Здравствуйте!"
+     },
+     {
+      "line": 1,
+      "wer": 0,
+      "heard": "Меня зовут Анна."
+     },
+     {
+      "line": 2,
+      "wer": 0,
+      "heard": "Я живу в Москве."
+     },
+     {
+      "line": 3,
+      "wer": 0,
+      "heard": "Мне 20 лет, я студентка."
+     },
+     {
+      "line": 4,
+      "wer": 0,
+      "heard": "Я учусь в университете, моя специальность экономика."
+     },
+     {
+      "line": 5,
+      "wer": 0,
+      "heard": "Вечером я люблю читать и гулять в парке."
+     }
+    ]
+   }
+  },
+  "speak-dialog-kassa": {
+   "hash": "26c9d00f515455c7",
+   "file": "/audio/ru/speak-dialog-kassa.26c9d00f.mp3",
+   "durationMs": 4558,
+   "lines": [
+    [
+     300,
+     4258
+    ]
+   ],
+   "engine": "piper-tts 1.9 · ru_RU-natasha-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0,
+      "heard": "Здравствуйте! Слушаю вас! Куда едете?"
+     }
+    ]
+   }
+  },
+  "speak-dialog-sobesedovanie": {
+   "hash": "929dff24785c24e6",
+   "file": "/audio/ru/speak-dialog-sobesedovanie.929dff24.mp3",
+   "durationMs": 6474,
+   "lines": [
+    [
+     300,
+     6174
+    ]
+   ],
+   "engine": "piper-tts 1.9 · ru_RU-denis-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0,
+      "heard": "Добрый день, присаживайтесь. Расскажите, пожалуйста, немного о своем опыте работы."
+     }
+    ]
+   }
+  },
+  "speak-dialog-sosed": {
+   "hash": "ff683f777b43dfcd",
+   "file": "/audio/ru/speak-dialog-sosed.ff683f77.mp3",
+   "durationMs": 5103,
+   "lines": [
+    [
+     300,
+     4803
+    ]
+   ],
+   "engine": "piper-tts 1.9 · ru_RU-denis-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0,
+      "heard": "Добрый вечер. Вы ко мне. Что-то случилось."
+     }
+    ]
+   }
+  },
+  "speak-voprosy-o-sebe": {
+   "hash": "2a15321828bd777d",
+   "file": "/audio/ru/speak-voprosy-o-sebe.2a153218.mp3",
+   "durationMs": 9719,
+   "lines": [
+    [
+     300,
+     2378
+    ],
+    [
+     2728,
+     4121
+    ],
+    [
+     4471,
+     6491
+    ],
+    [
+     6841,
+     9419
+    ]
+   ],
+   "engine": "piper-tts 1.9 · ru_RU-denis-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0.1,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0.167,
+      "heard": "Как вас зовут? Откуда вы?"
+     },
+     {
+      "line": 1,
+      "wer": 0,
+      "heard": "Где вы живете?"
+     },
+     {
+      "line": 2,
+      "wer": 0,
+      "heard": "Вы работаете или учитесь?"
+     },
+     {
+      "line": 3,
+      "wer": 0.143,
+      "heard": "Что Вы любите делать свободное время?"
+     }
+    ]
+   }
+  },
+  "speak-voprosy-povsednevnost": {
+   "hash": "b26d5b9e1b717f2f",
+   "file": "/audio/ru/speak-voprosy-povsednevnost.b26d5b9e.mp3",
+   "durationMs": 13748,
+   "lines": [
+    [
+     300,
+     2970
+    ],
+    [
+     3320,
+     6141
+    ],
+    [
+     6491,
+     10207
+    ],
+    [
+     10557,
+     13448
+    ]
+   ],
+   "engine": "piper-tts 1.9 · ru_RU-natasha-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0.029,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0,
+      "heard": "Расскажи, как проходит твой обычный день."
+     },
+     {
+      "line": 1,
+      "wer": 0.125,
+      "heard": "Что ты делала или делала в прошлые выходные?"
+     },
+     {
+      "line": 2,
+      "wer": 0,
+      "heard": "Какой была твоя школа, когда ты был маленьким или была маленькой?"
+     },
+     {
+      "line": 3,
+      "wer": 0,
+      "heard": "Куда ты хочешь поехать в следующий отпуск и почему?"
+     }
+    ]
+   }
+  },
   "vid-glagola": {
    "hash": "babd22eb9fac3d8c",
    "file": "/audio/ru/vid-glagola.babd22eb.mp3",

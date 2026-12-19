@@ -9,7 +9,7 @@ import type { DB } from "@/server/db";
 import * as s from "@/server/db/schema";
 import { compileCourse } from "@/content/compile";
 import { validateCourse, validateListeningAudio, validateNlp } from "@/content/validate";
-import { loadAudioManifest, type AudioManifest } from "@/content/listening-audio";
+import { loadAudioManifest, speakingAudioKey, type AudioManifest } from "@/content/listening-audio";
 import type { CourseDef } from "@/content/types";
 import { loadCourseNlp, readingProfile, type CourseNlp } from "@/content/nlp";
 import { createHash } from "node:crypto";
@@ -142,6 +142,31 @@ export async function publishCourse(
           set: excludedSet(s.listenings, ["cefr", "title", "subtitle", "genre", "source", "situation", "objectives", "pace", "speakers", "lines", "glossary", "tasks", "media", "wordCount", "position", "contentVersion"]),
         });
     await tx.delete(s.listenings).where(and(eq(s.listenings.languageCode, code), c.listenings.length ? notInArray(s.listenings.id, c.listenings.map((l) => l.id)) : sql`true`));
+
+    if (c.writingTasks.length)
+      await tx
+        .insert(s.writingTasks)
+        .values(c.writingTasks.map((w) => ({ id: w.id, languageCode: code, cefr: w.cefr, genre: w.genre, data: w, position: w.position, contentVersion: v })))
+        .onConflictDoUpdate({ target: s.writingTasks.id, set: excludedSet(s.writingTasks, ["cefr", "genre", "data", "position", "contentVersion"]) });
+    await tx.delete(s.writingTasks).where(and(eq(s.writingTasks.languageCode, code), c.writingTasks.length ? notInArray(s.writingTasks.id, c.writingTasks.map((w) => w.id)) : sql`true`));
+
+    if (c.speakingTasks.length)
+      await tx
+        .insert(s.speakingTasks)
+        .values(
+          c.speakingTasks.map((t) => ({
+            id: t.id,
+            languageCode: code,
+            cefr: t.cefr,
+            kind: t.kind,
+            data: t,
+            media: audio?.audio[speakingAudioKey(t.id.slice(`${code}.s.`.length))] ?? null,
+            position: t.position,
+            contentVersion: v,
+          })),
+        )
+        .onConflictDoUpdate({ target: s.speakingTasks.id, set: excludedSet(s.speakingTasks, ["cefr", "kind", "data", "media", "position", "contentVersion"]) });
+    await tx.delete(s.speakingTasks).where(and(eq(s.speakingTasks.languageCode, code), c.speakingTasks.length ? notInArray(s.speakingTasks.id, c.speakingTasks.map((t) => t.id)) : sql`true`));
 
     // Dictionary data for the lemmas of the texts (Wiktionary), replaced as a whole.
     const lexicon = Object.entries(nlp?.lexicon ?? {});

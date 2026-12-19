@@ -1,5 +1,6 @@
 /**
- * Renders the audio of the Listening Lab and updates each course's audio manifest.
+ * Renders the audio of the Listening Lab and of the Speaking Studio (questions, opening lines,
+ * model readings) and updates each course's audio manifest.
  *
  *   npm run audio:generate                 every listening whose audio is missing or stale
  *   npm run audio:generate -- --lang es    one language
@@ -14,8 +15,9 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { COURSES } from "@/content/registry";
-import { compileCourse, type CompiledListening } from "@/content/compile";
-import { listeningAudioHash, loadAudioManifest, manifestPath, PUBLIC_DIR, AUDIO_PIPELINE_VERSION, type AudioManifest, type ListeningAudio } from "@/content/listening-audio";
+import { compileCourse } from "@/content/compile";
+import { listeningAudioHash, loadAudioManifest, manifestPath, PUBLIC_DIR, AUDIO_PIPELINE_VERSION, speakingAudioKey, speakingAudioScript, type AudioManifest, type ListeningAudio } from "@/content/listening-audio";
+import type { Listening } from "@/content/types";
 import { PACE_LENGTH_SCALE, PAUSE_MS, VOICES, type VoiceKey } from "@/content/voices";
 
 const args = process.argv.slice(2);
@@ -37,15 +39,24 @@ for (const def of COURSES) {
   if (only && def.code !== only) continue;
   const c = compileCourse(def);
   const code = c.course.code;
-  if (c.listenings.length === 0) continue;
+  /** Everything with audio: listenings, and speaking tasks whose prompts are heard. */
+  type Unit = Pick<Listening, "lines" | "speakers" | "pace" | "audio"> & { key: string };
+  const units: Unit[] = [
+    ...c.listenings.map((l) => ({ ...l, key: l.id.slice(`${code}.l.`.length) })),
+    ...c.speakingTasks.flatMap((t) => {
+      const script = speakingAudioScript(t);
+      return script ? [{ ...script, key: speakingAudioKey(t.id.slice(`${code}.s.`.length)) }] : [];
+    }),
+  ];
+  if (units.length === 0) continue;
   const manifest: AudioManifest = loadAudioManifest(code) ?? { generator: {}, audio: {} };
-  const localId = (l: CompiledListening) => l.id.slice(`${code}.l.`.length);
+  const localId = (l: Unit) => l.key;
 
-  const stale = c.listenings.filter((l) => {
+  const stale = units.filter((l) => {
     const a = manifest.audio[localId(l)];
     return force || !a || a.hash !== listeningAudioHash(l) || !existsSync(join(PUBLIC_DIR, a.file)) || (withCheck && !a.check);
   });
-  console.log(`[${code}] ${c.listenings.length} listenings, ${stale.length} to render`);
+  console.log(`[${code}] ${units.length} audio items (${c.listenings.length} listenings), ${stale.length} to render`);
 
   if (stale.length) {
     const jobs = stale.map((l) => {
@@ -95,8 +106,8 @@ for (const def of COURSES) {
     }
   }
 
-  // Forget listenings that no longer exist and delete audio files nobody references.
-  const ids = new Set(c.listenings.map(localId));
+  // Forget items that no longer exist and delete audio files nobody references.
+  const ids = new Set(units.map(localId));
   for (const id of Object.keys(manifest.audio)) if (!ids.has(id)) delete manifest.audio[id];
   const dir = join(PUBLIC_DIR, "audio", code);
   const keep = new Set(Object.values(manifest.audio).map((a) => a.file.split("/").pop()));

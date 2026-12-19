@@ -7,6 +7,8 @@ import { ruPlacement } from "./placement";
 import { ruTopics } from "./topics";
 import { ruReadings } from "./readings";
 import { ruListenings } from "./listenings";
+import { ruWritingTasks } from "./writing";
+import { ruSpeakingTasks } from "./speaking";
 import { ruLibrary } from "./library";
 
 export const russian: CourseDef = {
@@ -54,5 +56,7 @@ export const russian: CourseDef = {
   placement: ruPlacement,
   readings: [...ruReadings, ...ruLibrary],
   listenings: ruListenings,
+  writingTasks: ruWritingTasks,
+  speakingTasks: ruSpeakingTasks,
   topicLabels: ruTopics,
 };

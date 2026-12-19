@@ -5,7 +5,7 @@
  * Every correction is structured (what, why, correct form, alternatives, rule, how to avoid it)
  * and feeds back into the learner model as an error pattern.
  */
-import { and, asc, count, desc, eq, gte } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import type { DB } from "@/server/db";
 import * as s from "@/server/db/schema";
@@ -14,6 +14,7 @@ import { getTutorProvider, AiError, type TutorProvider } from "@/server/ai";
 import { LearningError, getEnrollment, getLanguage } from "./learning";
 import { addActivity, getRecurringErrors, getWeakTopics, recordError, topicLabel } from "./learner-model";
 import { knownTopics } from "./knowledge";
+import { aiCallsToday, aiDailyLimit, assertAiBudget, recordAiUsage } from "./ai-usage";
 
 type User = typeof s.users.$inferSelect;
 
@@ -242,29 +243,16 @@ const CORRECTION_TO_ERROR: Record<s.TutorCorrection["type"], s.ErrorType> = {
   naturalness: "naturalness",
 };
 
-/** Cost control: maximum tutor messages per learner per day (env TUTOR_DAILY_LIMIT, default 80). */
-export function tutorDailyLimit(): number {
-  const n = Number(process.env.TUTOR_DAILY_LIMIT);
-  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 80;
-}
-
-export async function tutorMessagesToday(db: DB, userId: string): Promise<number> {
-  const since = new Date(Date.now() - 24 * 3600 * 1000);
-  const [row] = await db
-    .select({ n: count() })
-    .from(s.tutorMessages)
-    .innerJoin(s.tutorConversations, eq(s.tutorConversations.id, s.tutorMessages.conversationId))
-    .where(and(eq(s.tutorConversations.userId, userId), eq(s.tutorMessages.role, "user"), gte(s.tutorMessages.createdAt, since)));
-  return row?.n ?? 0;
-}
+/** Cost control: maximum AI calls per learner per day, shared with the other labs (see ai-usage.ts). */
+export const tutorDailyLimit = aiDailyLimit;
+export const tutorMessagesToday = (db: DB, userId: string) => aiCallsToday(db, userId);
 
 export async function sendTutorMessage(db: DB, user: User, conversationId: string, text: string, provider: TutorProvider | null = getTutorProvider()) {
   const content = text.trim();
   if (!content) throw new LearningError("invalid", "Il messaggio è vuoto.");
   if (content.length > 2000) throw new LearningError("invalid", "Il messaggio è troppo lungo (max 2000 caratteri).");
   if (!provider) throw new AiError("not_configured", "Il tutor AI non è configurato su questo server.");
-  if ((await tutorMessagesToday(db, user.id)) >= tutorDailyLimit())
-    throw new AiError("rate_limited", `Hai raggiunto il limite di ${tutorDailyLimit()} messaggi al tutor nelle ultime 24 ore. Riprova più tardi.`);
+  await assertAiBudget(db, user.id);
   const found = await getConversation(db, user.id, conversationId);
   if (!found) throw new LearningError("not_found", "Conversazione non trovata.");
   const { conv, messages } = found;
@@ -299,6 +287,7 @@ export async function sendTutorMessage(db: DB, user: User, conversationId: strin
       await recordError(tx, user.id, conv.languageCode, CORRECTION_TO_ERROR[c.type] ?? "grammar", [`${conv.languageCode}.tutor.${c.type}`], { given: c.original, expected: c.corrected });
     }
     await addActivity(tx, user.id, user.timezone, { xp: 3 });
+    await recordAiUsage(tx, user.id, "tutor");
     return { userMessage: userMsg!, assistantMessage: assistantMsg! };
   });
 }

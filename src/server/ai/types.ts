@@ -31,11 +31,28 @@ export interface ChatMessage {
   content: string;
 }
 
+export interface StructuredRequest<S extends z.ZodType> {
+  system: string;
+  messages: ChatMessage[];
+  /** Zod schema the output must satisfy (sent to the provider as a JSON schema, then re-validated). */
+  schema: S;
+  /** Short identifier for the schema (OpenAI-compatible APIs require a name). */
+  schemaName: string;
+  maxTokens?: number;
+}
+
+/**
+ * Provider-independent LLM contract. Every AI feature (tutor, writing and speaking evaluation,
+ * exam rubrics) goes through `generateStructured`, so swapping provider or model never touches
+ * the features themselves.
+ */
 export interface TutorProvider {
   readonly name: string;
   readonly model: string;
   generateTurn(input: { system: string; messages: ChatMessage[] }): Promise<TutorTurn>;
+  generateStructured<S extends z.ZodType>(input: StructuredRequest<S>): Promise<z.infer<S>>;
 }
+export type AiProvider = TutorProvider;
 
 export class AiError extends Error {
   constructor(

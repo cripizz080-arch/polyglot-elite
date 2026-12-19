@@ -24,7 +24,9 @@
     "nlp:setup": "bash scripts/nlp/setup.sh",
     "nlp:analyze": "mkdir -p .cache/nlp && tsx scripts/nlp/export-texts.ts .cache/nlp/texts.json && .venv-nlp/bin/python scripts/nlp/analyze.py .cache/nlp/texts.json .cache/wiktionary src/content/languages",
     "audio:setup": "bash scripts/audio/setup.sh",
-    "audio:generate": "tsx scripts/audio/generate.ts"
+    "audio:generate": "tsx scripts/audio/generate.ts",
+    "services:setup": "bash scripts/services/setup.sh",
+    "services:start": "bash scripts/services/start.sh"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",

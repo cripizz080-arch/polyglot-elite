@@ -47,14 +47,25 @@ type RecognitionCtor = new () => {
   start(): void;
   stop(): void;
   abort(): void;
-  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string; confidence: number }> & { isFinal: boolean }> }) => void) | null;
+  onresult:
+    | ((e: {
+        results: ArrayLike<
+          ArrayLike<{ transcript: string; confidence: number }> & {
+            isFinal: boolean;
+          }
+        >;
+      }) => void)
+    | null;
   onerror: ((e: { error: string }) => void) | null;
   onend: (() => void) | null;
 };
 
 function recognitionCtor(): RecognitionCtor | null {
   if (typeof window === "undefined") return null;
-  const w = window as unknown as { SpeechRecognition?: RecognitionCtor; webkitSpeechRecognition?: RecognitionCtor };
+  const w = window as unknown as {
+    SpeechRecognition?: RecognitionCtor;
+    webkitSpeechRecognition?: RecognitionCtor;
+  };
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
 
@@ -69,7 +80,11 @@ export interface Recognition {
 /** Starts one utterance of speech recognition. */
 export function listen(
   locale: string,
-  handlers: { onResult: (transcript: string, confidence: number) => void; onError: (message: string) => void; onEnd: () => void },
+  handlers: {
+    onResult: (transcript: string, confidence: number) => void;
+    onError: (message: string) => void;
+    onEnd: () => void;
+  },
 ): Recognition | null {
   const Ctor = recognitionCtor();
   if (!Ctor) return null;
@@ -96,6 +111,52 @@ export function listen(
     handlers.onError(msg);
   };
   rec.onend = () => handlers.onEnd();
+  rec.start();
+  return { stop: () => rec.stop() };
+}
+
+/**
+ * Continuous recognition for longer answers (Speaking Studio fallback when the server has no
+ * recogniser): keeps listening across pauses and returns the joined final text on stop.
+ */
+export function dictate(
+  locale: string,
+  handlers: {
+    onText: (finalText: string, interim: string) => void;
+    onError: (message: string) => void;
+    onEnd: (finalText: string) => void;
+  },
+): Recognition | null {
+  const Ctor = recognitionCtor();
+  if (!Ctor) return null;
+  const rec = new Ctor();
+  rec.lang = locale;
+  rec.interimResults = true;
+  rec.maxAlternatives = 1;
+  rec.continuous = true;
+  let finalText = "";
+  rec.onresult = (e) => {
+    let fin = "";
+    let interim = "";
+    for (let i = 0; i < e.results.length; i++) {
+      const r = e.results[i]!;
+      if (r.isFinal) fin += `${r[0]?.transcript ?? ""} `;
+      else interim += r[0]?.transcript ?? "";
+    }
+    finalText = fin.replace(/\s+/g, " ").trim();
+    handlers.onText(finalText, interim);
+  };
+  rec.onerror = (e) => {
+    if (e.error === "no-speech" || e.error === "aborted") return;
+    handlers.onError(
+      e.error === "not-allowed" || e.error === "service-not-allowed"
+        ? "Accesso al microfono negato. Consentilo nelle impostazioni del browser."
+        : e.error === "network"
+          ? "Il riconoscimento vocale del browser richiede la connessione a internet."
+          : "Riconoscimento vocale non riuscito. Riprova.",
+    );
+  };
+  rec.onend = () => handlers.onEnd(finalText);
   rec.start();
   return { stop: () => rec.stop() };
 }

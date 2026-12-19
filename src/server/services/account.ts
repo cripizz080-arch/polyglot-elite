@@ -33,6 +33,15 @@ export async function exportUserData(db: DB, userId: string) {
       db.select().from(s.listeningProgress).where(eq(s.listeningProgress.userId, userId)),
       db.select().from(s.vocabItems).where(eq(s.vocabItems.ownerId, userId)),
     ]);
+  const [writingSubmissions, speakingSessions, aiUsage] = await Promise.all([
+    db.select().from(s.writingSubmissions).where(eq(s.writingSubmissions.userId, userId)),
+    db.select().from(s.speakingSessions).where(eq(s.speakingSessions.userId, userId)),
+    db.select().from(s.aiUsage).where(eq(s.aiUsage.userId, userId)),
+  ]);
+  // Speaking turns hold transcripts only: recordings are never stored.
+  const speakingTurns = speakingSessions.length
+    ? (await Promise.all(speakingSessions.map((x) => db.select().from(s.speakingTurns).where(eq(s.speakingTurns.sessionId, x.id))))).flat()
+    : [];
   const messages = conversations.length
     ? (await Promise.all(conversations.map((c) => db.select().from(s.tutorMessages).where(eq(s.tutorMessages.conversationId, c.id))))).flat()
     : [];
@@ -56,6 +65,9 @@ export async function exportUserData(db: DB, userId: string) {
     bookmarks,
     readingProgress,
     listeningProgress,
+    writing: writingSubmissions,
+    speaking: { sessions: speakingSessions, turns: speakingTurns },
+    aiUsage,
     tutor: { conversations, messages },
   };
 }

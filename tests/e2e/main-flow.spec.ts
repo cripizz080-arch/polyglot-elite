@@ -121,6 +121,22 @@ test("a new learner completes placement and a first lesson, and owns their data"
   await page.getByRole("button", { name: "Mostra la trascrizione" }).click();
   await expect(page.getByRole("heading", { name: "Trascrizione" })).toBeVisible();
 
+  // Writing Lab: a draft saved by itself, then submitted and assessed
+  await page.goto("/writing");
+  await page.getByRole("link", { name: "Un biglietto per il coinquilino" }).click();
+  await page.waitForURL("**/writing/**");
+  await page.locator("textarea").fill("Hallo Lukas, ich bin heute Abend nicht zu Hause. Ich gehe mit Anna ins Kino. Bitte kauf Milch und Brot. Danke! Bis morgen, Marco");
+  await page.getByRole("button", { name: "Consegna", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Consegna", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Valutazione" })).toBeVisible();
+  await expect(page.getByText(/non una certificazione|non sono valutati/).first()).toBeVisible();
+
+  // Speaking Studio: the task, the microphone consent and the session start
+  await page.goto("/speaking");
+  await page.getByRole("link", { name: "Rispondi: parlami di te" }).click();
+  await page.waitForURL("**/speaking/**");
+  await expect(page.getByRole("button", { name: "Acconsento all'uso del microfono" }).or(page.getByRole("button", { name: "Inizia la sessione" }))).toBeVisible();
+
   // GDPR: export, then delete the account
   const res = await page.request.get("/api/v1/me/export");
   expect(res.ok()).toBe(true);
@@ -129,6 +145,7 @@ test("a new learner completes placement and a first lesson, and owns their data"
   expect(JSON.stringify(data)).not.toContain("passwordHash");
   expect(data.readingProgress).toHaveLength(1);
   expect(data.listeningProgress).toMatchObject([{ transcriptAt: expect.any(String) }]);
+  expect(data.writing).toMatchObject([{ status: "submitted" }]);
   expect(data.personalWords).toMatchObject([{ term: "trinken", translation: { it: "bere" } }]);
 
   await page.goto("/settings");

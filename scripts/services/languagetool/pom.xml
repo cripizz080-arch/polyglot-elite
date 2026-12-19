@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Fetches the LanguageTool HTTP server and the four language modules used by Polyglot Elite
+  (English, Spanish, German, Russian) from Maven Central. Run by `npm run grammar:setup`;
+  jars go to .cache/languagetool/lib (not versioned). LanguageTool is LGPL-2.1.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>polyglot-elite</groupId>
+  <artifactId>languagetool-runtime</artifactId>
+  <version>1</version>
+  <packaging>pom</packaging>
+  <properties><lt.version>6.8</lt.version></properties>
+  <dependencies>
+    <dependency><groupId>org.languagetool</groupId><artifactId>languagetool-server</artifactId><version>${lt.version}</version></dependency>
+    <dependency><groupId>org.languagetool</groupId><artifactId>language-en</artifactId><version>${lt.version}</version></dependency>
+    <dependency><groupId>org.languagetool</groupId><artifactId>language-es</artifactId><version>${lt.version}</version></dependency>
+    <dependency><groupId>org.languagetool</groupId><artifactId>language-de</artifactId><version>${lt.version}</version></dependency>
+    <dependency><groupId>org.languagetool</groupId><artifactId>language-ru</artifactId><version>${lt.version}</version></dependency>
+  </dependencies>
+</project>

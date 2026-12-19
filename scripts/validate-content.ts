@@ -18,7 +18,7 @@ for (const def of COURSES) {
     errors.push(...audioReport.errors);
     warnings.push(...audioReport.warnings);
     const s = compiled.stats;
-    console.log(`\n[${def.code}] ${def.status} v${def.contentVersion} · ${s.lessons} lessons · ${s.exercises} exercises (${s.authoredExercises} authored) · ${s.vocab} words · ${s.placementItems} placement items · ${s.readings} readings · ${s.listenings} listenings`);
+    console.log(`\n[${def.code}] ${def.status} v${def.contentVersion} · ${s.lessons} lessons · ${s.exercises} exercises (${s.authoredExercises} authored) · ${s.vocab} words · ${s.placementItems} placement items · ${s.readings} readings · ${s.listenings} listenings · ${s.writingTasks} writing tasks · ${s.speakingTasks} speaking tasks`);
     warnings.forEach((w) => console.log(`  ⚠ ${w}`));
     errors.forEach((e) => console.log(`  ✖ ${e}`));
     if (errors.length) failed = true;
