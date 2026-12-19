@@ -10,6 +10,7 @@ import type { getWritingTask, PublicWritingIssue, checkWriting, submitWriting } 
 import { api, errorMessage } from "@/lib/client/api";
 import { Keyboard, insertAt } from "@/components/exercise";
 import { Button, CefrTag, Meter, Notice } from "@/components/ui";
+import { SaveCorrectionWord } from "@/components/save-word";
 import { CATEGORY_STYLE, CRITERION_LABEL, REGISTER_LABEL, WRITING_GENRE_LABEL } from "@/lib/writing-labels";
 
 type Data = Awaited<ReturnType<typeof getWritingTask>>;
@@ -60,16 +61,16 @@ export function Workspace({ data, language }: { data: Data; language: { code: st
   const stale = checkedText !== null && checkedText !== text;
   const canCheck = data.services.grammar || data.services.ai;
 
-  // Autosave the draft two seconds after the last keystroke.
+  // Autosave the draft two seconds after the last keystroke (not while the text is being submitted).
   useEffect(() => {
-    if (final || text === saved.current) return;
+    if (final || busy === "submit" || text === saved.current) return;
     const id = setTimeout(() => {
       api(`/writing/${encodeURIComponent(t.id)}/draft`, { method: "PUT", body: { text } })
         .then(() => (saved.current = text))
         .catch(() => {});
     }, 2000);
     return () => clearTimeout(id);
-  }, [text, t.id, final]);
+  }, [text, t.id, final, busy]);
 
   useEffect(() => {
     started.current ??= Date.now();
@@ -359,7 +360,10 @@ export function Workspace({ data, language }: { data: Data; language: { code: st
   );
 }
 
-function IssueCard({ issue: i, n, active, onSelect, onReveal, langCode }: { issue: PublicWritingIssue; n: number; active: boolean; onSelect: () => void; onReveal: () => void; langCode: string }) {
+/** Corrections of these kinds are words worth keeping: they can be saved to review. */
+const WORD_CATEGORIES = new Set(["lexical", "spelling"]);
+
+function IssueCard({ issue: i, n, active, onSelect, onReveal, langCode, saveFrom }: { issue: PublicWritingIssue; n: number; active: boolean; onSelect: () => void; onReveal: () => void; langCode: string; saveFrom?: string }) {
   return (
     <li className={`rounded-md border px-4 py-3 ${active ? "border-accent bg-surface" : "border-rule"}`} onClick={onSelect}>
       <p className="flex flex-wrap items-center gap-x-2 text-sm">
@@ -388,6 +392,7 @@ function IssueCard({ issue: i, n, active, onSelect, onReveal, langCode }: { issu
             </p>
           )}
           {i.explanation && <p className="mt-1 text-muted">{i.explanation}</p>}
+          {saveFrom && i.correction && WORD_CATEGORIES.has(i.category) && <SaveCorrectionWord source="writing" refId={saveFrom} term={i.correction} langCode={langCode} />}
         </div>
       )}
       {i.canReveal && (
@@ -471,7 +476,7 @@ function Review({ result, langCode, onRestart }: { result: SubmitResult; langCod
           {sub.issues.length > 0 && (
             <ol className="mt-4 space-y-3">
               {sub.issues.map((i, n) => (
-                <IssueCard key={i.id} issue={i} n={n} active={false} onSelect={() => {}} onReveal={() => {}} langCode={langCode} />
+                <IssueCard key={i.id} issue={i} n={n} active={false} onSelect={() => {}} onReveal={() => {}} langCode={langCode} saveFrom={sub.id} />
               ))}
             </ol>
           )}

@@ -20,7 +20,9 @@ import { describeAnswer, evaluate, type EvaluationResult } from "@/server/engine
 import { decodeAnswer, toPublic, type PublicExercise } from "@/server/engine/public-view";
 import { newCard } from "@/server/engine/fsrs";
 import { describeForm, headLemma, lemmaKey, POS_IT, sentenceAround, type AnalyzedToken, type LexiconData } from "@/lib/morphology";
-import { addActivity, recordError, updateSkill } from "./learner-model";
+import { syncCourseLevel } from "./level";
+import { trackWords } from "./word-tracking";
+import { addActivity, recordError, updateSkill, recordEvidence, EVIDENCE_WEIGHT } from "./learner-model";
 import { getEnrollment, getLanguage, LearningError } from "./learning";
 
 export type ReadingFit = "easy" | "recommended" | "challenging";
@@ -241,7 +243,7 @@ export async function checkReadingAnswer(
   const firstTry = !previous.has(question.id);
   const xp = firstTry && result.verdict === "correct" ? XP_READING.perCorrect : 0;
 
-  return db.transaction(async (tx) => {
+  const out = await db.transaction(async (tx) => {
     await tx.insert(s.exerciseAttempts).values({
       userId: user.id,
       lessonAttemptId: null,
@@ -258,6 +260,7 @@ export async function checkReadingAnswer(
     });
     if (firstTry && result.verdict !== "skipped") {
       await updateSkill(tx, user.id, reading.languageCode, question.skill, result.score);
+      await recordEvidence(tx, user.id, reading.languageCode, { skill: question.skill, cefr: reading.cefr, score: result.score, weight: EVIDENCE_WEIGHT.question, source: "reading", refId: question.id });
       // Topic mastery is not updated: it drives weak-point sessions, which draw on lesson
       // exercises only. Comprehension is tracked through the skill score and error patterns.
       if (result.errorType) await recordError(tx, user.id, reading.languageCode, result.errorType, question.topics, { given: describeAnswer(question.payload, decoded, ctx), expected: result.expected });
@@ -272,6 +275,10 @@ export async function checkReadingAnswer(
       const firstScore = vals.reduce((a, v) => a + v.first, 0) / vals.length;
       const lastScore = vals.reduce((a, v) => a + v.last, 0) / vals.length;
       const attempts = Math.max(...vals.map((v) => v.count));
+      const before = await tx.query.readingProgress.findFirst({ where: and(eq(s.readingProgress.userId, user.id), eq(s.readingProgress.readingId, reading.id)) });
+      // First completion: the deck words met in the text count as an exposure.
+      if (!before)
+        await trackWords(tx, user.id, reading.languageCode, "exposure", [reading.title, ...reading.paragraphs.map((p) => p.text)], reading.analysis ? [...reading.analysis.title, ...reading.analysis.paragraphs.flat()].flatMap((t) => [t.l, ...(t.k ? [t.k] : [])]) : []);
       const [row] = await tx
         .insert(s.readingProgress)
         .values({ userId: user.id, readingId: reading.id, languageCode: reading.languageCode, attempts, firstScore, bestScore: lastScore })
@@ -284,6 +291,8 @@ export async function checkReadingAnswer(
     }
     return { ...result, firstTry, xp, completion };
   });
+  if (out.completion) await syncCourseLevel(db, user.id, reading.languageCode);
+  return out;
 }
 
 /** Adds a word (from a reading glossary or the course) to the learner's spaced repetition. */

@@ -118,7 +118,15 @@ export async function srsStats(db: DB, userId: string, languageCode: string) {
   return { total, byState: by, mature: mature[0]?.n ?? 0 };
 }
 
-/** The learner's lexical archive for a language: every card with its memory state. */
+/** Mastery from memory stability and use: a word is "active" once recalled for weeks AND used in the learner's own texts. */
+export function masteryOf(c: { reps: number; stability: number; uses: number; state: s.SrsState }): "new" | "fragile" | "consolidating" | "stable" | "active" {
+  if (c.reps === 0) return "new";
+  if (c.state === "relearning" || c.stability < 7) return "fragile";
+  if (c.stability < 21) return "consolidating";
+  return c.uses > 0 ? "active" : "stable";
+}
+
+/** The learner's lexical archive for a language: every card with its memory state, history and use across the labs. */
 export async function listCards(db: DB, user: User, languageCode: string) {
   const rows = await db
     .select({ card: s.srsCards, vocab: s.vocabItems, isDue: sql<boolean>`${s.srsCards.due} <= now()` })
@@ -126,16 +134,33 @@ export async function listCards(db: DB, user: User, languageCode: string) {
     .innerJoin(s.vocabItems, eq(s.vocabItems.id, s.srsCards.vocabItemId))
     .where(and(eq(s.srsCards.userId, user.id), eq(s.srsCards.languageCode, languageCode)))
     .orderBy(asc(s.srsCards.due));
+  const answers = await db
+    .select({ cardId: s.srsReviews.cardId, right: sql<number>`count(*) filter (where ${s.srsReviews.rating} > 1)::int`, wrong: sql<number>`count(*) filter (where ${s.srsReviews.rating} = 1)::int` })
+    .from(s.srsReviews)
+    .innerJoin(s.srsCards, eq(s.srsCards.id, s.srsReviews.cardId))
+    .where(and(eq(s.srsReviews.userId, user.id), eq(s.srsCards.languageCode, languageCode)))
+    .groupBy(s.srsReviews.cardId);
+  const byCard = new Map(answers.map((a) => [a.cardId, a]));
   return rows.map(({ card, vocab, isDue }) => ({
     id: card.id,
     term: vocab.term,
     gender: vocab.gender,
     translation: vocab.translation[user.nativeLanguage] ?? vocab.translation.it,
+    example: vocab.context?.sentence ?? vocab.example,
+    source: vocab.context ? `da «${vocab.context.readingTitle}»` : vocab.origin === "personal" ? "parola tua" : "dal corso",
     state: card.state,
     stability: card.stability,
     due: card.due,
     isDue,
     reps: card.reps,
     lapses: card.lapses,
+    addedAt: card.createdAt,
+    exposures: card.exposures,
+    uses: card.uses,
+    lastSeenAt: card.lastSeenAt,
+    lastUsedAt: card.lastUsedAt,
+    right: byCard.get(card.id)?.right ?? 0,
+    wrong: byCard.get(card.id)?.wrong ?? 0,
+    mastery: masteryOf(card),
   }));
 }

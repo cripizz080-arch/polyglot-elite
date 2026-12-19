@@ -96,6 +96,8 @@ L'AI non è indispensabile in nessuno dei due laboratori: senza, la valutazione 
 
 - **Examination Center.** Non ha prompt propri: la produzione scritta e orale passano dalle valutazioni del Writing Lab e dello Speaking Studio in modalità esame (nessun testo modello, nessun controllo durante la prova). Senza AI quelle sezioni hanno solo i criteri misurabili e il punteggio è segnato come provvisorio; le conversazioni simulate non vengono scelte per l'esame.
 
+- **Stima del livello.** L'AI non stima il livello dello studente: il livello «dimostrato» che l'AI indica in una valutazione è mostrato come commento, ma la stima dinamica (`engine/level-estimate.ts`) usa solo i punteggi. Una valutazione con AI pesa di più (1) di una solo automatica (0,6), perché copre anche svolgimento, coerenza e registro.
+
 Le chiamate di tutor, Writing Lab, Speaking Studio ed Examination Center contano in un unico limite giornaliero per utente (`AI_DAILY_LIMIT`, tabella `ai_usage`). Oltre il limite la valutazione resta automatica e lo studente ne viene avvisato; le conversazioni simulate si fermano fino al giorno dopo.
 
 ## Costi e limiti

@@ -30,7 +30,9 @@ import { cefrIndex } from "@/content/cefr";
 import { CEFR_LEVELS } from "@/content/types";
 import { assertExamSpeakingOpen } from "./exam-time";
 import { LearningError, getEnrollment, getLanguage } from "./learning";
-import { addActivity, recordError, updateSkill, updateTopics } from "./learner-model";
+import { syncCourseLevel } from "./level";
+import { trackWords } from "./word-tracking";
+import { addActivity, recordError, updateSkill, recordEvidence, EVIDENCE_WEIGHT, updateTopics } from "./learner-model";
 import { readingFit } from "./reading";
 import { hasAiBudget, recordAiUsage } from "./ai-usage";
 
@@ -525,9 +527,15 @@ export async function finishSpeakingSession(db: DB, user: User, sessionId: strin
     for (const [topic, sc] of topicScores) if (sc !== null) await updateTopics(tx, user.id, lang, [topic], sc);
     for (const w of report.unclearWords.slice(0, 5)) await recordError(tx, user.id, lang, "pronunciation", [`${lang}.speaking.pronunciation`], { given: w, expected: w });
     await updateSkill(tx, user.id, lang, "speaking", score);
+    // Words read aloud from a given text are not the learner's own production.
+    if (task.kind !== "read_aloud") await trackWords(tx, user.id, lang, "use", turns.map((t) => t.transcript));
+    // In an exam the section as a whole is the evidence (recorded by the Examination Center).
+    if (session.mode === "lab")
+      await recordEvidence(tx, user.id, lang, { skill: "speaking", cefr: task.cefr, score, weight: report.ai ? EVIDENCE_WEIGHT.production : EVIDENCE_WEIGHT.productionProvisional, source: "speaking", refId: session.id });
     await addActivity(tx, user.id, user.timezone, { xp: session.mode === "lab" ? XP_SPEAKING : 0 });
     return updated!;
   });
+  if (session.mode === "lab") await syncCourseLevel(db, user.id, lang);
   return { session: await publicSession(db, row, task), modelAnswer: session.mode === "lab" ? (task.data.modelAnswer ?? null) : null, notes };
 }
 

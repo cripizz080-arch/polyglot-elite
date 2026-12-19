@@ -16,6 +16,7 @@ Fatto:
 - Progressione per padronanza, ripresentazione degli errori, test di fine unità.
 - Knowledge Map con 6 stati e prerequisiti.
 - Recupero dei punti deboli (sessioni mirate sugli argomenti sotto il 60%).
+- Stima dinamica del livello per competenza da tutte le attività valutate (lezioni, letture, ascolti, scrittura, parlato, esami), basata su qualità, quantità e stabilità nel tempo; il livello del corso sale solo con un profilo affidabile.
 
 Manca:
 - Contenuti A2, B1, B2, C1, C2 (priorità assoluta).
@@ -25,7 +26,7 @@ Manca:
 
 Fatto:
 - Grammar Academy: consultazione per lingua, livello e unità; panoramica grammaticale e fonologica della lingua.
-- Vocabulary Lab: dizionario del corso (IPA, genere, forme flesse, collocazioni, sinonimi, contrari, famiglia lessicale, etimologia, registro), ripasso FSRS in riconoscimento e produzione, archivio con stabilità della memoria.
+- Vocabulary Lab: dizionario del corso (IPA, genere, forme flesse, collocazioni, sinonimi, contrari, famiglia lessicale, etimologia, registro), ripasso FSRS in riconoscimento e produzione, archivio con stabilità della memoria, ripassi giusti e sbagliati, esposizioni nelle letture e negli ascolti, usi nei propri testi e nelle risposte orali, padronanza (fragile, in consolidamento, stabile, attiva). Le parole entrano dal percorso e da tutti i laboratori, anche dalle correzioni.
 
 Manca:
 - Laboratorio di analisi della frase e albero sintattico.

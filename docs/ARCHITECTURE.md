@@ -75,6 +75,27 @@ Aggiornato a ogni risposta al primo tentativo (`services/learner-model.ts`):
 - errori ricorrenti per tipo e argomento, con l'ultimo esempio leggibile (risposta data e forma corretta);
 - attività giornaliera, punti esperienza, serie di giorni.
 
+### Stima dinamica del livello
+
+Ogni attività valutata lascia una prova legata al livello del materiale (`level_evidence`, scritta da `recordEvidence` in `services/learner-model.ts`):
+
+| Fonte | Peso |
+|---|---|
+| esercizio di lezione (primo tentativo) | 0,2 |
+| domanda di lettura o di ascolto (primo tentativo, ascolto senza testo) | 0,25 |
+| testo del Writing Lab, sessione dello Speaking Studio | 1 con AI, 0,6 senza (solo criteri misurabili) |
+| sezione d'esame | 3, o 2 se provvisoria |
+
+Scrittura e parlato fatti dentro un esame non contano due volte: vale solo la sezione.
+
+`engine/level-estimate.ts` (funzioni pure, test in `tests/unit/level-estimate.test.ts`) calcola, per competenza e per livello, peso, media e dispersione delle prove (le prove perdono metà del peso ogni 90 giorni) e il numero di giorni diversi. Un livello è dimostrato con peso almeno 3, media almeno 70%, prove in almeno 2 giorni e dispersione al massimo 0,3, oppure con una sezione d'esame superata a quel livello, se il lavoro di laboratorio allo stesso livello non la smentisce (media sotto il 50%). Il livello della competenza è il più alto dimostrato; se un livello inferiore ha risultati chiaramente insufficienti (peso almeno 2, media sotto il 50%) la stima si ferma sotto di esso ed è segnata come instabile. Senza prove vale il test d'ingresso. La stima complessiva è il livello raggiunto da almeno tre quarti delle competenze principali misurate (lettura, ascolto, scrittura, parlato), con almeno tre misurate; altrimenti resta quella di partenza. Ogni stima dice perché e che cosa manca per il livello successivo.
+
+`services/level.ts` alza il livello del corso (`enrollments.estimated_level`, che sblocca il percorso e orienta i suggerimenti) quando la stima complessiva è più alta e affidabile (tre competenze misurate, confidenza non bassa). Non lo abbassa mai: un periodo difficile non chiude lezioni già aperte, ma il profilo per competenza lo mostra. Il controllo avviene dopo ogni lezione, lettura e ascolto completati, testo consegnato, sessione orale e sezione d'esame. Il profilo è nella pagina Analytics.
+
+### Lessico tra i laboratori
+
+Le parole entrano nel ripasso dalle lezioni, dai glossari di letture e ascolti, dalle parole salvate nel Reading Studio e dalle correzioni lessicali e ortografiche del Writing Lab e dello Speaking Studio (`services/personal-words.ts`). `services/word-tracking.ts` conta, per ogni parola del ripasso, le esposizioni (prima lettura o primo ascolto completato che la contiene) e gli usi (testi scritti e risposte orali dello studente, esclusa la lettura ad alta voce). Una parola si riconosce dai lemmi dell'analisi del testo, quando c'è, o dalle forme flesse elencate da Wiktionary per quel lemma (`lexicon_entries`): una forma che il dizionario non elenca non viene contata, quindi i conteggi possono essere bassi, mai inventati. Il Vocabulary Lab mostra per ogni parola data di ingresso, ripassi giusti e sbagliati, esposizioni, usi, esempio nel contesto, prossimo ripasso e padronanza: da imparare, fragile (stabilità sotto 7 giorni), in consolidamento (sotto 21), stabile, attiva (stabile e usata dallo studente).
+
 ### Knowledge Map
 
 Ogni argomento del corso riceve uno stato calcolato dalle evidenze, mai dal solo completamento (`services/knowledge.ts`):

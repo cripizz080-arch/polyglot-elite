@@ -14,7 +14,8 @@ import { decodeAnswer, toPublic, type PublicExercise } from "@/server/engine/pub
 import { newCard } from "@/server/engine/fsrs";
 import { CEFR_ORDER, cefrIndex } from "@/content/cefr";
 import type { LanguageConfig } from "@/content/types";
-import { addActivity, getStreak, recordError, unlock, updateSkill, updateTopics, getWeakTopics } from "./learner-model";
+import { syncCourseLevel } from "./level";
+import { addActivity, getStreak, recordError, unlock, updateSkill, recordEvidence, EVIDENCE_WEIGHT, updateTopics, getWeakTopics } from "./learner-model";
 
 type User = typeof s.users.$inferSelect;
 
@@ -360,6 +361,7 @@ export async function checkAnswer(
     if (result.verdict === "skipped") return;
     if (firstTry) {
       await updateSkill(tx, user.id, attempt.languageCode, exercise.skill, result.score);
+      await recordEvidence(tx, user.id, attempt.languageCode, { skill: exercise.skill, cefr: exercise.cefr, score: result.score, weight: EVIDENCE_WEIGHT.lessonExercise, source: "lesson", refId: exercise.id });
       await updateTopics(tx, user.id, attempt.languageCode, exercise.topics, result.score);
     }
     if (result.errorType) {
@@ -478,6 +480,7 @@ export async function completeSession(db: DB, user: User, attemptId: string): Pr
 
   // Level evidence: every lesson of a level passed → the level is demonstrated.
   if (lesson && passed) levelReached = await updateDemonstratedLevel(db, user.id, attempt.languageCode);
+  levelReached = (await syncCourseLevel(db, user.id, attempt.languageCode)) ?? levelReached;
 
   const streak = await getStreak(db, user.id, user.timezone);
   if (streak >= 3) unlockCodes.push("streak_3");

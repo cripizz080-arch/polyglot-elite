@@ -96,6 +96,14 @@ Tutte queste tabelle sono incluse nell'esportazione dei dati e cancellate con l'
 
 La tabella è inclusa nell'esportazione dei dati e cancellata con l'account.
 
+## Motore adattivo (migrazione 0008)
+
+- `level_evidence`: una riga per ogni attività valutata, con competenza, livello QCER del materiale, punteggio, peso e fonte (`lesson`, `reading`, `listening`, `writing`, `speaking`, `exam`) e il riferimento all'esercizio, alla domanda, al testo o all'esame. Da qui si calcola la stima dinamica del livello (`engine/level-estimate.ts`). Indice su utente, lingua e data.
+- `srs_cards` guadagna `exposures` e `last_seen_at` (letture e ascolti completati in cui la parola compare), `uses` e `last_used_at` (testi scritti e risposte orali dello studente che la contengono).
+- `vocab_items.context.source` può valere anche `writing` o `speaking`, con `refId` (consegna o sessione) per le parole salvate da una correzione.
+
+`level_evidence` è inclusa nell'esportazione dei dati e cancellata con l'account.
+
 ## Indici e vincoli principali
 
 - Unicità di `(user_id, language_code)` sulle iscrizioni; chiavi primarie composte su `lesson_progress`, `skill_scores`, `topic_mastery`, `error_patterns`.

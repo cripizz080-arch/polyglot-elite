@@ -7,7 +7,7 @@
  */
 import { and, desc, eq, gte, lt, sql } from "drizzle-orm";
 import type { DB } from "@/server/db";
-import { achievements, dailyActivity, errorPatterns, skillScores, topicMastery, type ErrorType, type Skill } from "@/server/db/schema";
+import { achievements, dailyActivity, errorPatterns, levelEvidence, skillScores, topicMastery, type Cefr, type ErrorType, type EvidenceSource, type Skill } from "@/server/db/schema";
 
 type Tx = Parameters<Parameters<DB["transaction"]>[0]>[0] | DB;
 
@@ -32,6 +32,33 @@ export async function updateSkill(db: Tx, userId: string, languageCode: string, 
       target: [skillScores.userId, skillScores.languageCode, skillScores.skill],
       set: { score, evidence: sql`${skillScores.evidence} + 1`, updatedAt: new Date() },
     });
+}
+
+/**
+ * Evidence for the dynamic CEFR estimate (src/server/engine/level-estimate.ts): the score of a
+ * graded activity, tagged with the level of the material and a weight (how much the activity
+ * says about the learner: one question little, an exam section a lot).
+ */
+export const EVIDENCE_WEIGHT = {
+  /** One lesson exercise (first try). */
+  lessonExercise: 0.2,
+  /** One comprehension question of a reading or listening (first try). */
+  question: 0.25,
+  /** A Writing Lab text or a Speaking Studio session, evaluated with AI / without AI (measurable criteria only). */
+  production: 1,
+  productionProvisional: 0.6,
+  /** An exam section; provisional when writing or speaking was evaluated without AI. */
+  examSection: 3,
+  examSectionProvisional: 2,
+} as const;
+
+export async function recordEvidence(
+  db: Tx,
+  userId: string,
+  languageCode: string,
+  ev: { skill: Skill; cefr: Cefr; score: number; weight: number; source: EvidenceSource; refId?: string | null },
+) {
+  await db.insert(levelEvidence).values({ userId, languageCode, skill: ev.skill, cefr: ev.cefr, score: Math.max(0, Math.min(1, ev.score)), weight: ev.weight, source: ev.source, refId: ev.refId ?? null });
 }
 
 export async function updateTopics(db: Tx, userId: string, languageCode: string, topics: string[], outcome: number) {

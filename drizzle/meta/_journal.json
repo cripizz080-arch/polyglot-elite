@@ -57,6 +57,13 @@
       "when": 1797701526605,
       "tag": "0007_exams",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797709322272,
+      "tag": "0008_adaptive",
+      "breakpoints": true
     }
   ]
 }

@@ -14,6 +14,7 @@ import { ApiError, api, errorMessage } from "@/lib/client/api";
 import { dictate, speak, sttSupported, ttsSupported, type Recognition } from "@/lib/client/speech";
 import { Button, CefrTag, Meter, Notice } from "@/components/ui";
 import { VoiceConsentGate } from "@/components/voice-consent";
+import { SaveCorrectionWord } from "@/components/save-word";
 import { CATEGORY_STYLE, REGISTER_LABEL, SPEAKING_CRITERIA, SPEAKING_CRITERION_LABEL, SPEAKING_KIND_LABEL } from "@/lib/writing-labels";
 
 type Data = Awaited<ReturnType<typeof getSpeakingTask>>;
@@ -752,6 +753,7 @@ function ReportView({ session, report, task, media, modelAnswer, notes, onRestar
                   {e.corrected && <span> → {e.corrected}</span>}
                 </p>
                 {e.explanation && <p className="mt-1 text-sm leading-relaxed text-muted">{e.explanation}</p>}
+                {e.category === "lexical" && e.corrected && <SaveCorrectionWord source="speaking" refId={session.id} term={e.corrected} langCode={lang} />}
               </li>
             ))}
           </ul>

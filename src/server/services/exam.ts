@@ -29,7 +29,8 @@ import { textMetrics } from "@/server/language/text-metrics";
 import { KIND_LABEL } from "@/lib/listening-labels";
 import { SPEAKING_CRITERION_LABEL, type SpeakingCriterionKey } from "@/lib/writing-labels";
 import { EXAM_GRACE_SEC, isOverTime, sectionDeadline } from "./exam-time";
-import { addActivity, recordError, updateSkill } from "./learner-model";
+import { syncCourseLevel } from "./level";
+import { addActivity, EVIDENCE_WEIGHT, recordError, recordEvidence, updateSkill } from "./learner-model";
 import { getEnrollment, getLanguage, LearningError } from "./learning";
 import { finishSpeakingSession, speakingServices, startSpeakingSession, turnCount } from "./speaking";
 import { submitWriting } from "./writing";
@@ -717,8 +718,19 @@ export async function submitSection(db: DB, user: User, attemptId: string, secti
   }
 
   const sections = { ...a.sections, [section]: next };
+  // The section, timed and unaided, is strong evidence for the dynamic level estimate.
+  if (next.score !== null && next.score !== undefined)
+    await recordEvidence(db, user.id, a.languageCode, {
+      skill: section,
+      cefr: a.level,
+      score: next.score,
+      weight: next.provisional ? EVIDENCE_WEIGHT.examSectionProvisional : EVIDENCE_WEIGHT.examSection,
+      source: "exam",
+      refId: a.id,
+    });
   await saveSections(db, a, sections);
   if (EXAM_SECTIONS.every((x) => sections[x].submittedAt)) await finalize(db, a);
+  await syncCourseLevel(db, user.id, a.languageCode);
   return getExam(db, user, a.id);
 }
 

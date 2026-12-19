@@ -38,7 +38,12 @@ export default async function OverviewPage() {
         </div>
         <div className="flex items-center gap-3 text-sm">
           {d.map.estimatedLevel && <CefrTag level={d.map.estimatedLevel} />}
-          <span className="max-w-56 text-muted">{d.map.estimatedLevel ? "livello stimato dall'app, non una certificazione" : "livello non ancora stimato"}</span>
+          <span className="max-w-56 text-muted">
+            {d.map.estimatedLevel ? "livello stimato dall'app, non una certificazione" : "livello non ancora stimato"}.{" "}
+            <Link href="/analytics" className="underline underline-offset-4">
+              Livello per competenza
+            </Link>
+          </span>
         </div>
       </header>
 

@@ -4,6 +4,8 @@ import { getDb } from "@/server/db";
 import { getAnalytics } from "@/server/services/analytics";
 import { getDashboard, lessonHistory } from "@/server/services/dashboard";
 import { getKnowledgeMap } from "@/server/services/knowledge";
+import { levelProfile } from "@/server/services/level";
+import { LevelProfileView } from "@/components/level-profile";
 import { recommendNext } from "@/server/services/recommend";
 import { requireActiveCourse } from "@/server/services/shell";
 import { SKILLS } from "@/content/types";
@@ -19,7 +21,13 @@ export default async function AnalyticsPage() {
   const { user, active } = await requireActiveCourse();
   const lang = active.language;
   const db = getDb();
-  const [a, d, km, history] = await Promise.all([getAnalytics(db, user.id, lang.code), getDashboard(db, user, lang.code), getKnowledgeMap(db, user.id, lang.code), lessonHistory(db, user.id, lang.code, 15)]);
+  const [a, d, km, history, profile] = await Promise.all([
+    getAnalytics(db, user.id, lang.code),
+    getDashboard(db, user, lang.code),
+    getKnowledgeMap(db, user.id, lang.code),
+    lessonHistory(db, user.id, lang.code, 15),
+    levelProfile(db, user.id, lang.code),
+  ]);
   const recs = recommendNext({ languageCode: lang.code, placementStatus: active.enrollment.placementStatus, due: d.due, weak: d.weak, errors: d.errors, skills: d.skills, next: d.map.next, reading: d.nextReading, todayXp: d.todayXp, dailyGoal: d.dailyGoal });
   const studied = km.nodes.length - km.counts.not_started;
   const stable = km.counts.acquired + km.counts.advanced;
@@ -35,7 +43,7 @@ export default async function AnalyticsPage() {
 
       <dl className="mb-12 grid grid-cols-2 gap-x-8 gap-y-6 border-y border-rule py-6 md:grid-cols-4">
         <div>
-          <dt className="text-sm text-muted">Livello stimato</dt>
+          <dt className="text-sm text-muted">Livello del corso</dt>
           <dd className="mt-1">{d.map.estimatedLevel ? <CefrTag level={d.map.estimatedLevel} /> : <span className="text-muted">n.d.</span>}</dd>
           <dd className="mt-1 text-xs text-muted">stima dell&apos;app, non certificazione</dd>
         </div>
@@ -58,6 +66,10 @@ export default async function AnalyticsPage() {
           <dd className="text-xs text-muted">argomenti acquisiti su quelli affrontati</dd>
         </div>
       </dl>
+
+      <Section title="Livello per competenza" aside={profile.overall ? `stima complessiva ${profile.overall}` : undefined}>
+        <LevelProfileView profile={profile} />
+      </Section>
 
       <Section title="Suggerimenti motivati">
         {recs.length === 0 ? (

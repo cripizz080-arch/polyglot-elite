@@ -17,7 +17,9 @@ import type { CompiledListening } from "@/content/compile";
 import { LISTENING_TASKS } from "@/content/types";
 import { describeAnswer, evaluate, type EvaluationResult } from "@/server/engine/evaluate";
 import { decodeAnswer, toPublic, type PublicExercise } from "@/server/engine/public-view";
-import { addActivity, recordError, updateSkill } from "./learner-model";
+import { syncCourseLevel } from "./level";
+import { trackWords } from "./word-tracking";
+import { addActivity, recordError, updateSkill, recordEvidence, EVIDENCE_WEIGHT } from "./learner-model";
 import { getEnrollment, getLanguage, LearningError } from "./learning";
 import { readingFit, type ReadingFit } from "./reading";
 import { KIND_ADVICE, KIND_LABEL, type ListeningKind } from "@/lib/listening-labels";
@@ -290,7 +292,7 @@ export async function checkListeningAnswer(
   const counted = firstTry && !assisted;
   const xp = counted && result.verdict === "correct" ? XP_LISTENING.perCorrect : 0;
 
-  return db.transaction(async (tx) => {
+  const out = await db.transaction(async (tx) => {
     await tx.insert(s.exerciseAttempts).values({
       userId: user.id,
       lessonAttemptId: null,
@@ -307,6 +309,7 @@ export async function checkListeningAnswer(
     });
     if (counted) {
       await updateSkill(tx, user.id, l.languageCode, "listening", result.score);
+      await recordEvidence(tx, user.id, l.languageCode, { skill: "listening", cefr: l.cefr, score: result.score, weight: EVIDENCE_WEIGHT.question, source: "listening", refId: task.id });
       if (result.errorType) await recordError(tx, user.id, l.languageCode, result.errorType, task.topics, { given: describeAnswer(task.payload, decoded, ctx), expected: result.expected });
       await addActivity(tx, user.id, user.timezone, { xp, exercises: 1, correct: result.verdict === "correct" ? 1 : 0 });
     }
@@ -320,6 +323,9 @@ export async function checkListeningAnswer(
       const attempts = Math.max(...vals.map((v) => v.count));
       const byKind: Partial<Record<ListeningKind, number[]>> = {};
       for (const t of l.tasks) (byKind[t.kind] ??= []).push(all.get(t.id)!.first);
+      const before = await tx.query.listeningProgress.findFirst({ where: and(eq(s.listeningProgress.userId, user.id), eq(s.listeningProgress.listeningId, l.id)) });
+      // First completion: the deck words heard in the recording count as an exposure.
+      if (!before?.completedAt) await trackWords(tx, user.id, l.languageCode, "exposure", l.lines.map((x) => x.text));
       const [row] = await tx
         .insert(s.listeningProgress)
         .values({ userId: user.id, listeningId: l.id, languageCode: l.languageCode, attempts, firstScore, bestScore: lastScore, unaided: !assisted, completedAt: new Date() })
@@ -345,6 +351,8 @@ export async function checkListeningAnswer(
     }
     return { ...result, firstTry, counted, xp, completion };
   });
+  if (out.completion) await syncCourseLevel(db, user.id, l.languageCode);
+  return out;
 }
 
 /* ───────────── analysis across listenings ───────────── */

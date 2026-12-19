@@ -11,7 +11,7 @@ import { closeDb } from "@/server/db";
 import type { ChatMessage, StructuredRequest, TutorProvider, TutorTurn } from "@/server/ai";
 import { setGrammarCheckerForTests, type GrammarIssue } from "@/server/language/grammar";
 import { enroll } from "@/server/services/learning";
-import { checkWriting, getWritingTask, listWritingTasks, revealWritingIssue, submitWriting, writingAnalysis } from "@/server/services/writing";
+import { saveWritingDraft, checkWriting, getWritingTask, listWritingTasks, revealWritingIssue, submitWriting, writingAnalysis } from "@/server/services/writing";
 import { db, newUser, resetLearnerData, s } from "./helpers";
 
 const TASK = "en.w.email-weekend";
@@ -123,6 +123,11 @@ describe("writing lab", () => {
     expect(review.criteria.grammar.score).toBe(1);
     expect(result.submission.score).toBeGreaterThan(0.5);
     expect(result.modelAnswer).toContain("Hi Tom");
+
+    // An autosave that left before the submission ended does not reopen a draft with the same text.
+    expect(await saveWritingDraft(db(), user, TASK, fixedText)).toEqual({ saved: false });
+    const drafts = await db().select().from(s.writingSubmissions).where(and(eq(s.writingSubmissions.userId, user.id), eq(s.writingSubmissions.status, "draft")));
+    expect(drafts).toHaveLength(0);
 
     // The learner model learns from the first, unaided draft.
     const errors = await db().select().from(s.errorPatterns).where(eq(s.errorPatterns.userId, user.id));

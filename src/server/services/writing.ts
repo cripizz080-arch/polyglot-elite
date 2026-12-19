@@ -27,7 +27,9 @@ import { textMetrics, type TextMetrics } from "@/server/language/text-metrics";
 import { cefrIndex } from "@/content/cefr";
 import { CEFR_LEVELS } from "@/content/types";
 import { LearningError, getEnrollment, getLanguage } from "./learning";
-import { addActivity, recordError, updateSkill, updateTopics } from "./learner-model";
+import { syncCourseLevel } from "./level";
+import { trackWords } from "./word-tracking";
+import { addActivity, recordError, updateSkill, recordEvidence, EVIDENCE_WEIGHT, updateTopics } from "./learner-model";
 import { readingFit, type ReadingFit } from "./reading";
 import { hasAiBudget, recordAiUsage } from "./ai-usage";
 
@@ -318,6 +320,17 @@ async function ensureDraft(db: DB | Tx, user: User, task: s.WritingTaskRow, mode
 export async function saveWritingDraft(db: DB, user: User, taskId: string, text: string) {
   const task = await getTaskRow(db, taskId);
   if (!(await getEnrollment(db, user.id, task.languageCode))) throw new LearningError("forbidden", "Iscriviti prima al corso di questa lingua.");
+  // An autosave that arrives after the text was submitted (it left before the submission ended)
+  // must not open a new draft with the text just handed in.
+  if (!(await currentSubmission(db, user.id, task.id, "lab"))) {
+    const [last] = await db
+      .select({ text: s.writingSubmissions.text })
+      .from(s.writingSubmissions)
+      .where(and(eq(s.writingSubmissions.userId, user.id), eq(s.writingSubmissions.taskId, task.id), eq(s.writingSubmissions.mode, "lab"), eq(s.writingSubmissions.status, "submitted")))
+      .orderBy(desc(s.writingSubmissions.submittedAt))
+      .limit(1);
+    if (last && last.text.trim() === text.trim()) return { saved: false };
+  }
   const sub = await ensureDraft(db, user, task, "lab");
   await db.update(s.writingSubmissions).set({ text, updatedAt: new Date() }).where(eq(s.writingSubmissions.id, sub.id));
   return { saved: true };
@@ -478,9 +491,14 @@ export async function submitWriting(
       await updateTopics(tx, user.id, task.languageCode, [`${task.languageCode}.writing.${cat}`], clamp(1 - (n / Math.max(m.words, 1)) * 100 / 5));
     }
     await updateSkill(tx, user.id, task.languageCode, "writing", rounded);
+    await trackWords(tx, user.id, task.languageCode, "use", [text]);
+    // In an exam the section as a whole is the evidence (recorded by the Examination Center).
+    if (mode === "lab")
+      await recordEvidence(tx, user.id, task.languageCode, { skill: "writing", cefr: task.cefr, score: rounded, weight: review.ai ? EVIDENCE_WEIGHT.production : EVIDENCE_WEIGHT.productionProvisional, source: "writing", refId: sub.id });
     await addActivity(tx, user.id, user.timezone, { xp: mode === "lab" ? XP_WRITING : 0 });
     return updated!;
   });
+  if (mode === "lab") await syncCourseLevel(db, user.id, task.languageCode);
   return {
     submission: publicSubmission(row),
     modelAnswer: mode === "lab" ? task.data.modelAnswer : null,

@@ -212,6 +212,12 @@ describe("Examination Center", () => {
     // GDPR export includes the exams.
     const data = await exportUserData(db(), user.id);
     expect(data!.exams).toHaveLength(1);
+
+    // Each section is one piece of strong evidence for the level estimate; the writing and
+    // speaking done inside the exam are not counted a second time as lab work.
+    const ev = data!.levelEvidence;
+    expect(ev.map((e) => e.skill).sort()).toEqual(["listening", "reading", "speaking", "writing"]);
+    expect(ev.every((e) => e.source === "exam" && e.cefr === "A1" && e.weight >= 2)).toBe(true);
   });
 
   it("enforces the time limit on the server", async () => {

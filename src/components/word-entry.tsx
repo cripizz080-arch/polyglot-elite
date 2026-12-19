@@ -31,6 +31,8 @@ export const POS_LABEL: Record<string, string> = {
   article: "articolo",
   particle: "particella",
   character: "carattere",
+  /** a personal word saved from a correction, part of speech not analysed */
+  word: "parola",
 };
 export const GENDER_LABEL: Record<string, string> = { m: "maschile", f: "femminile", n: "neutro", mf: "maschile e femminile" };
 const REGISTER: Record<string, string> = { informal: "informale", formal: "formale", colloquial: "colloquiale", literary: "letterario", technical: "tecnico" };

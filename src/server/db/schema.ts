@@ -142,8 +142,12 @@ export const vocabItems = pgTable(
 );
 
 export interface VocabContext {
-  source: "reading";
-  readingId: string;
+  /** Where the learner met or needed the word: a reading, or a correction of their own text or speech. */
+  source: "reading" | "writing" | "speaking";
+  readingId?: string;
+  /** Writing submission or speaking session, for words saved from a correction. */
+  refId?: string;
+  /** Title of the text or task. */
   readingTitle: string;
   sentence: string;
   /** Form met in the text and its analysis, e.g. "fängt … an" → anfangen, verb, 3rd sing. present. */
@@ -678,6 +682,27 @@ export const skillScores = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.languageCode, t.skill] })],
 );
 
+/**
+ * Level-tagged evidence for the dynamic CEFR estimate (src/server/engine/level-estimate.ts):
+ * one row per graded activity, with the level of the material, the score and a weight.
+ */
+export const levelEvidence = pgTable(
+  "level_evidence",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    languageCode: text("language_code").notNull(),
+    skill: text("skill").$type<Skill>().notNull(),
+    cefr: text("cefr").$type<Cefr>().notNull(),
+    score: real("score").notNull(),
+    weight: real("weight").notNull(),
+    source: text("source").$type<EvidenceSource>().notNull(),
+    refId: text("ref_id"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("level_evidence_user_lang_idx").on(t.userId, t.languageCode, t.createdAt)],
+);
+
 /** Mastery per linguistic topic (e.g. "es.grammar.ser-estar"); drives weak-point remediation. */
 export const topicMastery = pgTable(
   "topic_mastery",
@@ -723,6 +748,12 @@ export const srsCards = pgTable(
     reps: integer("reps").notNull().default(0),
     lapses: integer("lapses").notNull().default(0),
     suspended: boolean("suspended").notNull().default(false),
+    /** Texts and recordings in which the learner met the word (readings and listenings completed). */
+    exposures: integer("exposures").notNull().default(0),
+    /** Texts the learner produced with the word (Writing Lab, Speaking Studio). */
+    uses: integer("uses").notNull().default(0),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
+    lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("srs_user_vocab_uq").on(t.userId, t.vocabItemId), index("srs_due_idx").on(t.userId, t.languageCode, t.due)],
@@ -826,6 +857,7 @@ export const tutorMessages = pgTable(
 
 export type Cefr = "A0" | "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
 export type Skill = "reading" | "listening" | "speaking" | "writing" | "grammar" | "vocabulary";
+export type EvidenceSource = "lesson" | "reading" | "listening" | "writing" | "speaking" | "exam";
 export type Verdict = "correct" | "almost" | "incorrect" | "skipped";
 export type ErrorType =
   | "grammar"
