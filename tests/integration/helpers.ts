@@ -28,6 +28,8 @@ export function solve(payload: ExercisePayload, view: PublicExercise): unknown {
   switch (payload.type) {
     case "choice":
       return { index: payload.answer };
+    case "select":
+      return { indices: payload.answers };
     case "cloze":
     case "translate":
     case "dictation":
@@ -48,6 +50,8 @@ export function wrong(payload: ExercisePayload): unknown {
   switch (payload.type) {
     case "choice":
       return { index: (payload.answer + 1) % payload.options.length };
+    case "select":
+      return { indices: payload.options.map((_, i) => i).filter((i) => !payload.answers.includes(i)) };
     case "order":
       return { tokens: [...payload.tokens].reverse() };
     case "match":

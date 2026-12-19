@@ -110,12 +110,6 @@ export const VOICES = {
     credit: "Voce sintetica Piper «denis» (Open Home Foundation voice datasets)",
     url: "https://github.com/OHF-Voice/voice-datasets",
   },
-  "ru-RU-dmitri": {
-    language: "ru", locale: "ru-RU", accent: "russo standard", gender: "m", engine: "piper",
-    model: "ru_RU-dmitri-medium", license: "CC0",
-    credit: "Voce sintetica Piper «dmitri» (Open Home Foundation voice datasets)",
-    url: "https://github.com/OHF-Voice/voice-datasets",
-  },
   "ru-RU-natasha": {
     language: "ru", locale: "ru-RU", accent: "russo standard", gender: "f", engine: "piper",
     model: "ru_RU-natasha-medium", license: "CC BY 4.0",

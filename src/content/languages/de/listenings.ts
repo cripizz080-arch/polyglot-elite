@@ -1,0 +1,407 @@
+/**
+ * Listening Lab — German. Original scripts graded A1–B2 and C1, plus an authentic C2 text in the
+ * public domain (Kafka). The open voice models available today are all standard German from
+ * Germany: Austrian and Swiss varieties are described in the texts but cannot yet be heard.
+ */
+import type { ListeningDef } from "../../types";
+import { T, gloss, listeningTasks, vocab } from "../../dsl";
+
+const L = listeningTasks("de");
+
+export const deListenings: ListeningDef[] = [
+  {
+    id: "beim-baecker",
+    cefr: "A1",
+    title: "Beim Bäcker",
+    subtitle: T("Comprare pane e dolci in una panetteria tedesca"),
+    genre: "dialogue",
+    source: { kind: "original" },
+    situation: T("Jonas compra la colazione in una panetteria. Parla con la commessa."),
+    objectives: {
+      comprehension: [T("Capire quantità, prodotti e prezzi"), T("Riconoscere le formule fisse del negozio")],
+      language: [T("Ich hätte gern… per chiedere con cortesia"), T("Il Sie di cortesia")],
+    },
+    pace: "slow",
+    speakers: [
+      { id: "verk", name: "Verkäuferin", voice: "de-DE-kerstin", role: T("commessa") },
+      { id: "jonas", name: "Jonas", voice: "de-DE-thorsten", role: T("cliente") },
+    ],
+    lines: [
+      { speaker: "verk", text: "Guten Morgen! Was darf es sein?", translation: T("Buongiorno! Che cosa desidera?") },
+      { speaker: "jonas", text: "Guten Morgen. Ich hätte gern vier Brötchen und eine Brezel, bitte.", translation: T("Buongiorno. Vorrei quattro panini e un brezel, per favore.") },
+      { speaker: "verk", text: "Gern. Möchten Sie normale Brötchen oder Vollkornbrötchen?", translation: T("Volentieri. Desidera panini normali o integrali?") },
+      { speaker: "jonas", text: "Zwei normale und zwei Vollkornbrötchen, bitte.", translation: T("Due normali e due integrali, per favore.") },
+      { speaker: "verk", text: "Sonst noch etwas?", translation: T("Altro?") },
+      { speaker: "jonas", text: "Ja, haben Sie noch Apfelkuchen?", translation: T("Sì, avete ancora torta di mele?") },
+      { speaker: "verk", text: "Nein, leider nicht mehr. Aber wir haben Käsekuchen.", translation: T("No, purtroppo non più. Però abbiamo la torta al formaggio.") },
+      { speaker: "jonas", text: "Dann nehme ich ein Stück Käsekuchen.", translation: T("Allora prendo una fetta di torta al formaggio.") },
+      { speaker: "verk", text: "Das macht sieben Euro zwanzig.", translation: T("Sono sette euro e venti.") },
+      { speaker: "jonas", text: "Kann ich mit Karte zahlen?", translation: T("Posso pagare con la carta?") },
+      { speaker: "verk", text: "Ja, natürlich. Schönen Tag noch!", translation: T("Sì, certo. Buona giornata!") },
+      { speaker: "jonas", text: "Danke, Ihnen auch. Tschüss!", translation: T("Grazie, anche a lei. Arrivederci!") },
+    ],
+    glossary: [
+      gloss(vocab("broetchen", "Brötchen", "noun", "panino (piccolo pane)", { gender: "n", ex: "Vier Brötchen, bitte.", forms: [["plurale", "Brötchen"]], notes: "Il diminutivo in -chen è sempre neutro e non cambia al plurale." })),
+      gloss(vocab("vollkorn", "Vollkornbrötchen", "noun", "panino integrale", { gender: "n", ex: "Zwei Vollkornbrötchen, bitte.", notes: "Voll (pieno) + Korn (chicco) + Brötchen: un composto, si legge da destra." })),
+      gloss(vocab("das-macht", "Das macht…", "phrase", "Sono… / Fa… (per dire il totale da pagare)", { ex: "Das macht sieben Euro zwanzig.", notes: "Formula fissa alla cassa: il soggetto è «das», il totale segue il verbo." }), "Das macht"),
+      gloss(vocab("kaesekuchen", "Käsekuchen", "noun", "torta al formaggio (cheesecake tedesca, con quark)", { gender: "m", ex: "Ein Stück Käsekuchen, bitte." })),
+    ],
+    tasks: [
+      L.q("t1", "gist", {
+        q: "Dove si svolge il dialogo?",
+        options: ["In una panetteria", "In un supermercato", "In un ristorante", "In un bar alla stazione"],
+        why: "Brötchen, Brezel e torte, con «Was darf es sein?» e «Sonst noch etwas?», le formule tipiche dei negozi. Il titolo «Beim Bäcker» significa «dal panettiere».",
+      }),
+      L.q("t2", "detail", {
+        q: "Quanti panini integrali compra Jonas?",
+        options: ["Due", "Quattro", "Uno", "Nessuno"],
+        why: "Chiede «vier Brötchen» e poi precisa «zwei normale und zwei Vollkornbrötchen»: quattro in tutto, due integrali.",
+      }),
+      L.q("t3", "detail", {
+        q: "Quanto paga Jonas?",
+        options: ["7,20 €", "17,20 €", "7,02 €", "27,00 €"],
+        why: "«Sieben Euro zwanzig» = 7,20 €. Attenzione a «sieben» (7) e «siebzehn» (17): il prezzo si dice prima negli euro, poi nei centesimi, senza la parola «Cent».",
+      }),
+      L.q("t4", "conversation", {
+        q: "Come si parlano Jonas e la commessa?",
+        options: ["Si danno del Sie, la forma di cortesia", "Si danno del du, come amici", "La commessa dà del du a Jonas", "Non si capisce dal dialogo"],
+        why: "«Möchten Sie…?», «Haben Sie…?» e alla fine «Ihnen auch»: Sie con la maiuscola è la forma di cortesia, come il «lei» italiano. «Tschüss» è informale ma comunissimo anche nei negozi.",
+      }),
+      L.q("t5", "inference", {
+        q: "Perché Jonas prende la torta al formaggio?",
+        options: ["Perché la torta di mele è finita", "Perché la torta al formaggio costa meno", "Perché gliela consiglia un amico", "Perché non gli piacciono le mele"],
+        why: "«Haben Sie noch Apfelkuchen?» – «Nein, leider nicht mehr»: «nicht mehr» (non più) fa capire che è finita. «Dann nehme ich…»: «dann» = allora, in questo caso.",
+      }),
+      L.words("t6", {
+        options: ["Brötchen", "Brezel", "Karte", "Käsekuchen", "Apfelkuchen", "Brot", "Torte", "Kaffee", "Milch"],
+        heard: [0, 1, 2, 3, 4],
+        why: "Si sentono Brötchen, Brezel, Karte, Käsekuchen e Apfelkuchen. Brot (pane) somiglia a Brötchen ma non viene detto; Jonas non ordina né caffè né latte.",
+      }),
+      L.dict("t7", 9, "Kann ich mit Karte zahlen?", "Nelle domande chiuse il verbo va al primo posto: «Kann ich…?». In tedesco tutti i nomi hanno la maiuscola: «Karte»."),
+    ],
+  },
+  {
+    id: "nachricht-von-paul",
+    cefr: "A2",
+    title: "Eine Nachricht von Paul",
+    subtitle: T("Una richiesta d'aiuto per un trasloco, in un messaggio in segreteria"),
+    genre: "voicemail",
+    source: { kind: "original" },
+    situation: T("Paul lascia un messaggio in segreteria alla sua amica Lena: sabato trasloca."),
+    objectives: {
+      comprehension: [T("Capire una richiesta: che cosa, quando, perché"), T("Capire le informazioni pratiche: orari, piano, che cosa portare")],
+      language: [T("Verbi separabili: umziehen, absagen, anfangen, anziehen"), T("Könntest du…? per chiedere un favore")],
+    },
+    speakers: [{ id: "paul", name: "Paul", voice: "de-DE-thorsten", role: T("un amico di Lena") }],
+    lines: [
+      { speaker: "paul", text: "Hallo Lena, hier ist Paul. Ich hoffe, es geht dir gut.", translation: T("Ciao Lena, sono Paul. Spero che tu stia bene.") },
+      { speaker: "paul", text: "Du weißt ja, dass ich am Samstag umziehe. Leider hat mein Bruder abgesagt, er muss arbeiten.", translation: T("Sai che sabato trasloco. Purtroppo mio fratello ha disdetto, deve lavorare.") },
+      { speaker: "paul", text: "Könntest du mir vielleicht helfen? Wir fangen um neun Uhr an, und um zwölf kommt der Transporter.", translation: T("Potresti aiutarmi? Cominciamo alle nove, e a mezzogiorno arriva il furgone.") },
+      { speaker: "paul", text: "Die neue Wohnung ist im vierten Stock, und es gibt keinen Aufzug.", translation: T("Il nuovo appartamento è al quarto piano, e non c'è l'ascensore.") },
+      { speaker: "paul", text: "Also zieh bequeme Schuhe an!", translation: T("Quindi mettiti delle scarpe comode!") },
+      { speaker: "paul", text: "Mittags bestelle ich Pizza für alle, und am Abend gibt es Bier auf dem neuen Balkon.", translation: T("A pranzo ordino la pizza per tutti, e la sera c'è birra sul balcone nuovo.") },
+      { speaker: "paul", text: "Ruf mich bitte bis Donnerstag zurück, dann kann ich alles planen. Danke dir, tschüss!", translation: T("Richiamami entro giovedì, per favore, così posso organizzare tutto. Grazie, ciao!") },
+    ],
+    glossary: [
+      gloss(vocab("umziehen", "umziehen", "verb", "traslocare", { ex: "Ich ziehe am Samstag um.", notes: "Verbo separabile: «ich ziehe um», ma «dass ich umziehe» (in subordinata il verbo resta unito, in fondo)." }), "umziehe"),
+      gloss(vocab("absagen", "absagen", "verb", "disdire, annullare (un impegno)", { ex: "Mein Bruder hat abgesagt.", forms: [["participio", "abgesagt"]] }), "abgesagt"),
+      gloss(vocab("aufzug", "Aufzug", "noun", "ascensore", { gender: "m", ex: "Es gibt keinen Aufzug.", syn: ["Fahrstuhl", "Lift"] })),
+      gloss(vocab("stock", "Stock", "noun", "piano (di un edificio)", { gender: "m", ex: "Die Wohnung ist im vierten Stock.", syn: ["Etage"] })),
+    ],
+    tasks: [
+      L.q("t1", "gist", {
+        q: "Perché Paul chiama Lena?",
+        options: ["Per chiederle di aiutarlo nel trasloco", "Per invitarla a una festa sul balcone", "Per chiederle di prestargli il furgone", "Per dirle che il trasloco è rimandato"],
+        why: "Il centro del messaggio è «Könntest du mir vielleicht helfen?», legato a «dass ich am Samstag umziehe». Pizza e birra sono il ringraziamento per chi aiuta.",
+      }),
+      L.q("t2", "detail", {
+        q: "Perché Paul ha bisogno di aiuto proprio adesso?",
+        options: ["Perché suo fratello ha disdetto: deve lavorare", "Perché il furgone arriva in anticipo", "Perché si è fatto male a una gamba", "Perché il trasloco è stato anticipato"],
+        why: "«Leider hat mein Bruder abgesagt, er muss arbeiten.» «Absagen» (disdire) è un verbo separabile: al participio passato diventa «abgesagt».",
+      }),
+      L.q("t3", "detail", {
+        q: "Entro quando Lena deve richiamare?",
+        options: ["Entro giovedì", "Entro sabato", "Entro venerdì sera", "Entro mezzogiorno"],
+        why: "«Ruf mich bitte bis Donnerstag zurück»: «bis» = entro, fino a. «Zurückrufen» è separabile: «ruf… zurück».",
+      }),
+      L.q("t4", "inference", {
+        q: "Perché Paul consiglia scarpe comode?",
+        options: ["Perché bisognerà portare tutto a piedi su quattro piani di scale", "Perché la casa nuova è lontana dalla fermata", "Perché sulla terrazza si balla", "Perché pioverà"],
+        why: "Subito prima dice «im vierten Stock, und es gibt keinen Aufzug»; poi «Also…»: «also» in tedesco significa «quindi», non «anche». La conseguenza (le scale) non è detta ma è chiara.",
+      }),
+      L.words("t5", {
+        options: ["Samstag", "Bruder", "Wohnung", "Aufzug", "Pizza", "Balkon", "Schwester", "Garten", "Keller", "Sonntag"],
+        heard: [0, 1, 2, 3, 4, 5],
+        why: "Si sentono Samstag, Bruder, Wohnung, Aufzug, Pizza e Balkon. Paul parla del fratello, non di una sorella; la casa ha un balcone, non un giardino né una cantina.",
+      }),
+      L.dict("t6", 3, "Die neue Wohnung ist im vierten Stock, und es gibt keinen Aufzug.", "«Im vierten Stock»: «im» = in + dem, e l'ordinale prende la desinenza -en. «Keinen Aufzug» è all'accusativo maschile, perché «es gibt» regge l'accusativo."),
+    ],
+  },
+  {
+    id: "leben-auf-dem-land",
+    cefr: "B1",
+    title: "Von Berlin aufs Land",
+    subtitle: T("Intervista radiofonica a un uomo che ha lasciato Berlino per un villaggio"),
+    genre: "interview",
+    source: { kind: "original" },
+    situation: T("In un programma radiofonico, la conduttrice Anna Berger intervista Markus Klein, che due anni fa si è trasferito da Berlino in un villaggio del Brandeburgo."),
+    objectives: {
+      comprehension: [T("Capire motivazioni, vantaggi e svantaggi di una scelta"), T("Cogliere il tono di un commento della conduttrice")],
+      language: [T("Präteritum e Perfekt nel racconto"), T("Subordinate con wenn e verbo in fondo")],
+    },
+    speakers: [
+      { id: "anna", name: "Anna Berger", voice: "de-DE-kerstin", role: T("conduttrice") },
+      { id: "markus", name: "Markus Klein", voice: "de-DE-thorsten", role: T("ospite, ex berlinese") },
+    ],
+    lines: [
+      { speaker: "anna", text: "Herzlich willkommen zu Neue Wege. Mein Gast heute ist Markus Klein. Er hat vor zwei Jahren Berlin verlassen und lebt jetzt in einem kleinen Dorf in Brandenburg. Herr Klein, warum sind Sie aufs Land gezogen?", translation: T("Benvenuti a Neue Wege. Il mio ospite oggi è Markus Klein. Due anni fa ha lasciato Berlino e ora vive in un piccolo villaggio del Brandeburgo. Signor Klein, perché si è trasferito in campagna?") },
+      { speaker: "markus", text: "Ehrlich gesagt war das keine lange Planung. Während der Pandemie habe ich nur noch von zu Hause gearbeitet, und unsere Wohnung in Berlin war einfach zu klein und zu teuer.", translation: T("A dire il vero non è stata una decisione pianificata a lungo. Durante la pandemia lavoravo ormai solo da casa, e il nostro appartamento a Berlino era semplicemente troppo piccolo e troppo caro.") },
+      { speaker: "anna", text: "Und wie ist das Leben im Dorf? Fehlt Ihnen die Stadt nicht?", translation: T("E com'è la vita nel villaggio? Non le manca la città?") },
+      { speaker: "markus", text: "Am Anfang schon. Es gibt keinen Supermarkt im Dorf, der Bus fährt nur dreimal am Tag, und das Internet war lange sehr langsam.", translation: T("All'inizio sì. In paese non c'è un supermercato, l'autobus passa solo tre volte al giorno e internet è stato a lungo molto lento.") },
+      { speaker: "anna", text: "Das klingt nicht gerade ideal.", translation: T("Non sembra proprio l'ideale.") },
+      { speaker: "markus", text: "Stimmt. Aber inzwischen haben wir schnelles Internet, und ich kenne fast alle Nachbarn. In Berlin wusste ich nicht einmal, wie die Leute neben mir heißen.", translation: T("È vero. Ma nel frattempo abbiamo internet veloce, e conosco quasi tutti i vicini. A Berlino non sapevo nemmeno come si chiamassero le persone della porta accanto.") },
+      { speaker: "anna", text: "Würden Sie wieder zurückgehen?", translation: T("Tornerebbe indietro?") },
+      { speaker: "markus", text: "Im Moment nicht. Wenn unsere Kinder älter sind, vielleicht.", translation: T("Per ora no. Quando i nostri figli saranno più grandi, forse.") },
+      { speaker: "markus", text: "Für Jugendliche ist es hier ziemlich langweilig.", translation: T("Per i ragazzi qui è piuttosto noioso.") },
+    ],
+    glossary: [
+      gloss(vocab("dorf", "Dorf", "noun", "villaggio, paese", { gender: "n", ex: "Wir leben in einem kleinen Dorf.", forms: [["plurale", "Dörfer"]] })),
+      gloss(vocab("aufs-land", "aufs Land ziehen", "phrase", "trasferirsi in campagna", { ex: "Warum sind Sie aufs Land gezogen?", notes: "«aufs» = auf + das: moto a luogo, quindi accusativo. Stato in luogo: «auf dem Land leben»." }), "aufs Land"),
+      gloss(vocab("nachbar", "Nachbar", "noun", "vicino di casa", { gender: "m", ex: "Ich kenne fast alle Nachbarn.", forms: [["plurale", "Nachbarn"]] }), "Nachbarn"),
+      gloss(vocab("inzwischen", "inzwischen", "adverb", "nel frattempo, ormai", { ex: "Inzwischen haben wir schnelles Internet." })),
+      gloss(vocab("langweilig", "langweilig", "adjective", "noioso", { ex: "Für Jugendliche ist es hier langweilig.", ant: ["spannend"] })),
+    ],
+    tasks: [
+      L.q("t1", "gist", {
+        q: "Di che cosa parla l'intervista?",
+        options: ["Di come vive Markus dopo essersi trasferito da Berlino in un villaggio", "Dei problemi di internet in Germania", "Della vita dei ragazzi nei villaggi", "Dei prezzi delle case a Berlino"],
+        why: "La prima domanda è «warum sind Sie aufs Land gezogen?»; il resto dell'intervista confronta la vita in città e in paese.",
+      }),
+      L.q("t2", "detail", {
+        q: "Perché Markus ha lasciato Berlino?",
+        options: ["Lavorava solo da casa e l'appartamento era troppo piccolo e caro", "Aveva trovato lavoro in Brandeburgo", "Voleva vivere vicino ai genitori", "Gli piaceva il silenzio della campagna"],
+        why: "«Während der Pandemie habe ich nur noch von zu Hause gearbeitet, und unsere Wohnung… war einfach zu klein und zu teuer.» «Nur noch» = ormai soltanto.",
+      }),
+      L.q("t3", "detail", {
+        q: "Quante volte al giorno passa l'autobus nel villaggio?",
+        options: ["Tre volte", "Ogni ora", "Due volte", "Non c'è un autobus"],
+        why: "«Der Bus fährt nur dreimal am Tag»: «dreimal» = tre volte. «Nur» sottolinea che è poco.",
+      }),
+      L.q("t4", "conversation", {
+        q: "Con «Das klingt nicht gerade ideal» la conduttrice…",
+        options: ["esprime un dubbio in modo attenuato, e Markus le dà ragione", "critica apertamente la scelta di Markus", "cambia argomento", "dice che la vita in campagna è ideale"],
+        why: "«Nicht gerade ideal» è un'attenuazione: vuol dire «per niente ideale», ma detto con garbo. Markus risponde «Stimmt» (è vero) e poi passa ai lati positivi con «Aber…».",
+      }),
+      L.q("t5", "inference", {
+        q: "Che cosa potrebbe far tornare Markus in città in futuro?",
+        options: ["I figli, quando saranno adolescenti", "Il lavoro", "Il costo della vita in campagna", "La mancanza dei vicini"],
+        why: "«Wenn unsere Kinder älter sind, vielleicht. Für Jugendliche ist es hier ziemlich langweilig.» Il legame tra le due frasi non è esplicito, ma il motivo è chiaro: i figli crescendo si annoierebbero.",
+      }),
+      L.words("t6", {
+        options: ["Pandemie", "Supermarkt", "Internet", "Nachbarn", "Kinder", "Bahnhof", "Schule", "Garten", "Arzt"],
+        heard: [0, 1, 2, 3, 4],
+        why: "Si sentono Pandemie, Supermarkt, Internet, Nachbarn e Kinder. Markus parla dell'autobus, non della stazione (Bahnhof); non nomina la scuola né il medico, che pure sono problemi tipici dei villaggi.",
+      }),
+      L.dict("t7", 7, "Im Moment nicht. Wenn unsere Kinder älter sind, vielleicht.", "Nella subordinata con «wenn» il verbo coniugato va in fondo: «wenn unsere Kinder älter sind». «Älter» è il comparativo di «alt», con l'Umlaut."),
+    ],
+  },
+  {
+    id: "handyverbot-an-schulen",
+    cefr: "B2",
+    title: "Handyverbot an Schulen?",
+    subtitle: T("Un dibattito radiofonico con un insegnante di liceo"),
+    genre: "interview",
+    source: { kind: "original" },
+    situation: T("Una conduttrice radiofonica chiede a Thomas Vogel, insegnante in un liceo di Colonia, che cosa pensa del divieto di usare lo smartphone a scuola."),
+    objectives: {
+      comprehension: [T("Distinguere tra una posizione e le sue sfumature"), T("Capire come si risponde a un'obiezione")],
+      language: [T("Concessione e opposizione: das stimmt, aber…; das verstehe ich, aber…"), T("Passivo con werden: Regeln, die erarbeitet werden")],
+    },
+    speakers: [
+      { id: "mod", name: "Moderatorin", voice: "de-DE-kerstin", role: T("conduttrice") },
+      { id: "vogel", name: "Thomas Vogel", voice: "de-DE-thorsten", role: T("insegnante di liceo") },
+    ],
+    lines: [
+      { speaker: "mod", text: "Immer mehr Schulen verbieten Smartphones während des Unterrichts, manche sogar in den Pausen. Herr Vogel, Sie unterrichten seit zwanzig Jahren an einem Gymnasium in Köln. Halten Sie ein solches Verbot für sinnvoll?", translation: T("Sempre più scuole vietano gli smartphone durante le lezioni, alcune persino durante l'intervallo. Signor Vogel, lei insegna da vent'anni in un liceo di Colonia. Ritiene sensato un divieto del genere?") },
+      { speaker: "vogel", text: "Für den Unterricht auf jeden Fall. Ein Handy, das auf dem Tisch liegt, lenkt ab, selbst wenn es ausgeschaltet ist. Es gibt Studien, die darauf hindeuten.", translation: T("Per le lezioni senz'altro. Un cellulare appoggiato sul banco distrae, anche quando è spento. Ci sono studi che lo indicano.") },
+      { speaker: "mod", text: "Und in den Pausen?", translation: T("E durante l'intervallo?") },
+      { speaker: "vogel", text: "Da bin ich vorsichtiger. Seit wir die Handys auch in den Pausen einsammeln, spielen die Kinder wieder mehr miteinander, das stimmt. Aber ein Verbot allein bringt ihnen nicht bei, verantwortungsvoll mit dem Gerät umzugehen.", translation: T("Lì sono più prudente. Da quando ritiriamo i cellulari anche durante l'intervallo, i ragazzi giocano di nuovo di più insieme, è vero. Ma un divieto da solo non insegna loro a usare il dispositivo in modo responsabile.") },
+      { speaker: "mod", text: "Was schlagen Sie stattdessen vor?", translation: T("Che cosa propone invece?") },
+      { speaker: "vogel", text: "Klare Regeln, die gemeinsam mit den Schülern erarbeitet werden, und Medienbildung als festen Bestandteil des Unterrichts. Schließlich müssen sie spätestens nach dem Abitur selbst entscheiden, wann sie das Handy weglegen.", translation: T("Regole chiare, elaborate insieme agli studenti, ed educazione ai media come parte fissa delle lezioni. In fondo, al più tardi dopo la maturità dovranno decidere da soli quando mettere da parte il cellulare.") },
+      { speaker: "mod", text: "Manche Eltern sagen, sie wollen ihre Kinder jederzeit erreichen können.", translation: T("Alcuni genitori dicono di voler poter raggiungere i figli in qualsiasi momento.") },
+      { speaker: "vogel", text: "Das verstehe ich. Aber im Notfall kann man immer noch im Sekretariat anrufen, so wie früher auch.", translation: T("Lo capisco. Ma in caso di emergenza si può sempre chiamare la segreteria, come si faceva una volta.") },
+    ],
+    glossary: [
+      gloss(vocab("ablenken", "ablenken", "verb", "distrarre", { ex: "Das Handy lenkt ab.", notes: "Separabile: «es lenkt ab», ma «weil es ablenkt»." }), "lenkt ab"),
+      gloss(vocab("einsammeln", "einsammeln", "verb", "raccogliere, ritirare (da più persone)", { ex: "Wir sammeln die Handys ein." })),
+      gloss(vocab("medienbildung", "Medienbildung", "noun", "educazione ai media", { gender: "f", ex: "Medienbildung gehört in den Unterricht." })),
+      gloss(vocab("bestandteil", "Bestandteil", "noun", "componente, parte integrante", { gender: "m", ex: "ein fester Bestandteil des Unterrichts" })),
+      gloss(vocab("notfall", "Notfall", "noun", "emergenza", { gender: "m", ex: "Im Notfall rufen Sie bitte an." })),
+    ],
+    tasks: [
+      L.q("t1", "gist", {
+        q: "Qual è la posizione del professor Vogel?",
+        options: ["Favorevole al divieto in classe, più cauto per l'intervallo", "Contrario a qualsiasi divieto", "Favorevole al divieto in ogni momento della giornata scolastica", "Favorevole solo se lo chiedono i genitori"],
+        why: "«Für den Unterricht auf jeden Fall» e poi «Da bin ich vorsichtiger» per le pause: due risposte diverse per due situazioni diverse.",
+      }),
+      L.q("t2", "detail", {
+        q: "Che cosa è cambiato da quando i cellulari vengono ritirati anche durante l'intervallo?",
+        options: ["I ragazzi giocano di più insieme", "I voti sono migliorati", "I genitori hanno protestato", "Gli studenti usano di più il computer"],
+        why: "«Seit wir die Handys auch in den Pausen einsammeln, spielen die Kinder wieder mehr miteinander, das stimmt.» «Das stimmt» concede il punto prima del «Aber».",
+      }),
+      L.q("t3", "detail", {
+        q: "Che cosa propone Vogel al posto del solo divieto?",
+        options: ["Regole condivise con gli studenti ed educazione ai media nelle lezioni", "Telefoni speciali senza internet", "Un'ora di smartphone libera al giorno", "Multe per chi usa il telefono"],
+        why: "«Klare Regeln, die gemeinsam mit den Schülern erarbeitet werden, und Medienbildung als festen Bestandteil des Unterrichts.»",
+      }),
+      L.q("t4", "conversation", {
+        q: "Come risponde Vogel all'obiezione dei genitori?",
+        options: ["Riconosce la loro preoccupazione, poi indica un'alternativa", "La respinge senza discuterla", "Cambia idea e accetta i telefoni", "Dice che i genitori non capiscono la scuola"],
+        why: "«Das verstehe ich. Aber…»: prima la concessione, poi la controproposta (chiamare la segreteria). È lo schema classico della risposta a un'obiezione.",
+      }),
+      L.q("t5", "inference", {
+        q: "Perché Vogel cita l'Abitur (la maturità)?",
+        options: ["Perché dopo la scuola nessuno controllerà più i ragazzi: devono imparare prima a regolarsi da soli", "Perché all'esame di maturità i telefoni sono vietati", "Perché i ragazzi più grandi possono usare il telefono", "Perché la maturità si prepara con lo smartphone"],
+        why: "«Spätestens nach dem Abitur» = al più tardi dopo la maturità. L'argomento implicito: un divieto funziona solo finché c'è qualcuno a imporlo; serve quindi un'educazione all'autocontrollo.",
+      }),
+      L.words("t6", {
+        options: ["Unterricht", "Pausen", "Regeln", "Eltern", "Notfall", "Lehrer", "Prüfung", "Computer", "Tablet"],
+        heard: [0, 1, 2, 3, 4],
+        why: "Si sentono Unterricht, Pausen, Regeln, Eltern e Notfall. Vogel è un insegnante, ma la parola «Lehrer» non viene mai detta; non si parla né di esami (Prüfung) né di tablet o computer.",
+      }),
+      L.dict("t7", 7, "Das verstehe ich. Aber im Notfall kann man immer noch im Sekretariat anrufen, so wie früher auch.", "«Das verstehe ich»: l'oggetto in prima posizione per dargli rilievo, il verbo resta al secondo posto. «Anrufen» è separabile, ma con un modale («kann») resta unito all'infinito, in fondo."),
+    ],
+  },
+  {
+    id: "warum-lange-woerter",
+    cefr: "C1",
+    title: "Warum hat das Deutsche so lange Wörter?",
+    subtitle: T("Una lezione sulle parole composte tedesche"),
+    genre: "lecture",
+    source: { kind: "original" },
+    situation: T("Un docente di linguistica tedesca apre una lezione per studenti stranieri."),
+    objectives: {
+      comprehension: [T("Seguire una spiegazione con tesi, regola, esempi e limiti"), T("Capire esempi linguistici dati a voce")],
+      language: [T("Lessico della linguistica: Kompositum, Grundwort, Genus"), T("Nebensätze con ob e wer")],
+    },
+    speakers: [{ id: "doz", name: "Dozent", voice: "de-DE-thorsten", role: T("docente di linguistica") }],
+    lines: [
+      { speaker: "doz", text: "Wer Deutsch lernt, stößt früher oder später auf Wörter wie Kraftfahrzeughaftpflichtversicherung und fragt sich, ob die Deutschen eine besondere Vorliebe für lange Wörter haben.", translation: T("Chi studia il tedesco, prima o poi si imbatte in parole come Kraftfahrzeughaftpflichtversicherung (assicurazione di responsabilità civile auto) e si chiede se i tedeschi abbiano una particolare predilezione per le parole lunghe.") },
+      { speaker: "doz", text: "Die Antwort ist nüchterner, als man denkt. Wo das Englische mehrere Wörter nebeneinanderstellt, schreibt das Deutsche ein einziges.", translation: T("La risposta è più prosaica di quanto si pensi. Dove l'inglese mette più parole una accanto all'altra, il tedesco ne scrive una sola.") },
+      { speaker: "doz", text: "Entscheidend ist dabei das letzte Glied, das sogenannte Grundwort.", translation: T("Decisivo è l'ultimo elemento, la cosiddetta parola base.") },
+      { speaker: "doz", text: "Es bestimmt die Wortart, das Genus und die Grundbedeutung des ganzen Kompositums.", translation: T("Determina la categoria grammaticale, il genere e il significato di base dell'intero composto.") },
+      { speaker: "doz", text: "Eine Haustür ist also eine Tür und deshalb feminin, ein Türschloss dagegen ist ein Schloss und deshalb neutral. Die vorderen Glieder schränken die Bedeutung nur ein.", translation: T("Una Haustür (porta di casa) è quindi una porta, e perciò femminile; un Türschloss (serratura della porta), invece, è una serratura, e perciò neutro. Gli elementi che precedono restringono soltanto il significato.") },
+      { speaker: "doz", text: "Für Lernende ist das eine gute Nachricht: Wer das Grundwort kennt, kann die Bedeutung eines unbekannten Kompositums oft erschließen, ohne im Wörterbuch nachzuschlagen.", translation: T("Per chi impara è una buona notizia: chi conosce la parola base può spesso dedurre il significato di un composto sconosciuto, senza cercarlo nel dizionario.") },
+      { speaker: "doz", text: "Allerdings gibt es Grenzen. Manche Zusammensetzungen haben eine Bedeutung angenommen, die sich aus den Teilen nicht mehr ableiten lässt.", translation: T("Ci sono però dei limiti. Alcuni composti hanno assunto un significato che non si può più ricavare dalle parti.") },
+      { speaker: "doz", text: "Ein Ohrwurm ist kein Wurm im Ohr, sondern eine Melodie, die einem nicht mehr aus dem Kopf geht.", translation: T("Un Ohrwurm (letteralmente «verme dell'orecchio») non è un verme nell'orecchio, ma una melodia che non ti esce più dalla testa.") },
+    ],
+    glossary: [
+      gloss(vocab("kompositum", "Kompositum", "noun", "parola composta", { gender: "n", ex: "Haustür ist ein Kompositum.", forms: [["genitivo", "des Kompositums"], ["plurale", "Komposita"]], register: "technical" }), "Kompositums"),
+      gloss(vocab("grundwort", "Grundwort", "noun", "parola base (l'ultimo elemento di un composto)", { gender: "n", ex: "Das Grundwort bestimmt das Genus.", register: "technical" })),
+      gloss(vocab("erschliessen", "erschließen", "verb", "dedurre, ricavare (un significato)", { ex: "Die Bedeutung lässt sich aus dem Kontext erschließen.", register: "formal" })),
+      gloss(vocab("nachschlagen", "nachschlagen", "verb", "consultare, cercare (in un dizionario)", { ex: "Ich schlage das Wort im Wörterbuch nach." }), "nachzuschlagen"),
+      gloss(vocab("ableiten", "ableiten", "verb", "derivare, ricavare", { ex: "Die Bedeutung lässt sich nicht ableiten." })),
+    ],
+    tasks: [
+      L.q("t1", "gist", {
+        q: "Qual è la tesi del docente?",
+        options: ["Le parole lunghe sono composti scritti uniti, non una passione misteriosa dei tedeschi", "Il tedesco ha più parole delle altre lingue", "I composti tedeschi sono intraducibili", "Le parole lunghe vanno evitate nello stile moderno"],
+        why: "«Die Antwort ist nüchterner, als man denkt»: «nüchtern» (sobrio, prosaico) annuncia una spiegazione senza misteri. Il tedesco scrive unito ciò che altre lingue separano.",
+      }),
+      L.q("t2", "detail", {
+        q: "Che cosa determina il Grundwort?",
+        options: ["Categoria grammaticale, genere e significato di base del composto", "Solo la pronuncia del composto", "Il plurale del primo elemento", "L'ordine delle parole nella frase"],
+        why: "«Es bestimmt die Wortart, das Genus und die Grundbedeutung des ganzen Kompositums.» Tre cose, tutte decise dall'ultimo elemento.",
+      }),
+      L.q("t3", "detail", {
+        q: "Perché «Türschloss» è neutro?",
+        options: ["Perché l'ultimo elemento, Schloss, è neutro", "Perché Tür è femminile", "Perché i composti sono sempre neutri", "Perché indica un oggetto"],
+        why: "«Ein Türschloss… ist ein Schloss und deshalb neutral»: das Schloss. Il genere di «die Tür», all'inizio, non conta.",
+      }),
+      L.q("t4", "inference", {
+        q: "A che cosa serve l'esempio di Ohrwurm?",
+        options: ["A mostrare che non sempre il significato si ricava dalle parti", "A mostrare che il tedesco ama le metafore animali", "A spiegare il genere maschile dei composti", "A dare un esempio di parola molto lunga"],
+        why: "Viene subito dopo «Allerdings gibt es Grenzen»: è l'esempio dei limiti. Un Ohrwurm ha un significato idiomatico che le due parti (orecchio + verme) non spiegano.",
+      }),
+      L.q("t5", "inference", {
+        q: "Perché il docente parla di una «buona notizia» per chi studia?",
+        options: ["Perché conoscendo poche parole base si possono capire molti composti nuovi", "Perché i composti si possono evitare", "Perché le parole lunghe sono rare nel parlato", "Perché il genere dei composti non va imparato"],
+        why: "«Wer das Grundwort kennt, kann die Bedeutung… oft erschließen»: il sistema è regolare e quindi produttivo. «Oft» però avverte che non funziona sempre.",
+      }),
+      L.words("t6", {
+        options: ["Wörterbuch", "Bedeutung", "Grundwort", "Melodie", "Genus", "Silbe", "Grammatik", "Artikel", "Satz"],
+        heard: [0, 1, 2, 3, 4],
+        why: "Si sentono Wörterbuch, Bedeutung, Grundwort, Melodie e Genus. Si parla di genere ma non di «Artikel», e mai di sillabe (Silbe) o di frasi (Satz).",
+      }),
+      L.dict("t7", 3, "Es bestimmt die Wortart, das Genus und die Grundbedeutung des ganzen Kompositums.", "«Des ganzen Kompositums»: genitivo neutro, con -s sul nome e -en sull'aggettivo dopo l'articolo determinativo."),
+    ],
+  },
+  {
+    id: "vor-dem-gesetz",
+    cefr: "C2",
+    title: "Vor dem Gesetz",
+    subtitle: T("Franz Kafka: l'inizio e la fine della parabola"),
+    genre: "story",
+    source: { kind: "public_domain", author: "Franz Kafka", work: "Vor dem Gesetz", year: 1915 },
+    situation: T("L'inizio e la fine della parabola di Kafka: la parte centrale, che racconta gli anni di attesa, è omessa. Il testo segue l'ortografia moderna (dass, Einlass)."),
+    objectives: {
+      comprehension: [T("Seguire un testo letterario autentico ascoltato senza supporto scritto"), T("Interpretare il paradosso finale")],
+      language: [T("Discorso indiretto con il congiuntivo I: könne, werde"), T("Lessico arcaico e formale: Türhüter, Einlass, gewähren")],
+    },
+    speakers: [{ id: "narr", name: "Voce narrante", voice: "de-DE-thorsten" }],
+    lines: [
+      { speaker: "narr", text: "Vor dem Gesetz steht ein Türhüter.", translation: T("Davanti alla Legge sta un guardiano.") },
+      { speaker: "narr", text: "Zu diesem Türhüter kommt ein Mann vom Lande und bittet um Eintritt in das Gesetz.", translation: T("Da questo guardiano arriva un uomo di campagna e chiede di entrare nella Legge.") },
+      { speaker: "narr", text: "Aber der Türhüter sagt, dass er ihm jetzt den Eintritt nicht gewähren könne.", translation: T("Ma il guardiano dice che adesso non può concedergli di entrare.") },
+      { speaker: "narr", text: "Der Mann überlegt und fragt dann, ob er also später werde eintreten dürfen.", translation: T("L'uomo riflette e poi chiede se allora potrà entrare più tardi.") },
+      { speaker: "narr", text: "„Es ist möglich“, sagt der Türhüter, „jetzt aber nicht.“", translation: T("«È possibile», dice il guardiano, «ma non adesso».") },
+      { speaker: "narr", text: "Da das Tor zum Gesetz offensteht wie immer und der Türhüter beiseite tritt, bückt sich der Mann, um durch das Tor in das Innere zu sehen.", translation: T("Poiché la porta della Legge è aperta come sempre e il guardiano si fa da parte, l'uomo si china per guardare dentro attraverso la porta.") },
+      { speaker: "narr", text: "Als der Türhüter das merkt, lacht er und sagt: „Wenn es dich so lockt, versuche es doch, trotz meines Verbotes hineinzugehen.", translation: T("Quando il guardiano se ne accorge, ride e dice: «Se ti attira tanto, prova pure a entrare nonostante il mio divieto.") },
+      { speaker: "narr", text: "Merke aber: Ich bin mächtig. Und ich bin nur der unterste Türhüter.", translation: T("Ma bada: io sono potente. E sono soltanto l'ultimo dei guardiani.") },
+      { speaker: "narr", text: "Von Saal zu Saal stehen aber Türhüter, einer mächtiger als der andere. Schon den Anblick des dritten kann nicht einmal ich mehr ertragen.“", translation: T("Di sala in sala ci sono altri guardiani, uno più potente dell'altro. Già la vista del terzo non riesco a sopportarla nemmeno io».") },
+      { speaker: "narr", text: "„Alle streben doch nach dem Gesetz“, sagt der Mann, „wieso kommt es, dass in den vielen Jahren niemand außer mir Einlass verlangt hat?“", translation: T("«Tutti aspirano alla Legge», dice l'uomo, «come mai in tutti questi anni nessuno all'infuori di me ha chiesto di entrare?»") },
+      { speaker: "narr", text: "Der Türhüter erkennt, dass der Mann schon an seinem Ende ist, und, um sein vergehendes Gehör noch zu erreichen, brüllt er ihn an:", translation: T("Il guardiano capisce che l'uomo è ormai alla fine e, per raggiungere ancora il suo udito che si spegne, gli grida:") },
+      { speaker: "narr", text: "„Hier konnte niemand sonst Einlass erhalten, denn dieser Eingang war nur für dich bestimmt. Ich gehe jetzt und schließe ihn.“", translation: T("«Qui nessun altro poteva ottenere di entrare, perché questo ingresso era destinato soltanto a te. Ora vado e lo chiudo».") },
+    ],
+    glossary: [
+      gloss(vocab("tuerhueter", "Türhüter", "noun", "guardiano della porta, custode", { gender: "m", ex: "Vor dem Gesetz steht ein Türhüter.", register: "literary" })),
+      gloss(vocab("gewaehren", "gewähren", "verb", "concedere", { ex: "Er kann ihm den Eintritt nicht gewähren.", register: "formal" })),
+      gloss(vocab("einlass", "Einlass", "noun", "ingresso, accesso (il permesso di entrare)", { gender: "m", ex: "Niemand hat Einlass verlangt.", register: "formal" })),
+      gloss(vocab("locken", "locken", "verb", "attirare, allettare", { ex: "Wenn es dich so lockt…" }), "lockt"),
+      gloss(vocab("anbruellen", "anbrüllen", "verb", "urlare contro qualcuno", { ex: "Er brüllt ihn an." }), "brüllt er ihn an"),
+    ],
+    tasks: [
+      L.q("t1", "gist", {
+        q: "Che cosa accade nel brano?",
+        options: ["Un uomo chiede di entrare nella Legge; il guardiano glielo impedisce fino alla fine della sua vita", "Un uomo viene arrestato e portato davanti a un giudice", "Un guardiano chiude una porta per proteggere un tesoro", "Un uomo di campagna diventa guardiano"],
+        why: "L'inizio («bittet um Eintritt in das Gesetz») e la fine («dass der Mann schon an seinem Ende ist») racchiudono una vita intera di attesa davanti alla porta.",
+      }),
+      L.q("t2", "detail", {
+        q: "Che cosa dice il guardiano di sé stesso?",
+        options: ["Di essere potente, ma solo l'ultimo di una serie di guardiani sempre più potenti", "Di essere il più potente dei guardiani", "Di non avere alcun potere", "Di essere il giudice della Legge"],
+        why: "«Ich bin mächtig. Und ich bin nur der unterste Türhüter. Von Saal zu Saal stehen aber Türhüter, einer mächtiger als der andere.»",
+      }),
+      L.q("t3", "detail", {
+        q: "Come mai l'uomo riesce a guardare dentro?",
+        options: ["La porta è aperta come sempre e il guardiano si sposta", "Il guardiano gli apre la porta", "Guarda da una finestra", "Il guardiano si addormenta"],
+        why: "«Da das Tor zum Gesetz offensteht wie immer und der Türhüter beiseite tritt»: la porta non è mai chiusa. L'ostacolo non è materiale.",
+      }),
+      L.q("t4", "inference", {
+        q: "Perché il finale è paradossale?",
+        options: ["L'ingresso era destinato solo a quell'uomo, eppure lui non vi è mai entrato", "Il guardiano mentiva sul suo potere", "L'uomo scopre che la Legge non esiste", "Altri uomini sono entrati al suo posto"],
+        why: "«Dieser Eingang war nur für dich bestimmt. Ich gehe jetzt und schließe ihn.» La porta esisteva solo per lui, e si chiude proprio quando lui muore senza averla varcata.",
+      }),
+      L.q("t5", "inference", {
+        q: "Che funzione ha il congiuntivo I in «dass er ihm jetzt den Eintritt nicht gewähren könne»?",
+        options: ["Riferisce le parole del guardiano senza che il narratore ne garantisca la verità", "Esprime un desiderio del guardiano", "Indica un'ipotesi irreale", "È un errore corretto nelle edizioni moderne"],
+        why: "Il Konjunktiv I (könne, werde) è il modo del discorso indiretto: il narratore riporta, non afferma. In un testo di Kafka questa distanza conta: non sappiamo mai se ciò che dice il guardiano sia vero.",
+      }),
+      L.words("t6", {
+        options: ["Türhüter", "Gesetz", "Eintritt", "Tor", "Saal", "Schlüssel", "Richter", "Fenster", "König"],
+        heard: [0, 1, 2, 3, 4],
+        why: "Si sentono Türhüter, Gesetz, Eintritt, Tor e Saal. Nella parabola non ci sono chiavi, giudici, finestre né re: la Legge resta senza volto.",
+      }),
+      L.dict("t7", 7, "Merke aber: Ich bin mächtig. Und ich bin nur der unterste Türhüter.", "«Merke» è un imperativo arcaico in -e (oggi «merk»). Dopo i due punti, una frase completa in tedesco comincia con la maiuscola: «Ich»."),
+    ],
+  },
+];

@@ -110,15 +110,23 @@ Analisi morfologica. È calcolata offline da `scripts/nlp/analyze.py` (spaCy per
 
 Nel browser `lib/reading-segments.ts` divide ogni paragrafo in segmenti: forme del glossario (anche espressioni di più parole, la più lunga vince), parole semplici e passaggi annotati, con confini di parola Unicode validi per alfabeto latino e cirillico. Le parole del glossario sono pulsanti raggiungibili da tastiera; le altre parole aprono la scheda di analisi al clic, e l'elenco di note e glossario nel pannello laterale offre lo stesso accesso da tastiera. Su schermi stretti il pannello diventa un foglio in basso.
 
+### Listening Lab
+
+Un ascolto (`listenings.ts` di ogni lingua, funzioni `listeningTasks` del DSL) è un copione: battute con parlante, testo e traduzione, parlanti con una voce del catalogo `content/voices.ts` (modello, accento, genere, licenza, crediti), ritmo (lento, naturale, rapido), glossario e attività. L'audio non è generato dall'app: `npm run audio:generate` (in `scripts/audio`) sintetizza ogni battuta con Piper, la ricompone con le pause, la codifica in MP3 in `public/audio/<lingua>/` e scrive in `listening-audio.json` file, durata, inizio e fine di ogni battuta e un'impronta (`listeningAudioHash`) di tutto ciò che determina il suono. Poi riconosce il file con faster-whisper e calcola la percentuale di parole diverse dal copione (WER), per ascolto e per battuta. `validateListeningAudio` rifiuta la pubblicazione se l'audio manca, se il copione o le voci sono cambiati dopo la generazione (impronta diversa) o se il WER supera il 15%. Le traduzioni e le attività non fanno parte dell'impronta: si correggono senza rigenerare l'audio. Il modello accetta anche registrazioni vere (`audio.kind: "recording"` con i tempi delle battute).
+
+`services/listening.ts` invia al lettore solo il file, la durata e i tempi delle battute con il parlante: né il copione né le soluzioni. Il testo arriva con `revealTranscript`, che registra il momento della prima richiesta in `listening_progress.transcript_at`; da allora le risposte sono «assistite»: ricevono correzione e spiegazione ma non aggiornano competenza di ascolto, errori ricorrenti e attività. Il dettato si riferisce a una battuta: la vista pubblica sostituisce il testo con il tratto di audio da trascrivere. La correzione usa lo stesso `evaluate`: il dettato confronta parola per parola e distingue parole non sentite (errore di comprensione) da sole differenze di scrittura o di accento; il riconoscimento delle parole (`select`) toglie un punto per ogni parola segnata ma non detta. `suggestNext` propone l'ascolto successivo: dopo un primo giro debole o assistito resta allo stesso livello e consiglia di partire a 0,85×, dopo giri riusciti senza aiuti passa a un ascolto nuovo del livello o di quello sopra. `listeningAnalysis` riassume i punteggi al primo tentativo per tipo di attività e gli errori di dettato per tipo.
+
+Il lettore (`listening/[id]/player.tsx`) usa un elemento `<audio>` con `preservesPitch` per cambiare velocità senza cambiare il tono, una traccia dei turni (una riga per voce) per riascoltare ogni battuta e `requestAnimationFrame` per fermarsi alla fine di un tratto. Prima di mostrare testo chiede conferma, spiegando che le risposte successive non conteranno.
+
 ## Voce
 
-Sintesi (TTS) e riconoscimento (STT) usano la Web Speech API del browser (`lib/client/speech.ts`):
+Gli ascolti del Listening Lab usano audio generato in anticipo (sopra). Negli esercizi delle lezioni e nel Reading Studio, sintesi (TTS) e riconoscimento (STT) usano la Web Speech API del browser (`lib/client/speech.ts`):
 
 - nessun costo e nessuna chiave; l'audio del riconoscimento non passa dai server di Polyglot (alcuni browser, come Chrome, lo inviano al proprio servizio di riconoscimento online: le impostazioni lo dichiarano);
 - la disponibilità dipende da browser e voci installate: l'interfaccia la rileva e, se manca, lo dice e propone un'alternativa (saltare l'esercizio di pronuncia, leggere il testo);
 - il riconoscimento misura l'**intelligibilità** (il motore ha capito la frase attesa?), non l'accuratezza fonetica né la vicinanza a un accento nativo. L'interfaccia lo dichiara; nessun punteggio fonetico viene presentato come misura scientifica.
 
-Integrazione futura: un adattatore TTS/STT lato server con valutazione della pronuncia a livello di fonema, dove il fornitore lo supporta in modo affidabile.
+Integrazione futura: generare anche l'audio delle lezioni e dei testi con la stessa pipeline; un adattatore TTS/STT lato server con valutazione della pronuncia a livello di fonema, dove il fornitore lo supporta in modo affidabile.
 
 ## Sicurezza e privacy
 

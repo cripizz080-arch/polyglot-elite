@@ -1,0 +1,589 @@
+{
+ "generator": {
+  "pipeline": "1",
+  "tts": "piper-tts 1.9.2",
+  "check": "faster-whisper small",
+  "encoder": "ffmpeg libmp3lame 56 kbps mono"
+ },
+ "audio": {
+  "car-free-centres": {
+   "hash": "0aa905de043e47f1",
+   "file": "/audio/en/car-free-centres.0aa905de.mp3",
+   "durationMs": 69138,
+   "lines": [
+    [
+     300,
+     11143
+    ],
+    [
+     11793,
+     18653
+    ],
+    [
+     19303,
+     25596
+    ],
+    [
+     26246,
+     35057
+    ],
+    [
+     35707,
+     38028
+    ],
+    [
+     38678,
+     46247
+    ],
+    [
+     46897,
+     49974
+    ],
+    [
+     50624,
+     60375
+    ],
+    [
+     61025,
+     64206
+    ],
+    [
+     64856,
+     68838
+    ]
+   ],
+   "engine": "piper-tts 1.9 · en_US-kristin-medium, en_GB-northern_english_male-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0.043,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0.167,
+      "heard": "This week on Citi Talk should cars be banned from city centres. I'm joined by Ben Walsh, who researches urban transport. Ben is a CAFRI centre realistic all."
+     },
+     {
+      "line": 1,
+      "wer": 0,
+      "heard": "In many cities yes provided it's done gradually. You can't just put up a sign overnight and expect people to adapt."
+     },
+     {
+      "line": 2,
+      "wer": 0.05,
+      "heard": "But shop owners often say that if customers can't drive in, they'll simply go to out-of-town shopping centers."
+     },
+     {
+      "line": 3,
+      "wer": 0.08,
+      "heard": "That's the most common objection and it's understandable. But the evidence points the other way. When streets are pedestrianised, football usually goes up and not down."
+     },
+     {
+      "line": 4,
+      "wer": 0,
+      "heard": "Usually, not always."
+     },
+     {
+      "line": 5,
+      "wer": 0,
+      "heard": "Not always, no. If public transport is poor or the changes are rushed through without consulting anyone, businesses can genuinely suffer."
+     },
+     {
+      "line": 6,
+      "wer": 0,
+      "heard": "So what would you recommend to a city that's considering it?"
+     },
+     {
+      "line": 7,
+      "wer": 0,
+      "heard": "Start with a trial close a few streets for six months measure everything and then let residents decide People are far more likely to accept a change. They've actually experienced"
+     },
+     {
+      "line": 8,
+      "wer": 0,
+      "heard": "And had you been the mayor of your own city, would you have done it sooner?"
+     },
+     {
+      "line": 9,
+      "wer": 0,
+      "heard": "Probably yes. Though I suspect I wouldn't have been re-elected."
+     }
+    ]
+   }
+  },
+  "coffee-in-london": {
+   "hash": "0518f0249eaeaf2e",
+   "file": "/audio/en/coffee-in-london.0518f024.mp3",
+   "durationMs": 48669,
+   "lines": [
+    [
+     300,
+     2703
+    ],
+    [
+     3353,
+     7032
+    ],
+    [
+     7682,
+     10073
+    ],
+    [
+     10723,
+     13904
+    ],
+    [
+     14554,
+     19639
+    ],
+    [
+     20289,
+     23806
+    ],
+    [
+     24456,
+     25490
+    ],
+    [
+     26140,
+     30144
+    ],
+    [
+     30794,
+     32838
+    ],
+    [
+     33488,
+     35113
+    ],
+    [
+     35763,
+     39535
+    ],
+    [
+     40185,
+     45374
+    ],
+    [
+     46024,
+     48369
+    ]
+   ],
+   "engine": "piper-tts 1.9 · en_GB-cori-medium, en_US-john-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0.041,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0,
+      "heard": "Hi there. What can I get you?"
+     },
+     {
+      "line": 1,
+      "wer": 0,
+      "heard": "Hi. Can I have a large latte, please?"
+     },
+     {
+      "line": 2,
+      "wer": 0.143,
+      "heard": "Sure. To have it or take away."
+     },
+     {
+      "line": 3,
+      "wer": 0.1,
+      "heard": "To have in. In a piece of carrot cake, please."
+     },
+     {
+      "line": 4,
+      "wer": 0,
+      "heard": "Sorry we haven't got any carrot cake today. We've got chocolate cake or a blueberry muffin."
+     },
+     {
+      "line": 5,
+      "wer": 0.2,
+      "heard": "Okay, a blueberry muffin, then."
+     },
+     {
+      "line": 6,
+      "wer": 0,
+      "heard": "Anything else?"
+     },
+     {
+      "line": 7,
+      "wer": 0,
+      "heard": "No, that's all. Thanks. How much is that?"
+     },
+     {
+      "line": 8,
+      "wer": 0.2,
+      "heard": "That's £6.40, please."
+     },
+     {
+      "line": 9,
+      "wer": 0,
+      "heard": "Can I pay by card?"
+     },
+     {
+      "line": 10,
+      "wer": 0,
+      "heard": "Of course. Just tap it here. Are you on holiday?"
+     },
+     {
+      "line": 11,
+      "wer": 0,
+      "heard": "Yes. I'm from Chicago. It's my first time in London."
+     },
+     {
+      "line": 12,
+      "wer": 0,
+      "heard": "Welcome. Enjoy your coffee."
+     }
+    ]
+   }
+  },
+  "defence-of-small-talk": {
+   "hash": "9f15d8a7bc0512b9",
+   "file": "/audio/en/defence-of-small-talk.9f15d8a7.mp3",
+   "durationMs": 49101,
+   "lines": [
+    [
+     300,
+     5350
+    ],
+    [
+     5700,
+     13456
+    ],
+    [
+     13806,
+     23639
+    ],
+    [
+     23989,
+     35250
+    ],
+    [
+     35600,
+     41358
+    ],
+    [
+     41708,
+     48801
+    ]
+   ],
+   "engine": "piper-tts 1.9 · en_GB-cori-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0.006,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0,
+      "heard": "There is a certain kind of person who announces with visible pride that they simply don't do small talk."
+     },
+     {
+      "line": 1,
+      "wer": 0,
+      "heard": "They are, they will tell you, interested in real conversation, ideas, feelings, the meaning of life, ideally before the kettle has boiled."
+     },
+     {
+      "line": 2,
+      "wer": 0,
+      "heard": "I have never quite trusted them. Small talk is not a failure to say something important. It is the way strangers check, gently and at no cost, whether it is safe to say anything at all."
+     },
+     {
+      "line": 3,
+      "wer": 0,
+      "heard": "When my neighbour remarks that it's turned a bit nippy, he is not offering me a weather report. He is telling me that he has noticed me, that he bears me no ill will, and that the door is open, should either of us ever need to knock on it."
+     },
+     {
+      "line": 4,
+      "wer": 0,
+      "heard": "The weather, in other words, is merely the envelope. What matters is that the letter keeps arriving."
+     },
+     {
+      "line": 5,
+      "wer": 0.04,
+      "heard": "So the next time someone tells you they can't stand chit-chat, by all means not sympathetically, then ask them whether they think it'll rain."
+     }
+    ]
+   }
+  },
+  "from-office-to-oven": {
+   "hash": "cb4eb0e78ca89000",
+   "file": "/audio/en/from-office-to-oven.cb4eb0e7.mp3",
+   "durationMs": 56878,
+   "lines": [
+    [
+     300,
+     8461
+    ],
+    [
+     9111,
+     11896
+    ],
+    [
+     12546,
+     14578
+    ],
+    [
+     15228,
+     23238
+    ],
+    [
+     23888,
+     25223
+    ],
+    [
+     25873,
+     32525
+    ],
+    [
+     33175,
+     35137
+    ],
+    [
+     35787,
+     42787
+    ],
+    [
+     43437,
+     45144
+    ],
+    [
+     45794,
+     51574
+    ],
+    [
+     52224,
+     53246
+    ],
+    [
+     53896,
+     56578
+    ]
+   ],
+   "engine": "piper-tts 1.9 · en_GB-cori-medium, en_GB-northern_english_male-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0.018,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0.087,
+      "heard": "Good morning and welcome back to local lives. My guest today is Dave Hartley, who runs a small bakery and leads. Morning Dave."
+     },
+     {
+      "line": 1,
+      "wer": 0,
+      "heard": "Morning, Rachel. Thanks for having me."
+     },
+     {
+      "line": 2,
+      "wer": 0,
+      "heard": "Now, you haven't always been a baker, have you?"
+     },
+     {
+      "line": 3,
+      "wer": 0,
+      "heard": "No, not at all. I worked in insurance for nearly 15 years. I used to sit at a desk from 9 till 6 and I was bored stiff."
+     },
+     {
+      "line": 4,
+      "wer": 0,
+      "heard": "So what made you change?"
+     },
+     {
+      "line": 5,
+      "wer": 0.043,
+      "heard": "While during the lockdown I started baking bread at home just for fun. My neighbours tried it and they kept asking for more."
+     },
+     {
+      "line": 6,
+      "wer": 0,
+      "heard": "And then you decided to open a shop."
+     },
+     {
+      "line": 7,
+      "wer": 0,
+      "heard": "Not straight away. I took a course first and I sold bread at the Saturday market for about a year to see if people would actually pay for it."
+     },
+     {
+      "line": 8,
+      "wer": 0,
+      "heard": "What's the hardest part of the job?"
+     },
+     {
+      "line": 9,
+      "wer": 0,
+      "heard": "The hours definitely. I get up at half past three every morning. My old colleagues think I'm mad."
+     },
+     {
+      "line": 10,
+      "wer": 0,
+      "heard": "Any regrets?"
+     },
+     {
+      "line": 11,
+      "wer": 0,
+      "heard": "Only one that I didn't do it ten years earlier."
+     }
+    ]
+   }
+  },
+  "memory-not-a-recording": {
+   "hash": "0bb3af8da9a96d49",
+   "file": "/audio/en/memory-not-a-recording.0bb3af8d.mp3",
+   "durationMs": 64929,
+   "lines": [
+    [
+     300,
+     7881
+    ],
+    [
+     8231,
+     14350
+    ],
+    [
+     14700,
+     28225
+    ],
+    [
+     28575,
+     36098
+    ],
+    [
+     36448,
+     44099
+    ],
+    [
+     44449,
+     56094
+    ],
+    [
+     56444,
+     64629
+    ]
+   ],
+   "engine": "piper-tts 1.9 · en_US-john-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0.006,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0,
+      "heard": "Most of us assume that memory works rather like a video camera we record an event. Store it and later press play."
+     },
+     {
+      "line": 1,
+      "wer": 0,
+      "heard": "Decades of research suggest that this picture is not merely simplified, it is fundamentally misleading."
+     },
+     {
+      "line": 2,
+      "wer": 0.029,
+      "heard": "In a well-known series of experiments, the psychologist Elizabeth Loftus showed participants a film of a car accident and then asked them how fast the calls were going when they smashed into each other."
+     },
+     {
+      "line": 3,
+      "wer": 0,
+      "heard": "Others heard the same question with the verb hit instead of smashed. Those who heard smashed gave higher estimates of speed."
+     },
+     {
+      "line": 4,
+      "wer": 0,
+      "heard": "More strikingly, a week later they were more likely to report having seen broken glass, although there had been none in the film."
+     },
+     {
+      "line": 5,
+      "wer": 0,
+      "heard": "The point is not that memory is useless, but that every time we recall an event, we rebuild it, and the rebuilt version can absorb information we encountered afterwards."
+     },
+     {
+      "line": 6,
+      "wer": 0,
+      "heard": "This has obvious implications for eyewitness testimony, and it should make all of us a little more humble about how certain we feel."
+     }
+    ]
+   }
+  },
+  "message-from-emma": {
+   "hash": "e4874e7a9db7ccdc",
+   "file": "/audio/en/message-from-emma.e4874e7a.mp3",
+   "durationMs": 37817,
+   "lines": [
+    [
+     300,
+     3655
+    ],
+    [
+     4005,
+     10506
+    ],
+    [
+     10856,
+     15500
+    ],
+    [
+     15850,
+     21166
+    ],
+    [
+     21516,
+     26171
+    ],
+    [
+     26521,
+     32384
+    ],
+    [
+     32734,
+     37517
+    ]
+   ],
+   "engine": "piper-tts 1.9 · en_US-kristin-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0.039,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0,
+      "heard": "Hey Sam, it's Emma. I'm calling about Saturday."
+     },
+     {
+      "line": 1,
+      "wer": 0.056,
+      "heard": "So, add news first my car broke down yesterday. And the garage can't fix it until next week."
+     },
+     {
+      "line": 2,
+      "wer": 0,
+      "heard": "But don't worry, we can still go hiking, we'll just take the train instead."
+     },
+     {
+      "line": 3,
+      "wer": 0.118,
+      "heard": "There's a train at 815 from Central Station. It gets to Lake Pine at about 10."
+     },
+     {
+      "line": 4,
+      "wer": 0,
+      "heard": "Can you buy the tickets online? I'll pay you back on Saturday, I promise."
+     },
+     {
+      "line": 5,
+      "wer": 0,
+      "heard": "Oh, and the weather forecast says it might rain in the afternoon, so bring a raincoat and good boots."
+     },
+     {
+      "line": 6,
+      "wer": 0.077,
+      "heard": "I'll bring the sandwiches. Call me back when you get this okay. Bye."
+     }
+    ]
+   }
+  }
+ }
+}

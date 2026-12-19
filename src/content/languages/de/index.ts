@@ -6,6 +6,7 @@ import { deA1 } from "./a1";
 import { dePlacement } from "./placement";
 import { deTopics } from "./topics";
 import { deReadings } from "./readings";
+import { deListenings } from "./listenings";
 import { deLibrary } from "./library";
 
 export const german: CourseDef = {
@@ -40,5 +41,6 @@ export const german: CourseDef = {
   levels: buildLevels({ A0: deA0, A1: deA1 }),
   placement: dePlacement,
   readings: [...deReadings, ...deLibrary],
+  listenings: deListenings,
   topicLabels: deTopics,
 };

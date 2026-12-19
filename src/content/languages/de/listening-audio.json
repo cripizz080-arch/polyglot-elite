@@ -1,0 +1,598 @@
+{
+ "generator": {
+  "pipeline": "1",
+  "tts": "piper-tts 1.9.2",
+  "check": "faster-whisper small",
+  "encoder": "ffmpeg libmp3lame 56 kbps mono"
+ },
+ "audio": {
+  "beim-baecker": {
+   "hash": "9aacaa0343078c67",
+   "file": "/audio/de/beim-baecker.9aacaa03.mp3",
+   "durationMs": 40343,
+   "lines": [
+    [
+     300,
+     3336
+    ],
+    [
+     3986,
+     8211
+    ],
+    [
+     8861,
+     12473
+    ],
+    [
+     13123,
+     16165
+    ],
+    [
+     16815,
+     18127
+    ],
+    [
+     18777,
+     20925
+    ],
+    [
+     21575,
+     25219
+    ],
+    [
+     25869,
+     27924
+    ],
+    [
+     28574,
+     30942
+    ],
+    [
+     31592,
+     33287
+    ],
+    [
+     33937,
+     36781
+    ],
+    [
+     37431,
+     40043
+    ]
+   ],
+   "engine": "piper-tts 1.9 · de_DE-kerstin-low, de_DE-thorsten-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0.07,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0.167,
+      "heard": "Guten Morgen. Das darf es sein."
+     },
+     {
+      "line": 1,
+      "wer": 0.091,
+      "heard": "Guten Morgen! Ich hätte gern vier Brötchen und eine Bretzel, bitte!"
+     },
+     {
+      "line": 2,
+      "wer": 0.143,
+      "heard": "Wir möchten Sie normale Brötchen oder Vollkornbrötchen."
+     },
+     {
+      "line": 3,
+      "wer": 0,
+      "heard": "Zwei normale und zwei Vollkornbrötchen, bitte."
+     },
+     {
+      "line": 4,
+      "wer": 0,
+      "heard": "Sonst noch etwas."
+     },
+     {
+      "line": 5,
+      "wer": 0,
+      "heard": "Ja, haben sie noch Apfelkuchen?"
+     },
+     {
+      "line": 6,
+      "wer": 0,
+      "heard": "Nein, leider nicht mehr, aber wir haben Käsekuchen."
+     },
+     {
+      "line": 7,
+      "wer": 0,
+      "heard": "Dann nehme ich ein Stück Käsekuchen."
+     },
+     {
+      "line": 8,
+      "wer": 0.4,
+      "heard": "Das macht 7,20 Euro."
+     },
+     {
+      "line": 9,
+      "wer": 0,
+      "heard": "Kann ich mit Karte zahlen?"
+     },
+     {
+      "line": 10,
+      "wer": 0,
+      "heard": "Ja, natürlich. Schönen Tag noch."
+     },
+     {
+      "line": 11,
+      "wer": 0,
+      "heard": "Danke Ihnen auch! Tschüss!"
+     }
+    ]
+   }
+  },
+  "handyverbot-an-schulen": {
+   "hash": "385dca6a105c796d",
+   "file": "/audio/de/handyverbot-an-schulen.385dca6a.mp3",
+   "durationMs": 61192,
+   "lines": [
+    [
+     300,
+     12740
+    ],
+    [
+     13390,
+     22143
+    ],
+    [
+     22793,
+     23897
+    ],
+    [
+     24547,
+     35796
+    ],
+    [
+     36446,
+     38510
+    ],
+    [
+     39160,
+     49759
+    ],
+    [
+     50409,
+     54473
+    ],
+    [
+     55123,
+     60892
+    ]
+   ],
+   "engine": "piper-tts 1.9 · de_DE-kerstin-low, de_DE-thorsten-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0.057,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0.094,
+      "heard": "Immer mehr Schulen verbieten Smartphone es während des Unterrichts, manche sogar in den Pausen. Herr Vogel, Sie unterrichten seit 20 Jahren an einem Gymnasium in Köln. Heiten Sie ein solches Verbot für sinnvoll."
+     },
+     {
+      "line": 1,
+      "wer": 0.077,
+      "heard": "Für den Unterricht auf jeden Fall. Ein Handy, das auf dem Tisch liegt, lenkt ab, selbst wenn es ausgeschaltet ist. Es gibt Studien, die daraufhin deuten."
+     },
+     {
+      "line": 2,
+      "wer": 0.25,
+      "heard": "Will in den Pausen."
+     },
+     {
+      "line": 3,
+      "wer": 0,
+      "heard": "Da bin ich vorsichtiger. Seit wir die Handys auch in den Pausen einsammeln, spielen die Kinder wieder mehr miteinander, das stimmt. Aber ein Verbot allein bringt ihnen nicht bei, verantwortungsvoll mit dem Gerät umzugehen."
+     },
+     {
+      "line": 4,
+      "wer": 0,
+      "heard": "Was schlagen sie stattdessen vor?"
+     },
+     {
+      "line": 5,
+      "wer": 0.067,
+      "heard": "Klare Regeln, die gemeinsam mit den Schülern erarbeitet werden und Medienbildung als festen Bestandteil des Unterrichts. Schließlich müssen sie spätestens nach dem Abitur selbst entscheiden, wann sie das Handy wirklich liegen."
+     },
+     {
+      "line": 6,
+      "wer": 0,
+      "heard": "Manche Eltern sagen, sie wollen ihre Kinder jederzeit erreichen können."
+     },
+     {
+      "line": 7,
+      "wer": 0.059,
+      "heard": "Das verstehe ich. Aber in Notfall kann man immer noch im Sekretariat anrufen, so wie früher auch."
+     }
+    ]
+   }
+  },
+  "leben-auf-dem-land": {
+   "hash": "a8736ea38eb46ddc",
+   "file": "/audio/de/leben-auf-dem-land.a8736ea3.mp3",
+   "durationMs": 53858,
+   "lines": [
+    [
+     300,
+     12112
+    ],
+    [
+     12762,
+     21144
+    ],
+    [
+     21794,
+     25310
+    ],
+    [
+     25960,
+     33006
+    ],
+    [
+     33656,
+     35864
+    ],
+    [
+     36514,
+     44512
+    ],
+    [
+     45162,
+     46602
+    ],
+    [
+     47252,
+     50897
+    ],
+    [
+     51247,
+     53558
+    ]
+   ],
+   "engine": "piper-tts 1.9 · de_DE-kerstin-low, de_DE-thorsten-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0.02,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0.029,
+      "heard": "Herzlich Willkommen zu Neue Wege. Mein Gast heute ist Markus Klein. Er hat vor zwei Jahren Berlin verlassen und lebt jetzt in einem kleinen Dorf im Brandenburg. Herr Klein, warum sind Sie aufs Land gezogen?"
+     },
+     {
+      "line": 1,
+      "wer": 0,
+      "heard": "Ehrlich gesagt war das keine lange Planung. Während der Pandemie habe ich nur noch von zu Hause gearbeitet und unsere Wohnung in Berlin war einfach zu klein und zu teuer."
+     },
+     {
+      "line": 2,
+      "wer": 0.083,
+      "heard": "Und wie ist das Leben in Dorf? Fehlt Ihnen die Stadt nicht?"
+     },
+     {
+      "line": 3,
+      "wer": 0,
+      "heard": "Am Anfang schon. Es gibt keinen Supermarkt im Dorf, der Bus fährt nur dreimal am Tag und das Internet war lange sehr langsam."
+     },
+     {
+      "line": 4,
+      "wer": 0,
+      "heard": "Das klingt nicht gerade ideal."
+     },
+     {
+      "line": 5,
+      "wer": 0,
+      "heard": "Stimmt. Aber inzwischen haben wir schnelles Internet und ich kenne fast alle Nachbarn. In Berlin wusste ich nicht einmal, wie die Leute neben mir heißen."
+     },
+     {
+      "line": 6,
+      "wer": 0.25,
+      "heard": "Wollen Sie wieder zurückgehen?"
+     },
+     {
+      "line": 7,
+      "wer": 0,
+      "heard": "Im Moment nicht. Wenn unsere Kinder älter sind, vielleicht."
+     },
+     {
+      "line": 8,
+      "wer": 0,
+      "heard": "Für Jugendliche ist es hier ziemlich langweilig."
+     }
+    ]
+   }
+  },
+  "nachricht-von-paul": {
+   "hash": "e58dc7a9e411fab8",
+   "file": "/audio/de/nachricht-von-paul.e58dc7a9.mp3",
+   "durationMs": 32198,
+   "lines": [
+    [
+     300,
+     3922
+    ],
+    [
+     4272,
+     9623
+    ],
+    [
+     9973,
+     15441
+    ],
+    [
+     15791,
+     19332
+    ],
+    [
+     19682,
+     21551
+    ],
+    [
+     21901,
+     26638
+    ],
+    [
+     26988,
+     31898
+    ]
+   ],
+   "engine": "piper-tts 1.9 · de_DE-thorsten-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0,
+      "heard": "Hallo Lena, hier ist Paul. Ich hoffe es geht dir gut."
+     },
+     {
+      "line": 1,
+      "wer": 0,
+      "heard": "Du weißt ja, dass ich am Samstag umziehe. Leider hat mein Bruder abgesagt, er muss arbeiten."
+     },
+     {
+      "line": 2,
+      "wer": 0,
+      "heard": "Könntest du mir vielleicht helfen? Wir fangen um 9 Uhr an und um 12 kommt der Transporter."
+     },
+     {
+      "line": 3,
+      "wer": 0,
+      "heard": "Die neue Wohnung ist im vierten Stock, und es gibt keinen Aufzug."
+     },
+     {
+      "line": 4,
+      "wer": 0,
+      "heard": "Also zieh bequeme Schuhe an."
+     },
+     {
+      "line": 5,
+      "wer": 0,
+      "heard": "Mittags bestelle ich Pizza für alle und am Abend gibt es Bier auf dem neuen Balkon."
+     },
+     {
+      "line": 6,
+      "wer": 0,
+      "heard": "Ruf mich bitte bis Donnerstag zurück, dann kann ich alles planen. Danke dir, tschüss."
+     }
+    ]
+   }
+  },
+  "vor-dem-gesetz": {
+   "hash": "4a31605d9ea0609e",
+   "file": "/audio/de/vor-dem-gesetz.4a31605d.mp3",
+   "durationMs": 62242,
+   "lines": [
+    [
+     300,
+     2250
+    ],
+    [
+     2600,
+     6583
+    ],
+    [
+     6933,
+     10648
+    ],
+    [
+     10998,
+     15131
+    ],
+    [
+     15481,
+     18523
+    ],
+    [
+     18873,
+     24968
+    ],
+    [
+     25318,
+     31506
+    ],
+    [
+     31856,
+     35884
+    ],
+    [
+     36234,
+     43304
+    ],
+    [
+     43654,
+     49529
+    ],
+    [
+     49879,
+     55382
+    ],
+    [
+     55732,
+     61942
+    ]
+   ],
+   "engine": "piper-tts 1.9 · de_DE-thorsten-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0.049,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0,
+      "heard": "Vor dem Gesetz steht ein Türhüter."
+     },
+     {
+      "line": 1,
+      "wer": 0,
+      "heard": "Zu diesem Türhüter kommt ein Mann vom Lande und bittet um Eintritt in das Gesetz."
+     },
+     {
+      "line": 2,
+      "wer": 0.077,
+      "heard": "Aber der Türhüter sagt, dass er ihn jetzt den Eintritt nicht gewähren könne."
+     },
+     {
+      "line": 3,
+      "wer": 0,
+      "heard": "Der Mann überlegt und fragt dann, ob er also später werde eintreten dürfen."
+     },
+     {
+      "line": 4,
+      "wer": 0,
+      "heard": "Es ist möglich, sagt der Türhüter, jetzt aber nicht."
+     },
+     {
+      "line": 5,
+      "wer": 0.115,
+      "heard": "Da das Tor zum Gesetz offen steht wie immer und der Türhüter beiseite tritt, bügt sich der Mann, um durch das Tor in das Innere zu sehen."
+     },
+     {
+      "line": 6,
+      "wer": 0,
+      "heard": "Als der Türhüter das merkt, lacht er und sagt, wenn es dich so lockt, versuche es doch, trotz meines Verbotes hineinzugehen."
+     },
+     {
+      "line": 7,
+      "wer": 0,
+      "heard": "Merke aber, ich bin mächtig. Und ich bin nur der unterste Türhüter."
+     },
+     {
+      "line": 8,
+      "wer": 0.13,
+      "heard": "Von Saal zu Saal stehen aber Türhüter einer mächtiger als der andere. Schon den Anblick des Dritten kann ich einmalig mehr ertragen."
+     },
+     {
+      "line": 9,
+      "wer": 0,
+      "heard": "Alle streben doch nach dem Gesetz, sagt der Mann, wieso kommt es, dass in den vielen Jahren niemand außer mir Einlass verlangt hat."
+     },
+     {
+      "line": 10,
+      "wer": 0.13,
+      "heard": "Der Thürhütter erkennt, dass der Mann schon an seinem Ende ist und um sein vergehenes Gehirn noch zu erreichen, brüllt er ihn an."
+     },
+     {
+      "line": 11,
+      "wer": 0,
+      "heard": "Hier konnte niemand sonst Einlass erhalten, denn dieser Eingang war nur für dich bestimmt. Ich gehe jetzt und schließe ihn."
+     }
+    ]
+   }
+  },
+  "warum-lange-woerter": {
+   "hash": "9dfec5eab0dd3009",
+   "file": "/audio/de/warum-lange-woerter.9dfec5ea.mp3",
+   "durationMs": 55432,
+   "lines": [
+    [
+     300,
+     8590
+    ],
+    [
+     8940,
+     16218
+    ],
+    [
+     16568,
+     20063
+    ],
+    [
+     20413,
+     24894
+    ],
+    [
+     25244,
+     34474
+    ],
+    [
+     34824,
+     42753
+    ],
+    [
+     43103,
+     49987
+    ],
+    [
+     50337,
+     55132
+    ]
+   ],
+   "engine": "piper-tts 1.9 · de_DE-thorsten-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0.081,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0.083,
+      "heard": "Wer Deutsch lernt, stößt früher oder später auf Wörter wie Kraftfahrzeuger Pflichtversicherung und fragt sich, ob die Deutschen eine besondere Vorliebe für lange Wörter haben."
+     },
+     {
+      "line": 1,
+      "wer": 0.222,
+      "heard": "Die Antwort ist nicht danach, als man denkt. Wo das englische mehrere Wörter nebeneinander stellt, schreibt das Deutsche ein einziges."
+     },
+     {
+      "line": 2,
+      "wer": 0.111,
+      "heard": "Entscheidend ist dabei das letzte Glied, das sogenannte Grundfort."
+     },
+     {
+      "line": 3,
+      "wer": 0.083,
+      "heard": "Es bestimmt die Wortart, das Genuss und die Grundbedeutung des ganzen Kompositums."
+     },
+     {
+      "line": 4,
+      "wer": 0.115,
+      "heard": "Eine Haustür ist also eine Tür und deshalb Feminin, ein Türschloss dagegen ist ein Schloss und deshalb neutral. Die fordern Gliederschränken die Bedeutung nur ein."
+     },
+     {
+      "line": 5,
+      "wer": 0.043,
+      "heard": "Für Lernende ist das eine gute Nachricht, wer das Grundwort kennt, kann die Bedeutung eines unbekannten Kompositums oft erschließen, ohne im Wetterbuch nachzuschlagen."
+     },
+     {
+      "line": 6,
+      "wer": 0,
+      "heard": "Allerdings gibt es Grenzen. Manche Zusammensetzungen haben eine Bedeutung angenommen, die sich aus den Teilen nicht mehr ableiten lässt."
+     },
+     {
+      "line": 7,
+      "wer": 0,
+      "heard": "Ein Ohrwurm ist kein Wurm im Ohr, sondern eine Melodie, die einem nicht mehr aus dem Kopf geht."
+     }
+    ]
+   }
+  }
+ }
+}

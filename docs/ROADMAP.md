@@ -45,7 +45,9 @@ Serve una chiave API per le risposte reali (vedi AI_SYSTEM.md).
 
 Fatto: **Reading Studio**. Dieci testi per lingua dall'A1 al C2, ordinati per livello (originali del corso in undici generi e due testi di pubblico dominio per lingua: Austen e Mill, Cervantes e Unamuno, Kafka e Kant, Tolstoj e Dostoevskij), proposti secondo il livello stimato (testi del livello e di quello appena sopra). Lettura assistita: glossario al clic anche per espressioni di più parole, analisi morfologica di ogni altra parola (lemma, forma nel testo, significato, frequenza, esempi da altri testi) e salvataggio con il proprio significato, note su grammatica, lessico, cultura e stile ancorate al testo, audio con voce lenta, traduzione per paragrafo su richiesta, aggiunta delle parole al ripasso FSRS. Domande di comprensione (senso globale, dettagli, significati impliciti, lessico nel contesto) corrette sul server; conta solo il primo tentativo. Il testo successivo consigliato compare tra i suggerimenti della panoramica.
 
-Manca: Listening Lab, Speaking Studio, Writing Lab, modalità Full Immersion con interfaccia nella lingua studiata, audio registrato da parlanti nativi, più testi per livello (oggi 10 per lingua, obiettivo 220), traduzione contestuale con l'AI.
+Fatto: **Listening Lab**. Sei ascolti per lingua dall'A1 al C2 (dialoghi, messaggi vocali, interviste, discussioni, lezioni, podcast, due testi letterari autentici), con voci neurali distinte per accento e genere, velocità regolabile, riascolto per battuta, sottotitoli e trascrizione solo su richiesta, sei tipi di attività, analisi del dettato e degli errori, suggerimento del prossimo ascolto. L'audio è generato offline (Piper) e ogni file è verificato con un riconoscitore vocale (Whisper).
+
+Manca: Speaking Studio, Writing Lab, modalità Full Immersion con interfaccia nella lingua studiata, audio registrato da parlanti nativi (Reading e Listening), più ascolti e più testi per livello (oggi 10 per lingua, obiettivo 220), traduzione contestuale con l'AI.
 
 ## Milestone 6: Assessment (parziale)
 

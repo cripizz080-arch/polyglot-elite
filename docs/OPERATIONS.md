@@ -6,6 +6,7 @@
 |---|---|---|
 | Codice, contenuti didattici, migrazioni | repository Git | `git clone` |
 | Corsi pubblicati (lezioni, esercizi, testi, vocabolario) | PostgreSQL | `npm run db:setup` li ripubblica dal codice, in modo idempotente |
+| Audio degli ascolti | repository Git (`public/audio`, ~1–2 MB per lingua) | `npm run audio:generate` (serve `npm run audio:setup`) |
 | Dati degli studenti (account, progressi, ripasso, conversazioni, esami) | PostgreSQL | **solo da un backup** |
 | Segreti (chiavi AI, password del database) | variabili d'ambiente / `.env.local` | non sono mai nel repository |
 
@@ -65,6 +66,16 @@ La procedura è stata provata ripristinando lo stesso archivio due volte in un d
 - Le chiavi stanno in `.env.local` (in locale) o nelle variabili d'ambiente del server. `.env*` è in `.gitignore`; nel repository c'è solo `.env.example`, senza valori.
 - Le chiavi non arrivano mai al browser: tutte le chiamate ai servizi AI partono dal server.
 - La CI (`.github/workflows/ci.yml`) non usa segreti: il tutor gira in modalità «non configurato».
+
+## Audio del Listening Lab
+
+L'app non sintetizza audio: i file MP3 degli ascolti sono generati da chi scrive i contenuti e versionati nel repository insieme a `src/content/languages/<lingua>/listening-audio.json`.
+
+1. `npm run audio:setup` (una volta): crea `.venv-tts` con Piper 1.9.2 e faster-whisper, scarica le voci di `content/voices.ts` da Hugging Face (`rhasspy/piper-voices`) e il modello Whisper «small». Servono `python3` e `ffmpeg`. Cartelle `.venv-tts` e `.cache` escluse da Git.
+2. `npm run audio:generate -- --lang de` (circa 6 minuti per lingua su CPU): genera solo gli ascolti cambiati, controlla ogni file con Whisper e registra nel manifest la percentuale di parole non riconosciute. `content:validate` (e quindi la pubblicazione) rifiuta un ascolto oltre il 15%.
+3. `npm run content:validate`, poi `npm run db:seed` per pubblicare.
+
+Le voci hanno licenze libere (CC0, CC BY, CC BY-SA, Apache 2.0, pubblico dominio), registrate con i crediti in `voices.ts` e mostrate sotto ogni ascolto. Nessuna chiave è necessaria: tutto gira in locale.
 
 ## Integrazione continua
 

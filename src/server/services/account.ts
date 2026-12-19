@@ -12,7 +12,7 @@ export async function exportUserData(db: DB, userId: string) {
   if (!user) return null;
   const { passwordHash, ...profile } = user;
   void passwordHash; // never exported
-  const [enrollments, placement, lessonProgress, lessonAttempts, exerciseAttempts, skills, topics, errors, cards, reviews, assessments, activity, achievements, bookmarks, conversations, readingProgress, personalWords] =
+  const [enrollments, placement, lessonProgress, lessonAttempts, exerciseAttempts, skills, topics, errors, cards, reviews, assessments, activity, achievements, bookmarks, conversations, readingProgress, listeningProgress, personalWords] =
     await Promise.all([
       db.select().from(s.enrollments).where(eq(s.enrollments.userId, userId)),
       db.select().from(s.placementSessions).where(eq(s.placementSessions.userId, userId)),
@@ -30,6 +30,7 @@ export async function exportUserData(db: DB, userId: string) {
       db.select().from(s.bookmarks).where(eq(s.bookmarks.userId, userId)),
       db.select().from(s.tutorConversations).where(eq(s.tutorConversations.userId, userId)),
       db.select().from(s.readingProgress).where(eq(s.readingProgress.userId, userId)),
+      db.select().from(s.listeningProgress).where(eq(s.listeningProgress.userId, userId)),
       db.select().from(s.vocabItems).where(eq(s.vocabItems.ownerId, userId)),
     ]);
   const messages = conversations.length
@@ -54,6 +55,7 @@ export async function exportUserData(db: DB, userId: string) {
     achievements,
     bookmarks,
     readingProgress,
+    listeningProgress,
     tutor: { conversations, messages },
   };
 }

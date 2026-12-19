@@ -342,7 +342,7 @@ export function Player({ data, initialRate }: { data: Data; initialRate: number 
 
       <footer className="mt-14 border-t border-rule pt-5 text-sm leading-relaxed text-muted">
         <p>
-          {source.kind === "original" ? "Testo originale scritto per il corso" : `Testo: ${"author" in source ? source.author : ""}`}. Voci sintetiche neurali, non registrazioni di parlanti reali: la pronuncia è curata ma l&apos;intonazione resta meno varia di quella naturale.
+          {sourceLine(source)}. Voci sintetiche neurali, non registrazioni di parlanti reali: la pronuncia è curata ma l&apos;intonazione resta meno varia di quella naturale.
           {media.check ? ` Ogni battuta è stata verificata con un riconoscitore vocale automatico, che ritrova il ${pct(1 - media.check.wer)} delle parole del copione.` : ""}
         </p>
         <ul className="mt-2">
@@ -565,4 +565,13 @@ function Tasks({ tasks, listeningId, env, initial, revealed }: { tasks: Data["ta
       )}
     </section>
   );
+}
+
+type ListeningSource = Extract<Data, { listening: unknown }>["listening"]["source"];
+
+/** One line of credits: course original, public-domain work, or licensed text. */
+function sourceLine(source: ListeningSource): string {
+  if (source.kind === "original") return "Testo originale scritto per il corso";
+  if (source.kind === "public_domain") return `Testo: ${source.author}, «${source.work}» (${source.year}), di pubblico dominio`;
+  return `Testo: ${source.author}, «${source.work}», licenza ${source.license}`;
 }

@@ -23,6 +23,7 @@ Le migrazioni sono file SQL versionati nel repository: non si modifica una migra
 | `0002_voice_consent` | `users.voice_consent_at`, consenso all'uso del microfono |
 | `0003_readings` | `readings` e `reading_progress` (Reading Studio) |
 | `0004_nlp_lexicon_personal_vocab` | `lexicon_entries` (lessico Wiktionary per lemma); `readings.objectives`, `profile`, `analysis`; in `vocab_items` le parole personali: `origin`, `owner_id` (con `ON DELETE CASCADE`), `context`, `created_at` |
+| `0005_listening_lab` | `listenings` e `listening_progress` (Listening Lab) |
 
 ## Due parti dello schema
 
@@ -44,6 +45,7 @@ Eccezione: `vocab_items` contiene sia il vocabolario del corso (`owner_id` nullo
 | `exercises` | esercizio con soluzione completa (JSON, mai inviato così al browser), competenza, livello, argomenti, origine (`authored` o `generated`), versione |
 | `placement_items` | item del test d'ingresso con difficoltà Rasch |
 | `readings` | testi del Reading Studio: livello, titolo, genere, fonte (originale o pubblico dominio con autore, opera, anno), paragrafi con traduzione, note ancorate al testo, glossario (riferimenti a `vocab_items` con le forme che compaiono nel testo), domande di comprensione con soluzione (mai inviata al browser), numero di parole, versione |
+| `listenings` | ascolti del Listening Lab: livello, titolo, genere, fonte, situazione, obiettivi, ritmo, parlanti (voce, accento, genere, licenza), battute con traduzione, glossario, attività con tipo e soluzione (mai inviate al browser), `media` (file audio, durata, inizio e fine di ogni battuta, motore e risultato del controllo con il riconoscitore), numero di parole, versione |
 
 Gli id dei contenuti sono testuali e stabili (`ru.u1-alfavit.l1-znakomye.dict-kot`), così i progressi restano agganciati anche dopo una ripubblicazione.
 
@@ -75,6 +77,7 @@ Gli id dei contenuti sono testuali e stabili (`ru.u1-alfavit.l1-znakomye.dict-ko
 | `achievements` | traguardi ottenuti |
 | `bookmarks` | lezioni salvate |
 | `reading_progress` | testi letti: punteggio medio al primo tentativo, miglior punteggio, tentativi. Le singole risposte alle domande sono in `exercise_attempts` (senza `lesson_attempt_id`) |
+| `listening_progress` | ascolti fatti: numero di riproduzioni, velocità più lenta usata, momento della prima richiesta di sottotitoli o trascrizione (`transcript_at`: le risposte successive non contano), punteggio del primo giro completo, miglior punteggio, primo giro senza aiuti (`unaided`), tentativi. Le risposte alle attività sono in `exercise_attempts` |
 | `tutor_conversations` | conversazioni con il tutor: lingua, modalità, scenario, livello |
 | `tutor_messages` | messaggi, con l'analisi strutturata delle correzioni |
 

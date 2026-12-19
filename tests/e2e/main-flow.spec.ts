@@ -106,6 +106,21 @@ test("a new learner completes placement and a first lesson, and owns their data"
   }
   await expect(page.getByText(/Comprensione al primo tentativo: \d+%/)).toBeVisible();
 
+  // Listening Lab: the audio player, first answers without text, then the transcript on request
+  await page.goto("/listening");
+  await page.getByRole("link", { name: "Beim Bäcker" }).last().click();
+  await page.waitForURL("**/listening/**");
+  await expect(page.getByRole("region", { name: "Lettore audio" })).toBeVisible();
+  const audioOk = await page.request.get((await page.locator("audio").getAttribute("src"))!);
+  expect(audioOk.ok()).toBe(true);
+  const firstTask = page.locator(`section[aria-labelledby="tasks-title"] > ol > li`).first();
+  await firstTask.locator("[role=radio]").first().click();
+  await firstTask.getByRole("button", { name: "Verifica" }).click();
+  await expect(firstTask.getByText(/Primo tentativo/)).toBeVisible();
+  await page.getByRole("button", { name: "Trascrizione", exact: true }).click();
+  await page.getByRole("button", { name: "Mostra la trascrizione" }).click();
+  await expect(page.getByRole("heading", { name: "Trascrizione" })).toBeVisible();
+
   // GDPR: export, then delete the account
   const res = await page.request.get("/api/v1/me/export");
   expect(res.ok()).toBe(true);
@@ -113,6 +128,7 @@ test("a new learner completes placement and a first lesson, and owns their data"
   expect(data.format).toBe("polyglot-elite-export/1");
   expect(JSON.stringify(data)).not.toContain("passwordHash");
   expect(data.readingProgress).toHaveLength(1);
+  expect(data.listeningProgress).toMatchObject([{ transcriptAt: expect.any(String) }]);
   expect(data.personalWords).toMatchObject([{ term: "trinken", translation: { it: "bere" } }]);
 
   await page.goto("/settings");

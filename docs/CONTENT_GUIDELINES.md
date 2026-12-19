@@ -100,6 +100,19 @@ Il russo si stampa senza accenti tonici, come nei testi reali: l'accento sta nel
 
 Le opzioni di una scelta multipla scritte in italiano vanno marcate con `nativeOptions: true` (`optionsNative` nel payload): l'interfaccia non le presenta come testo nella lingua studiata e la sintesi vocale e i lettori di schermo non le leggono con la pronuncia sbagliata.
 
+## Ascolti del Listening Lab
+
+Ogni ascolto (`listenings.ts`, funzioni `listeningTasks(code)` del DSL: `L.q`, `L.words`, `L.dict`) ha:
+
+- livello, titolo, sottotitolo, genere (dialogo, messaggio vocale, intervista, discussione, lezione, podcast, racconto), fonte, situazione in italiano, obiettivi di comprensione e di lingua;
+- ritmo: lento fino all'A1, naturale, rapido solo dal C1;
+- parlanti con voci del catalogo `content/voices.ts`: due parlanti non possono avere la stessa voce, e conviene alternare genere o accento perché si distinguano anche senza vedere i nomi;
+- battute brevi (una o due frasi), ognuna con traduzione italiana;
+- glossario con le forme davvero pronunciate (il validatore le cerca come parole intere nel copione) e senza parole già presenti nel corso;
+- almeno quattro tipi di attività su sei: senso globale, dettagli, conversazione (chi dice cosa, come reagisce), informazioni implicite, riconoscimento delle parole, dettato. Il riconoscimento delle parole deve avere tra le parole «sentite» solo parole dette e tra i distrattori solo parole non dette (controllo automatico), scelte tra parole simili per suono o per tema. Il dettato si riferisce a una battuta e la prima risposta accettata è il testo della battuta.
+
+Dopo aver modificato copione o voci si rigenera l'audio (`npm run audio:setup` una volta, poi `npm run audio:generate -- --lang xx`): la generazione verifica ogni file con il riconoscitore Whisper e segnala le battute capite male. Se una battuta supera il 30% di parole diverse va riletta: spesso un numero, una sigla o un nome proprio vanno scritti come si pronunciano. Le voci sono sintetiche e l'interfaccia lo dichiara sempre; registrazioni di parlanti reali entrano solo con licenza e con i tempi delle battute (`audio: { kind: "recording", … }`).
+
 ## Analisi morfologica dei testi
 
 Ogni testo del Reading Studio ha un'analisi automatica parola per parola, generata in anticipo e versionata accanto ai contenuti:
@@ -127,7 +140,7 @@ Licenze: i dati Wiktionary (CC BY-SA 4.0) sono attribuiti nell'interfaccia. Il m
 
 ## Fonti e testi autentici
 
-I testi delle lezioni e i testi originali del Reading Studio sono scritti per il corso. Testi autentici entrano solo in pubblico dominio (autore morto da più di 70 anni) o con licenza compatibile, con fonte registrata accanto al contenuto (`source`: autore, opera, anno; per testi sotto licenza `kind: "licensed"` con licenza e URL) e mostrata allo studente. Oggi i testi autentici sono gli incipit di *Pride and Prejudice* (1813), *Don Quijote* (1605, grafia modernizzata, omissioni segnate con […]), *Die Verwandlung* (1915), *Anna Karenina* (1877, ortografia moderna), *Niebla* di Unamuno (1914), *Записки из подполья* di Dostoevskij (1864, con «ё»), l'inizio di *Was ist Aufklärung?* di Kant (1784, grafia moderna) e un passo del capitolo II di *On Liberty* di Mill (1859). Le traduzioni italiane sono del corso, non di traduttori editi.
+I testi delle lezioni e i testi originali del Reading Studio sono scritti per il corso. Testi autentici entrano solo in pubblico dominio (autore morto da più di 70 anni) o con licenza compatibile, con fonte registrata accanto al contenuto (`source`: autore, opera, anno; per testi sotto licenza `kind: "licensed"` con licenza e URL) e mostrata allo studente. Oggi i testi autentici sono gli incipit di *Pride and Prejudice* (1813), *Don Quijote* (1605, grafia modernizzata, omissioni segnate con […]), *Die Verwandlung* (1915), *Anna Karenina* (1877, ortografia moderna), *Niebla* di Unamuno (1914), *Записки из подполья* di Dostoevskij (1864, con «ё»), l'inizio di *Was ist Aufklärung?* di Kant (1784, grafia moderna) e un passo del capitolo II di *On Liberty* di Mill (1859). Nel Listening Lab: inizio e fine di *Vor dem Gesetz* di Kafka (1915, grafia moderna, parte centrale omessa e dichiarata nella situazione) e l'inizio di *Дама с собачкой* di Čechov (1899, ortografia moderna). Le traduzioni italiane sono del corso, non di traduttori editi.
 
 ## Revisione linguistica
 
