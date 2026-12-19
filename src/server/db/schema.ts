@@ -430,6 +430,71 @@ export const aiUsage = pgTable(
   (t) => [index("ai_usage_user_idx").on(t.userId, t.createdAt)],
 );
 
+/* ───────────── Examination Center ───────────── */
+
+export type ExamSection = "reading" | "listening" | "writing" | "speaking";
+
+/** What an exam is made of, fixed when it starts. Time limits in seconds. */
+export interface ExamPlan {
+  reading: { readingId: string; limitSec: number };
+  listening: { listeningId: string; limitSec: number; maxPlays: number };
+  writing: { taskId: string; limitSec: number };
+  speaking: { taskId: string; limitSec: number };
+}
+
+export interface ExamSectionState {
+  startedAt: string | null;
+  submittedAt: string | null;
+  /** Reading and listening: the answers given, by question id (decoded on submission). */
+  answers?: Record<string, unknown>;
+  /** Listening: plays of the recording. */
+  plays?: number;
+  /** Writing: the text being written (autosaved), then the submission id. */
+  draft?: string;
+  submissionId?: string | null;
+  /** Speaking: the session id. */
+  sessionId?: string | null;
+  /** 0..1, null when the section could not be assessed. */
+  score: number | null;
+  /** Submitted after the time limit (answers given late are not counted). */
+  overtime?: boolean;
+  /** The score has no AI judgement (writing, speaking): content criteria were not assessed. */
+  provisional?: boolean;
+  /** Per question: score and type, for the weakness analysis. */
+  items?: { id: string; kind: string; score: number; expected: string | null; answered?: boolean }[];
+  note?: string | null;
+}
+
+export interface ExamResult {
+  sections: Record<ExamSection, { score: number | null; passed: boolean | null; provisional: boolean }>;
+  /** Mean of the four sections, null if one could not be assessed. */
+  overall: number | null;
+  passed: boolean | null;
+  threshold: number;
+  weaknesses: { section: ExamSection; label: string; detail: string }[];
+  /** Level the AI saw in writing / speaking, when available. */
+  levelsShown: Partial<Record<ExamSection, Cefr>>;
+}
+
+export const examAttempts = pgTable(
+  "exam_attempts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    languageCode: text("language_code").notNull(),
+    level: text("level").$type<Cefr>().notNull(),
+    status: text("status").$type<"active" | "done" | "abandoned">().notNull().default("active"),
+    plan: jsonb("plan").$type<ExamPlan>().notNull(),
+    sections: jsonb("sections").$type<Record<ExamSection, ExamSectionState>>().notNull(),
+    result: jsonb("result").$type<ExamResult>(),
+    score: real("score"),
+    passed: boolean("passed"),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+  },
+  (t) => [index("exam_attempts_user_idx").on(t.userId, t.languageCode, t.startedAt)],
+);
+
 /** Listening Lab: results per listening, and how much help the learner used. */
 export const listeningProgress = pgTable(
   "listening_progress",
@@ -835,3 +900,4 @@ export interface TutorAnalysis {
 export type WritingTaskRow = typeof writingTasks.$inferSelect;
 export type WritingSubmissionRow = typeof writingSubmissions.$inferSelect;
 export type SpeakingTaskRow = typeof speakingTasks.$inferSelect;
+export type ExamAttemptRow = typeof examAttempts.$inferSelect;

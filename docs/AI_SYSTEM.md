@@ -94,7 +94,9 @@ L'AI non è indispensabile in nessuno dei due laboratori: senza, la valutazione 
 - **Speaking Studio.** Nelle conversazioni simulate l'AI fa l'interlocutore: risponde nel ruolo, al livello del compito, annota gli errori della battuta senza correggere dentro la risposta e dice quando l'obiettivo è raggiunto (`speaking_roleplay_turn`). A fine sessione valuta grammatica, lessico, coerenza e adeguatezza da 0 a 5 rispetto al livello, elenca gli errori reali e stima il livello dimostrato (`speaking_final_review`). Al modello si dice che il testo viene da un riconoscitore vocale: non deve segnalare ortografia e punteggiatura e deve trattare una parola strana come possibile errore di riconoscimento. Fluidità e pronuncia non sono mai giudicate dall'AI: sono misurate sui tempi e sull'affidabilità delle parole.
 - Le letture ad alta voce non vanno all'AI.
 
-Le chiamate di tutor, Writing Lab e Speaking Studio contano in un unico limite giornaliero per utente (`AI_DAILY_LIMIT`, tabella `ai_usage`). Oltre il limite la valutazione resta automatica e lo studente ne viene avvisato; le conversazioni simulate si fermano fino al giorno dopo.
+- **Examination Center.** Non ha prompt propri: la produzione scritta e orale passano dalle valutazioni del Writing Lab e dello Speaking Studio in modalità esame (nessun testo modello, nessun controllo durante la prova). Senza AI quelle sezioni hanno solo i criteri misurabili e il punteggio è segnato come provvisorio; le conversazioni simulate non vengono scelte per l'esame.
+
+Le chiamate di tutor, Writing Lab, Speaking Studio ed Examination Center contano in un unico limite giornaliero per utente (`AI_DAILY_LIMIT`, tabella `ai_usage`). Oltre il limite la valutazione resta automatica e lo studente ne viene avvisato; le conversazioni simulate si fermano fino al giorno dopo.
 
 ## Costi e limiti
 

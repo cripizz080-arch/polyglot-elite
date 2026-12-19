@@ -59,6 +59,103 @@
   color-scheme: dark;
 }
 
+/*
+ * Laboratory identities: one accent per lab, on the same paper, ink and type. The accent marks
+ * progress, primary actions and the lab's navigation entry. Each accent keeps at least 4.5:1
+ * contrast with its accent-ink, in both themes.
+ */
+[data-lab="grammar"] {
+  --accent: #3d4aa8;
+  --accent-ink: #ffffff;
+  --accent-soft: #e2e5f6;
+}
+[data-lab="vocabulary"] {
+  --accent: #0e6b5c;
+  --accent-ink: #ffffff;
+  --accent-soft: #dcefe9;
+}
+[data-lab="reading"] {
+  --accent: #1d5f8f;
+  --accent-ink: #ffffff;
+  --accent-soft: #dceaf4;
+}
+[data-lab="listening"] {
+  --accent: #0b6e7a;
+  --accent-ink: #ffffff;
+  --accent-soft: #d8eef0;
+}
+[data-lab="writing"] {
+  --accent: #973163;
+  --accent-ink: #ffffff;
+  --accent-soft: #f5e0ea;
+}
+[data-lab="speaking"] {
+  --accent: #a2461a;
+  --accent-ink: #ffffff;
+  --accent-soft: #f6e3d8;
+}
+[data-lab="professor"] {
+  --accent: #5b3fa8;
+  --accent-ink: #ffffff;
+  --accent-soft: #e8e2f6;
+}
+[data-lab="exams"] {
+  --accent: #3a4352;
+  --accent-ink: #ffffff;
+  --accent-soft: #e3e6eb;
+}
+[data-theme="dark"] [data-lab="grammar"] {
+  --accent: #9aa6f2;
+  --accent-ink: #0f1538;
+  --accent-soft: #232a52;
+}
+[data-theme="dark"] [data-lab="vocabulary"] {
+  --accent: #52b9a4;
+  --accent-ink: #062520;
+  --accent-soft: #163a34;
+}
+[data-theme="dark"] [data-lab="reading"] {
+  --accent: #7cb8e6;
+  --accent-ink: #071c2c;
+  --accent-soft: #173246;
+}
+[data-theme="dark"] [data-lab="listening"] {
+  --accent: #5cc3cf;
+  --accent-ink: #052226;
+  --accent-soft: #133b40;
+}
+[data-theme="dark"] [data-lab="writing"] {
+  --accent: #eb8fbd;
+  --accent-ink: #30091c;
+  --accent-soft: #43192e;
+}
+[data-theme="dark"] [data-lab="speaking"] {
+  --accent: #f0a070;
+  --accent-ink: #2e1204;
+  --accent-soft: #43230f;
+}
+[data-theme="dark"] [data-lab="professor"] {
+  --accent: #b9a3f3;
+  --accent-ink: #1b0f3a;
+  --accent-soft: #2f2452;
+}
+[data-theme="dark"] [data-lab="exams"] {
+  --accent: #b4bfd2;
+  --accent-ink: #111722;
+  --accent-soft: #283040;
+}
+/* The lab's mark above the page title. */
+main[data-lab] > div > header:first-child h1::before,
+main[data-lab] > div > div > header:first-child h1::before {
+  content: "";
+  display: block;
+  width: 2.5rem;
+  height: 3px;
+  margin-bottom: 1rem;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
 @theme inline {
   --color-paper: var(--paper);
   --color-surface: var(--surface);

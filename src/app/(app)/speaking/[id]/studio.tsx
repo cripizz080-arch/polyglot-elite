@@ -17,7 +17,7 @@ import { VoiceConsentGate } from "@/components/voice-consent";
 import { CATEGORY_STYLE, REGISTER_LABEL, SPEAKING_CRITERIA, SPEAKING_CRITERION_LABEL, SPEAKING_KIND_LABEL } from "@/lib/writing-labels";
 
 type Data = Awaited<ReturnType<typeof getSpeakingTask>>;
-type Session = NonNullable<Data["session"]>;
+export type Session = NonNullable<Data["session"]>;
 type Turn = Session["turns"][number];
 type Report = NonNullable<Session["report"]>;
 type Language = { code: string; name: string; locale: string };
@@ -265,7 +265,11 @@ export function Studio({ taskId, initial, language }: { taskId: string; initial:
 
 /* ───────────── Session ───────────── */
 
-function SessionView({
+/**
+ * The turn-by-turn recorder. In an exam (`exam`), answers cannot be re-recorded and the session
+ * is closed by submitting the exam section, so those two buttons are not shown.
+ */
+export function SessionView({
   session,
   setSession,
   task,
@@ -274,15 +278,17 @@ function SessionView({
   serverStt,
   onFinish,
   finishing,
+  exam = false,
 }: {
   session: Session;
   setSession: (s: Session) => void;
-  task: Data["task"];
+  task: Pick<Data["task"], "kind" | "questions" | "roleplay" | "prepSeconds" | "speakSeconds">;
   media: Data["media"];
   language: Language;
   serverStt: boolean;
   onFinish: () => void;
   finishing: boolean;
+  exam?: boolean;
 }) {
   const [error, setError] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
@@ -375,7 +381,7 @@ function SessionView({
         <p className="text-[0.9375rem]">{roleplay && session.turns.at(-1) && (session.turns.at(-1)!.measures as unknown as TurnMeasures).goalReached ? "Obiettivo raggiunto: la conversazione è conclusa." : "Hai registrato tutte le risposte."}</p>
       )}
 
-      <div className="mt-6 flex flex-wrap gap-3">
+      <div className={`mt-6 flex flex-wrap gap-3 ${exam ? "hidden" : ""}`}>
         {session.turns.length > 0 && (
           <Button type="button" variant="secondary" onClick={discard} disabled={busy || finishing}>
             Rifai l&apos;ultima risposta

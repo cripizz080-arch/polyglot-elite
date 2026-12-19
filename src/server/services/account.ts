@@ -33,10 +33,11 @@ export async function exportUserData(db: DB, userId: string) {
       db.select().from(s.listeningProgress).where(eq(s.listeningProgress.userId, userId)),
       db.select().from(s.vocabItems).where(eq(s.vocabItems.ownerId, userId)),
     ]);
-  const [writingSubmissions, speakingSessions, aiUsage] = await Promise.all([
+  const [writingSubmissions, speakingSessions, aiUsage, exams] = await Promise.all([
     db.select().from(s.writingSubmissions).where(eq(s.writingSubmissions.userId, userId)),
     db.select().from(s.speakingSessions).where(eq(s.speakingSessions.userId, userId)),
     db.select().from(s.aiUsage).where(eq(s.aiUsage.userId, userId)),
+    db.select().from(s.examAttempts).where(eq(s.examAttempts.userId, userId)),
   ]);
   // Speaking turns hold transcripts only: recordings are never stored.
   const speakingTurns = speakingSessions.length
@@ -67,6 +68,7 @@ export async function exportUserData(db: DB, userId: string) {
     listeningProgress,
     writing: writingSubmissions,
     speaking: { sessions: speakingSessions, turns: speakingTurns },
+    exams,
     aiUsage,
     tutor: { conversations, messages },
   };

@@ -53,9 +53,9 @@ Manca: modalità Full Immersion con interfaccia nella lingua studiata, audio reg
 
 ## Milestone 6: Assessment (parziale)
 
-Fatto: test d'ingresso adattivo, test di fine unità, storico delle valutazioni, analisi per competenza.
+Fatto: test d'ingresso adattivo, test di fine unità, storico delle valutazioni, analisi per competenza. **Examination Center**: simulazioni dall'A1 al C2 sulle quattro abilità, a tempo (scadenza controllata dal server), con punteggio per sezione e complessivo, soglia del 60% per sezione e di media, punti deboli, correzione dettagliata e storico. Dichiarate come stime, non certificazioni.
 
-Manca: esami di fine livello sulle quattro abilità con rubriche, simulazioni ispirate a Cambridge/IELTS/TOEFL, DELE/SIELE, Goethe/telc, TORFL (con punteggi separati per sistema), report esportabili.
+Manca: formati separati per sistema (Cambridge/IELTS/TOEFL, DELE/SIELE, Goethe/telc, TORFL) con punteggi propri, più materiali d'esame per livello, report esportabili in PDF.
 
 ## Milestone 7: Advanced Mastery (da fare)
 

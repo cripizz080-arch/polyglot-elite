@@ -16,18 +16,19 @@ Polyglot Elite è un'applicazione Next.js + PostgreSQL funzionante, con cui una 
 8. allenare l'ascolto nel Listening Lab: sei registrazioni per lingua dall'A1 al C2 con voci neurali distinte e accenti diversi, velocità regolabile, riascolto di ogni battuta, sottotitoli e trascrizione solo su richiesta, sei tipi di attività (senso globale, dettagli, conversazione, informazioni implicite, riconoscimento delle parole, dettato) e analisi degli errori;
 9. scrivere nel Writing Lab: dodici consegne per lingua dall'A1 al C2 (messaggi, email, lettere formali, recensioni, riassunti, articoli, relazioni, testi argomentativi, saggi), con un controllo che mostra dove sono gli errori e di che tipo senza correggerli, il conteggio degli errori corretti da soli, la valutazione per criteri e un testo modello alla consegna;
 10. parlare nello Speaking Studio: dodici compiti per lingua dall'A1 al C2 (lettura ad alta voce, domande ascoltate, descrizione, esposizione, argomentazione, conversazioni simulate con l'AI), con registrazione trascritta sul server, misure di fluidità e intelligibilità, allineamento parola per parola della lettura e un rapporto finale con i criteri e gli errori da correggere;
-11. vedere Knowledge Map, punti deboli, errori ricorrenti, analisi e suggerimenti motivati su cosa studiare;
-12. conversare con il tutor AI (se una chiave è configurata);
-13. esportare i propri dati ed eliminare l'account.
+11. sostenere simulazioni d'esame nell'Examination Center dall'A1 al C2: quattro sezioni a tempo (comprensione scritta, comprensione orale con due ascolti, produzione scritta, produzione orale), tempo tenuto dal server, nessuna correzione durante la prova, punteggio per sezione e complessivo, soglia del 60%, punti deboli, correzione dettagliata e storico;
+12. vedere Knowledge Map, punti deboli, errori ricorrenti, analisi e suggerimenti motivati su cosa studiare;
+13. conversare con il tutor AI (se una chiave è configurata);
+14. esportare i propri dati ed eliminare l'account.
 
-Il percorso completo, con lettura, ascolto, scrittura e l'avvio di un compito orale, è verificato da un test end-to-end nel browser (`tests/e2e/main-flow.spec.ts`).
+Il percorso completo, con lettura, ascolto, scrittura, l'avvio di un compito orale e una sezione d'esame, è verificato da un test end-to-end nel browser (`tests/e2e/main-flow.spec.ts`).
 
 ## Repository, backup e CI
 
 - Il codice è su GitHub, repository **pubblico**: https://github.com/cripizz080-arch/polyglot-elite (ramo `main`). `.env.local` e le chiavi non sono nel repository; prima della pubblicazione tutta la cronologia è stata controllata per escludere segreti.
 - `npm run db:backup` e `npm run db:restore` salvano e ripristinano il database; procedura provata. Dettagli in [docs/OPERATIONS.md](docs/OPERATIONS.md).
 - `docker-compose.yml` avvia un PostgreSQL locale con dati persistenti.
-- GitHub Actions (`.github/workflows/ci.yml`) esegue a ogni push tutti i controlli: typecheck, lint, contenuti, test, build, end-to-end.
+- GitHub Actions (`.github/workflows/ci.yml`) esegue a ogni push tutti i controlli: typecheck, lint, contenuti, test, build, end-to-end. Per il test end-to-end la CI avvia un vero LanguageTool (servizio Docker), come in locale; i test unitari e di integrazione usano correttore, riconoscitore e AI finti.
 
 ## Contenuti pubblicati
 
@@ -69,13 +70,15 @@ Le lezioni coprono **A0 e A1**. I livelli A2–C2 hanno obiettivi «can do» def
 | Servizi linguistici: LanguageTool (grammatica e ortografia) e faster-whisper (trascrizione con tempi e affidabilità delle parole), locali, avviati con `npm run services:start`; facoltativi | completi | unit (categorie, unione degli errori), integrazione con servizi finti, prova reale nel browser |
 | Writing Lab: 12 consegne per lingua A1–C2 con testo modello verificato da LanguageTool; bozza salvata da sola, controllo con errori tipizzati (grammatica, lessico, sintassi, ortografia, punteggiatura, registro, coerenza, stile) mostrati senza correzione, correzione su richiesta, conteggio dell'autocorrezione, consegna con valutazione automatica o AI, analisi per categoria | completo | unit, integrazione (6 test), e2e |
 | Speaking Studio: 12 compiti per lingua A1–C2, consenso al microfono, preparazione a tempo, registrazione con livello del microfono, trascrizione sul server (audio mai salvato) o, in mancanza, del browser; fluidità, intelligibilità, lettura allineata parola per parola, errori di grammatica e lessico sulla trascrizione, rilevamento della lingua sbagliata, rifacimento dell'ultima risposta, conversazioni simulate con l'interlocutore AI, rapporto finale a sei criteri | completo; conversazioni simulate e criteri di coerenza e adeguatezza richiedono una chiave AI | unit, integrazione (7 test con riconoscitore e AI finti), e2e, prova nel browser con microfono simulato e riconoscitore reale |
+| Examination Center: simulazioni A1–C2 composte dai materiali dei laboratori (preferendo quelli non ancora usati), quattro sezioni a tempo con scadenza controllata dal server e consegna automatica, ascolto limitato a due riproduzioni, scrittura e parlato senza aiuti né testi modello, punteggio per sezione e complessivo, soglia del 60% per sezione e di media, esito «non determinato» se una sezione non è valutabile, sezioni provvisorie senza AI, punti deboli, correzione dettagliata, storico, abbandono; dichiarazione che non è una certificazione | completo | integrazione (4 test: composizione, esame intero, scadenza sul server, esito non determinato), e2e, prova nel browser con riconoscitore e correttore reali |
+| Identità visiva dei laboratori: un colore d'accento per laboratorio sul sistema comune, chiaro e scuro, contrasto verificato | completa | screenshot chiaro e scuro |
 | AI Professor: 15 modalità, analisi degli errori in 10 categorie, memoria degli errori ricorrenti, limite giornaliero | completo; risposte reali richiedono una chiave | integrazione con provider finto |
 | Overview, Analytics, suggerimenti motivati | completi | unit (`recommend`), manuale |
 | Impostazioni: profilo, obiettivo, ritmo, fuso orario, tema, promemoria | complete | manuale |
 | GDPR: esportazione JSON, eliminazione account con password, consenso al microfono revocabile | complete | integrazione, e2e, browser |
 | Design system chiaro/scuro, responsive, tastiera cirillica a schermo | completo | screenshot desktop e mobile |
 
-Test: 161 test Vitest (unit e integrazione su PostgreSQL reale) e 1 test end-to-end Playwright (registrazione, test d'ingresso, lezione, Reading Studio, Listening Lab, Writing Lab, Speaking Studio, esportazione ed eliminazione dei dati). `typecheck`, `lint`, `content:validate` e `next build` passano.
+Test: 165 test Vitest (unit e integrazione su PostgreSQL reale) e 1 test end-to-end Playwright (registrazione, test d'ingresso, lezione, Reading Studio, Listening Lab, Writing Lab, Speaking Studio, Examination Center, esportazione ed eliminazione dei dati). `typecheck`, `lint`, `content:validate` e `next build` passano.
 
 ## Funzionalità non ancora sviluppate
 
@@ -84,7 +87,7 @@ Le sezioni che non esistono non compaiono nella navigazione: nessun pulsante por
 - Speaking Studio: descrizione di immagini (non ci sono immagini con licenza nei contenuti: le descrizioni sono di situazioni e luoghi), analisi fonetica strumentale (accento, intonazione).
 - Listening Lab: registrazioni di parlanti reali (il modello dei contenuti le accetta già, `audio.kind: "recording"`, ma non ce ne sono), altri ascolti oltre ai sei per lingua, video.
 - Immersion come ambiente a sé (modalità con interfaccia nella lingua studiata, contenuti autentici audio e video). La lettura assistita esiste nel Reading Studio.
-- Examination Center: test di fine unità esistono, esami di fine modulo e livello e simulazioni d'esame no.
+- Examination Center: formati separati per sistema di certificazione (oggi un formato comune ispirato a tutti), report esportabile in PDF, prove orali a coppie.
 - Sezione Cultura.
 - Laboratorio di analisi sintattica, albero sintattico, grammatica contrastiva tra le quattro lingue.
 - Pannello amministrativo di revisione dei contenuti (oggi la revisione avviene nel codice con `content:validate`).
@@ -104,6 +107,7 @@ Le sezioni che non esistono non compaiono nella navigazione: nessun pulsante por
 - Listening Lab: le voci sono sintetiche (Piper, modelli neurali con licenza libera), non parlanti reali; l'interfaccia lo dichiara sotto ogni ascolto. L'intonazione è meno varia di quella naturale e le voci non si interrompono né si sovrappongono come in una conversazione vera. Il tedesco ha solo due voci, entrambe di Germania (nessuna voce austriaca o svizzera libera di qualità sufficiente) e la voce femminile «kerstin» è di qualità ridotta (16 kHz); il russo ha una voce maschile e una femminile, di russo standard: la terza voce disponibile («dmitri») è stata scartata perché il riconoscitore sbagliava da 3 a 10 volte più parole che con le altre (consonanti poco nitide). Ogni file è riconosciuto da Whisper e confrontato con il testo: la soglia è il 15% di parole diverse per ascolto. Whisper riconosce peggio l'accento argentino, quindi su quella voce il controllo è più severo del necessario. I brani di Kafka e Čechov: l'inizio di Čechov è stato confrontato con un corpus di letteratura russa (coincide, salvo «у Верне», che il corpus scrive «у Берне»: ho tenuto «Верне», il caffè Vernet di Jalta, come nelle edizioni accademiche); il testo di Kafka non è stato confrontato con un'edizione, perché le fonti online non sono raggiungibili da questo ambiente.
 - Writing Lab: LanguageTool è un correttore a regole, quindi trova molti errori ma non tutti (casi dopo le preposizioni, scelta dei tempi, coerenza); senza AI l'interfaccia lo dice e non valuta contenuto e registro. Le consegne sono 12 per lingua.
 - Speaking Studio: «pronuncia» è l'intelligibilità per il riconoscitore Whisper (modello «small», su CPU: qualche secondo per risposta), non un'analisi fonetica. Whisper corregge in parte gli errori mentre trascrive, quindi qualche errore grammaticale detto può sparire dalla trascrizione. Le conversazioni simulate richiedono l'AI. Le domande e le battute iniziali sono voci sintetiche; le risposte successive dell'interlocutore usano la sintesi vocale del browser.
+- Examination Center: ogni livello ha pochi materiali (in media due testi, un ascolto, due consegne e due compiti orali per livello e lingua), quindi dopo due o tre simulazioni allo stesso livello i materiali si ripetono, e possono essere già stati visti nei laboratori (in quel caso la simulazione misura meno). Senza AI la produzione scritta e orale è valutata solo su criteri misurabili: un testo corretto ma fuori tema o una risposta orale fluida ma non pertinente possono prendere un punteggio alto; per questo quelle sezioni sono segnate come provvisorie. I dettati brevi dentro l'ascolto si possono riascoltare senza limite. Le soglie (60%) sono una scelta del progetto, non quelle di un ente certificatore.
 - Next.js rigenera `AGENTS.md` a ogni `next dev`: il file è versionato per tenere pulito l'albero di lavoro.
 
 ## Decisioni architetturali principali
@@ -125,6 +129,6 @@ Programma «Polyglot Elite 2.0», in quest'ordine:
 3. Motore morfologico: fatto. Prossimi passi: traduzione contestuale su richiesta con l'AI (solo con chiave, con cache), collocazioni da corpus.
 4. Listening Lab: fatto (24 ascolti, sei per lingua). Prossimi passi: più ascolti per livello, registrazioni di parlanti reali con licenza, voci austriache e svizzere se ne esisteranno di libere.
 5. Writing Lab e Speaking Studio: fatti (48 consegne e 48 compiti orali). Prossimi passi: più consegne per livello, immagini con licenza per la descrizione.
-6. Examination Center: simulazioni A1–C2 con le quattro sezioni, timer, soglie, storico.
+6. Examination Center: fatto (simulazioni A1–C2, quattro sezioni a tempo, soglie, storico). Prossimi passi: più materiali per livello, formati per sistema di certificazione, report PDF.
 7. Motore adattivo esteso a tutti i laboratori e stima del livello basata sulla stabilità delle prestazioni.
 8. Contenuti A2 e oltre per il percorso a lezioni.

@@ -90,6 +90,12 @@ Gli id dei contenuti sono testuali e stabili (`ru.u1-alfavit.l1-znakomye.dict-ko
 
 Tutte queste tabelle sono incluse nell'esportazione dei dati e cancellate con l'account.
 
+## Examination Center (migrazione 0007)
+
+- `exam_attempts`: una simulazione d'esame per riga (utente, lingua, livello, stato `active`/`done`/`abandoned`). `plan` è fissato all'avvio: il testo, l'ascolto, la consegna scritta e il compito orale scelti, con il tempo di ogni sezione e il numero massimo di ascolti. `sections` contiene lo stato di ogni sezione: quando è stata aperta e consegnata, le risposte salvate, gli ascolti fatti, la bozza scritta, i collegamenti alla consegna (`writing_submissions`) e alla sessione orale (`speaking_sessions`, modalità `exam`), il punteggio, se è provvisorio e se è arrivata dopo la scadenza. `result` contiene punteggi, esito, soglia, punti deboli e livelli mostrati. Un solo esame attivo per lingua (controllato dal servizio).
+
+La tabella è inclusa nell'esportazione dei dati e cancellata con l'account.
+
 ## Indici e vincoli principali
 
 - Unicità di `(user_id, language_code)` sulle iscrizioni; chiavi primarie composte su `lesson_progress`, `skill_scores`, `topic_mastery`, `error_patterns`.

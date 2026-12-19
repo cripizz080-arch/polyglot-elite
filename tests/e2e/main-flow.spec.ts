@@ -137,6 +137,20 @@ test("a new learner completes placement and a first lesson, and owns their data"
   await page.waitForURL("**/speaking/**");
   await expect(page.getByRole("button", { name: "Acconsento all'uso del microfono" }).or(page.getByRole("button", { name: "Inizia la sessione" }))).toBeVisible();
 
+  // Examination Center: a mock exam with a timed section, submitted, then abandoned
+  page.on("dialog", (d) => void d.accept());
+  await page.goto("/exams");
+  await expect(page.getByText("Una simulazione, non una certificazione")).toBeVisible();
+  await page.getByRole("button", { name: "Inizia la simulazione A1" }).click();
+  await page.waitForURL(/\/exams\/[0-9a-f-]{36}$/);
+  await page.getByRole("button", { name: "Apri la sezione" }).first().click();
+  await page.getByRole("button", { name: "Inizia", exact: true }).click();
+  await expect(page.getByRole("timer")).toBeVisible();
+  await page.getByRole("button", { name: "Consegna la sezione" }).click();
+  await expect(page.getByText(/consegnata/).first()).toBeVisible();
+  await page.getByRole("button", { name: "Abbandona l'esame" }).click();
+  await page.waitForURL((u) => u.pathname === "/exams");
+
   // GDPR: export, then delete the account
   const res = await page.request.get("/api/v1/me/export");
   expect(res.ok()).toBe(true);
@@ -146,6 +160,7 @@ test("a new learner completes placement and a first lesson, and owns their data"
   expect(data.readingProgress).toHaveLength(1);
   expect(data.listeningProgress).toMatchObject([{ transcriptAt: expect.any(String) }]);
   expect(data.writing).toMatchObject([{ status: "submitted" }]);
+  expect(data.exams).toMatchObject([{ level: "A1", status: "abandoned" }]);
   expect(data.personalWords).toMatchObject([{ term: "trinken", translation: { it: "bere" } }]);
 
   await page.goto("/settings");

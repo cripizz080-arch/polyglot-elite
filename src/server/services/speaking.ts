@@ -28,6 +28,7 @@ import { sttProvider, transcribe, SttError, type Transcript } from "@/server/spe
 import { alignReadAloud, clarityMetrics, fluencyMetrics, type ReadAloudResult } from "@/server/speech/metrics";
 import { cefrIndex } from "@/content/cefr";
 import { CEFR_LEVELS } from "@/content/types";
+import { assertExamSpeakingOpen } from "./exam-time";
 import { LearningError, getEnrollment, getLanguage } from "./learning";
 import { addActivity, recordError, updateSkill, updateTopics } from "./learner-model";
 import { readingFit } from "./reading";
@@ -240,6 +241,7 @@ export const browserTranscriptSchema = z.object({
 export async function submitSpeakingTurn(db: DB, user: User, sessionId: string, input: SpokenInput, opts: { provider?: TutorProvider | null } = {}) {
   if (!user.voiceConsentAt) throw new LearningError("forbidden", "Per registrare serve il consenso all'uso del microfono (Impostazioni).");
   const session = await ownedActiveSession(db, user, sessionId);
+  if (session.examAttemptId) await assertExamSpeakingOpen(db, user.id, session.examAttemptId);
   const task = await getTaskRow(db, session.taskId);
   const turns = await sessionTurns(db, session.id);
   const view = await publicSession(db, session, task);
@@ -350,6 +352,7 @@ export async function submitSpeakingTurn(db: DB, user: User, sessionId: string, 
 /** Removes the last recorded turn, so the learner can record it again. */
 export async function discardLastTurn(db: DB, user: User, sessionId: string) {
   const session = await ownedActiveSession(db, user, sessionId);
+  if (session.mode === "exam") throw new LearningError("invalid", "In una prova d'esame le risposte registrate non si cancellano.");
   const task = await getTaskRow(db, session.taskId);
   const turns = await sessionTurns(db, session.id);
   const last = turns.at(-1);
@@ -455,8 +458,9 @@ export function speakingScore(criteria: SpeakingReport["criteria"]): number | nu
 }
 
 /** Closes the session: final evaluation (AI when available) and update of the learner model. */
-export async function finishSpeakingSession(db: DB, user: User, sessionId: string, opts: { provider?: TutorProvider | null } = {}) {
+export async function finishSpeakingSession(db: DB, user: User, sessionId: string, opts: { provider?: TutorProvider | null; fromExam?: boolean } = {}) {
   const session = await ownedActiveSession(db, user, sessionId);
+  if (session.mode === "exam" && !opts.fromExam) throw new LearningError("invalid", "Questa prova si chiude consegnando la sezione dell'esame.");
   const task = await getTaskRow(db, session.taskId);
   const turns = await sessionTurns(db, session.id);
   if (turns.length === 0) throw new LearningError("invalid", "Registra almeno una risposta prima di chiudere la sessione.");

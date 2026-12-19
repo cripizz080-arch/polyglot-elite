@@ -33,6 +33,7 @@ const NAV: { group: string; items: { href: string; label: string }[] }[] = [
   {
     group: "Progressi",
     items: [
+      { href: "/exams", label: "Examination Center" },
       { href: "/knowledge", label: "Knowledge Map" },
       { href: "/analytics", label: "Analytics" },
     ],
@@ -65,7 +66,9 @@ function LanguageSwitcher({ courses, active }: { courses: ShellCourse[]; active:
         onChange={async (e) => {
           setBusy(true);
           try {
-            await api("/me/active-language", { body: { languageCode: e.target.value } });
+            await api("/me/active-language", {
+              body: { languageCode: e.target.value },
+            });
             router.refresh();
           } catch (err) {
             alert(errorMessage(err));
@@ -120,6 +123,22 @@ function LogoutButton() {
   );
 }
 
+/**
+ * Each laboratory has its own accent colour on the common design system (see globals.css):
+ * the attribute is set on the main area from the route and on the lab's navigation entry.
+ */
+const LAB_OF: [string, string][] = [
+  ["/grammar", "grammar"],
+  ["/vocabulary", "vocabulary"],
+  ["/reading", "reading"],
+  ["/listening", "listening"],
+  ["/writing", "writing"],
+  ["/speaking", "speaking"],
+  ["/professor", "professor"],
+  ["/exams", "exams"],
+];
+const labOf = (path: string) => LAB_OF.find(([p]) => path === p || path.startsWith(`${p}/`))?.[1];
+
 export function AppShell({ userName, courses, active, voiceConsent, children }: { userName: string; courses: ShellCourse[]; active: string | null; voiceConsent: boolean; children: React.ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -138,14 +157,16 @@ export function AppShell({ userName, courses, active, voiceConsent, children }: 
           <ul>
             {g.items.map((it) => {
               const current = pathname === it.href || pathname.startsWith(`${it.href}/`);
+              const lab = labOf(it.href);
               return (
-                <li key={it.href}>
+                <li key={it.href} data-lab={lab}>
                   <Link
                     href={it.href}
                     aria-current={current ? "page" : undefined}
                     className={`flex h-9 items-center rounded-md px-3 text-[0.9375rem] ${current ? "bg-surface font-semibold text-ink shadow-[inset_2px_0_0_var(--accent)]" : "text-ink/80 hover:bg-surface-2"}`}
                   >
-                    {it.label}
+                    <span className="flex-1">{it.label}</span>
+                    {lab && <span aria-hidden className={`size-1.5 rounded-full bg-accent ${current ? "" : "opacity-60"}`} />}
                   </Link>
                 </li>
               );
@@ -185,7 +206,7 @@ export function AppShell({ userName, courses, active, voiceConsent, children }: 
           <LogoutButton />
         </div>
       </aside>
-      <main id="main" className="min-w-0 px-5 py-8 sm:px-8 lg:px-12 lg:py-10">
+      <main id="main" data-lab={labOf(pathname)} className="min-w-0 px-5 py-8 sm:px-8 lg:px-12 lg:py-10">
         <div className="mx-auto max-w-5xl">
           <VoiceConsentProvider initial={voiceConsent}>{children}</VoiceConsentProvider>
         </div>
