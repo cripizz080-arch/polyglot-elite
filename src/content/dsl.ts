@@ -229,3 +229,54 @@ export function rq(
   // Questions in Italian have Italian answers; questions in the target language have target-language answers.
   return choice(id, "reading", topics, { ...o, nativeOptions: o.native, instr: o.native ? "Rispondi in base al testo." : undefined });
 }
+
+/* ───────────── Listening Lab ───────────── */
+
+type ListeningTaskDef = ExerciseDef & { kind: "gist" | "detail" | "conversation" | "inference" | "words" | "dictation"; line?: number };
+
+const LISTEN_TOPIC = { gist: "globale", detail: "dettagli", conversation: "conversazione", inference: "inferenza", words: "parole", dictation: "dettato" } as const;
+
+/**
+ * Listening tasks for one course: `const L = listeningTasks("es")`, then
+ * `L.q("t1", "gist", {...})`, `L.words("t5", {...})`, `L.dict("t6", 3, "text of line 3", "why")`.
+ * Questions in Italian get Italian options (default); pass `native: false` to ask in the target language.
+ */
+export function listeningTasks(code: string) {
+  const topic = (k: keyof typeof LISTEN_TOPIC) => [`${code}.ascolto.${LISTEN_TOPIC[k]}`];
+  return {
+    q(
+      id: string,
+      kind: "gist" | "detail" | "conversation" | "inference",
+      o: { q: string; options: string[]; answer?: number; why: string; native?: boolean; targetOptions?: boolean; wrong?: Wrong },
+    ): ListeningTaskDef {
+      const native = o.native ?? true;
+      return { ...choice(id, "listening", topic(kind), { ...o, native, nativeOptions: native && !o.targetOptions, instr: "Rispondi in base a ciò che hai ascoltato." }), kind };
+    },
+    words(id: string, o: { q?: string; options: string[]; heard: number[]; why: string }): ListeningTaskDef {
+      return {
+        id,
+        skill: "listening",
+        topics: topic("words"),
+        kind: "words",
+        payload: {
+          type: "select",
+          instruction: T("Seleziona tutte le parole che senti nella registrazione."),
+          explanation: T(o.why),
+          prompt: o.q ?? "Quali di queste parole vengono pronunciate?",
+          promptIsNative: true,
+          options: o.options,
+          answers: o.heard,
+          optionsNative: false,
+        },
+      };
+    },
+    dict(id: string, line: number, text: string, why: string, accept: string[] = []): ListeningTaskDef {
+      return {
+        ...dictation(id, topic("dictation"), { audio: text, answers: [text, ...accept], why }),
+        payload: { type: "dictation", instruction: T("Ascolta la frase e scrivila parola per parola."), explanation: T(why), audio: text, answers: [text, ...accept] },
+        kind: "dictation",
+        line,
+      };
+    },
+  };
+}

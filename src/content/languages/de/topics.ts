@@ -50,4 +50,10 @@ export const deTopics: Record<string, string> = {
   "de.lettura.dettagli": "Lettura: informazioni specifiche",
   "de.lettura.inferenza": "Lettura: significati impliciti",
   "de.lettura.lessico": "Lettura: lessico nel contesto",
+  "de.ascolto.globale": "Ascolto: senso globale",
+  "de.ascolto.dettagli": "Ascolto: informazioni specifiche",
+  "de.ascolto.conversazione": "Ascolto: chi dice che cosa nella conversazione",
+  "de.ascolto.inferenza": "Ascolto: informazioni implicite",
+  "de.ascolto.parole": "Ascolto: riconoscere le parole nel parlato",
+  "de.ascolto.dettato": "Ascolto: dettato",
 };

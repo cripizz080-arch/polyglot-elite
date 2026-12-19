@@ -8,7 +8,8 @@ import type { PgTable } from "drizzle-orm/pg-core";
 import type { DB } from "@/server/db";
 import * as s from "@/server/db/schema";
 import { compileCourse } from "@/content/compile";
-import { validateCourse, validateNlp } from "@/content/validate";
+import { validateCourse, validateListeningAudio, validateNlp } from "@/content/validate";
+import { loadAudioManifest, type AudioManifest } from "@/content/listening-audio";
 import type { CourseDef } from "@/content/types";
 import { loadCourseNlp, readingProfile, type CourseNlp } from "@/content/nlp";
 import { createHash } from "node:crypto";
@@ -24,16 +25,19 @@ export async function publishCourse(
   db: DB,
   def: CourseDef,
   nlp: CourseNlp | null = loadCourseNlp(def.code),
+  audio: AudioManifest | null = loadAudioManifest(def.code),
 ): Promise<{ code: string; changed: boolean; stats: Record<string, number> }> {
   const c = compileCourse(def);
   const report = validateCourse(c);
   report.errors.push(...validateNlp(c, nlp, readingHash).errors);
+  report.errors.push(...validateListeningAudio(c, audio).errors);
   if (report.errors.length) throw new Error(`Content for ${def.code} failed validation:\n- ${report.errors.join("\n- ")}`);
   const textNlp = (id: string) => nlp?.texts[id.slice(`${def.code}.r.`.length)];
   const v = c.course.contentVersion;
   const code = c.course.code;
   // The release checksum covers the generated analysis too: re-running the NLP pipeline is a content change.
-  const checksum = nlp ? createHash("sha256").update(c.checksum).update(JSON.stringify(nlp)).digest("hex") : c.checksum;
+  // ...and so does the audio: a re-rendered recording is a new release.
+  const checksum = nlp || audio ? createHash("sha256").update(c.checksum).update(JSON.stringify(nlp ?? null)).update(JSON.stringify(audio?.audio ?? null)).digest("hex") : c.checksum;
 
   return db.transaction(async (tx) => {
     await tx
@@ -128,6 +132,16 @@ export async function publishCourse(
           set: excludedSet(s.readings, ["cefr", "title", "subtitle", "genre", "source", "objectives", "paragraphs", "notes", "glossary", "questions", "wordCount", "profile", "analysis", "position", "contentVersion"]),
         });
     await tx.delete(s.readings).where(and(eq(s.readings.languageCode, code), c.readings.length ? notInArray(s.readings.id, c.readings.map((r) => r.id)) : sql`true`));
+
+    if (c.listenings.length)
+      await tx
+        .insert(s.listenings)
+        .values(c.listenings.map((l) => ({ ...l, languageCode: code, media: audio!.audio[l.id.slice(`${code}.l.`.length)]!, contentVersion: v })))
+        .onConflictDoUpdate({
+          target: s.listenings.id,
+          set: excludedSet(s.listenings, ["cefr", "title", "subtitle", "genre", "source", "situation", "objectives", "pace", "speakers", "lines", "glossary", "tasks", "media", "wordCount", "position", "contentVersion"]),
+        });
+    await tx.delete(s.listenings).where(and(eq(s.listenings.languageCode, code), c.listenings.length ? notInArray(s.listenings.id, c.listenings.map((l) => l.id)) : sql`true`));
 
     // Dictionary data for the lemmas of the texts (Wiktionary), replaced as a whole.
     const lexicon = Object.entries(nlp?.lexicon ?? {});

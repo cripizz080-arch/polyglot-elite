@@ -50,4 +50,10 @@ export const enTopics: Record<string, string> = {
   "en.lettura.dettagli": "Lettura: informazioni specifiche",
   "en.lettura.inferenza": "Lettura: significati impliciti",
   "en.lettura.lessico": "Lettura: lessico nel contesto",
+  "en.ascolto.globale": "Ascolto: senso globale",
+  "en.ascolto.dettagli": "Ascolto: informazioni specifiche",
+  "en.ascolto.conversazione": "Ascolto: chi dice che cosa nella conversazione",
+  "en.ascolto.inferenza": "Ascolto: informazioni implicite",
+  "en.ascolto.parole": "Ascolto: riconoscere le parole nel parlato",
+  "en.ascolto.dettato": "Ascolto: dettato",
 };

@@ -22,12 +22,24 @@ export interface CheckOutcome {
   diff?: WordDiff[];
   pairResults?: boolean[];
   expectedIsNative?: boolean;
+  optionResults?: { correct: number[]; missed: number[]; wrong: number[] };
+  dictation?: {
+    total: number;
+    correct: number;
+    accent: { given: string; expected: string }[];
+    spelling: { given: string; expected: string }[];
+    misheard: { given: string; expected: string }[];
+    missing: string[];
+    extra: string[];
+  };
 }
 
 export interface ExerciseEnv {
   locale: string;
   langCode: string;
   keyboard: string[][];
+  /** Focus the answer field when it appears (default). Off on pages that show many exercises at once. */
+  autoFocus?: boolean;
 }
 
 /* ───────── audio ───────── */
@@ -50,6 +62,45 @@ export function SpeakButton({ text, locale, rate = 1, label = "Ascolta", classNa
       <svg aria-hidden width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
         <path d="M2 6h3l4-3v10L5 10H2z" />
         <path d="M11 5.5a3.5 3.5 0 0 1 0 5" stroke="currentColor" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+      </svg>
+      {label}
+    </button>
+  );
+}
+
+/**
+ * Plays one stretch of a recorded audio file (a line of a listening), at the chosen rate.
+ * Used by dictations of the Listening Lab, whose text is never sent to the browser.
+ */
+export function ClipButton({ clip, rate = 1, label }: { clip: { src: string; start: number; end: number }; rate?: number; label: string }) {
+  const ref = useRef<HTMLAudioElement | null>(null);
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => () => ref.current?.pause(), []);
+  function play() {
+    const a = (ref.current ??= new Audio(clip.src));
+    a.preservesPitch = true;
+    a.playbackRate = rate;
+    a.currentTime = clip.start / 1000;
+    const stopAt = clip.end / 1000;
+    const onTime = () => {
+      if (a.currentTime >= stopAt) {
+        a.pause();
+        a.removeEventListener("timeupdate", onTime);
+        setPlaying(false);
+      }
+    };
+    a.addEventListener("timeupdate", onTime);
+    setPlaying(true);
+    void a.play().catch(() => setPlaying(false));
+  }
+  return (
+    <button
+      type="button"
+      onClick={play}
+      className={`inline-flex h-9 items-center gap-1.5 rounded-md border bg-surface px-3 text-sm text-ink hover:bg-surface-2 ${playing ? "border-accent" : "border-rule"}`}
+    >
+      <svg aria-hidden width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+        <path d="M4 2.5v11l9-5.5z" />
       </svg>
       {label}
     </button>
@@ -124,8 +175,8 @@ function TextAnswer({
 }) {
   const ref = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
   useEffect(() => {
-    if (!disabled) ref.current?.focus();
-  }, [disabled]);
+    if (!disabled && env.autoFocus !== false) ref.current?.focus();
+  }, [disabled, env.autoFocus]);
   const cls = "lang w-full rounded-md border border-rule bg-surface px-3 text-[1.25rem] text-ink placeholder:text-muted/70 focus:border-accent focus:outline-none disabled:opacity-80";
   const common = {
     ref,
@@ -201,6 +252,57 @@ function ChoiceEx({ ex, env, locked, onDraft, result }: { ex: Extract<PublicExer
           );
         })}
       </div>
+    </div>
+  );
+}
+
+function SelectEx({ ex, env, locked, onDraft, result }: { ex: Extract<PublicExercise, { type: "select" }>; env: ExerciseEnv; locked: boolean; onDraft: (d: Draft) => void; result: CheckOutcome | null }) {
+  const [sel, setSel] = useState<number[]>([]);
+  const r = result?.optionResults;
+  return (
+    <div>
+      {ex.prompt && (
+        <p lang={ex.promptIsNative ? "it" : env.langCode} className={`mb-5 ${ex.promptIsNative ? "text-lg" : "lang text-[1.4rem] leading-snug"}`}>
+          {ex.prompt}
+        </p>
+      )}
+      <div role="group" aria-label="Opzioni: puoi sceglierne più di una" className="flex flex-wrap gap-2">
+        {ex.options.map((o) => {
+          const picked = sel.includes(o.id);
+          const state = r
+            ? r.correct.includes(o.id)
+              ? "border-accent bg-accent-soft"
+              : r.wrong.includes(o.id)
+                ? "border-danger bg-danger-soft line-through"
+                : r.missed.includes(o.id)
+                  ? "border-dashed border-accent"
+                  : "border-rule opacity-60"
+            : picked
+              ? "border-accent bg-accent-soft"
+              : "border-rule";
+          return (
+            <button
+              key={o.id}
+              type="button"
+              aria-pressed={picked}
+              disabled={locked}
+              title={r?.missed.includes(o.id) ? "Era nell'audio: non l'hai selezionata" : undefined}
+              onClick={() => {
+                const next = picked ? sel.filter((x) => x !== o.id) : [...sel, o.id];
+                setSel(next);
+                onDraft({ answer: { indices: next }, ready: next.length > 0 });
+              }}
+              lang={ex.optionsNative ? undefined : env.langCode}
+              className={`min-h-11 rounded-md border bg-surface px-3.5 py-2 hover:border-accent disabled:cursor-default ${ex.optionsNative ? "text-base" : "lang text-[1.1rem]"} ${state}`}
+            >
+              {o.text}
+            </button>
+          );
+        })}
+      </div>
+      <p className="mt-3 text-sm text-muted">
+        {r ? "Bordo tratteggiato: parola presente che non hai selezionato. Barrata: parola selezionata che non c'era." : "Puoi selezionare più opzioni. Ogni scelta sbagliata annulla una giusta."}
+      </p>
     </div>
   );
 }
@@ -358,7 +460,12 @@ function DictationEx({ ex, env, locked, onDraft, submit }: { ex: Extract<PublicE
   const tts = useBrowserValue(ttsSupported, true);
   return (
     <div>
-      {tts ? (
+      {ex.clip ? (
+        <div className="mb-5 flex gap-2">
+          <ClipButton clip={ex.clip} label="Ascolta la frase" />
+          <ClipButton clip={ex.clip} rate={0.75} label="Più lenta" />
+        </div>
+      ) : tts ? (
         <div className="mb-5 flex gap-2">
           <SpeakButton text={ex.audio} locale={env.locale} label="Ascolta" />
           <SpeakButton text={ex.audio} locale={env.locale} rate={0.65} label="Più lento" />
@@ -461,7 +568,8 @@ export function ResultPanel({ result, env }: { result: CheckOutcome; env: Exerci
           <p lang={result.expectedIsNative ? undefined : env.langCode} className={result.expectedIsNative ? "text-base font-medium" : "lang text-[1.2rem]"}>
             {result.expected}
           </p>
-          {result.diff && result.diff.some((d) => d.status !== "ok") && (
+          {result.dictation && <DictationReport d={result.dictation} env={env} />}
+          {!result.dictation && result.diff && result.diff.some((d) => d.status !== "ok") && (
             <p lang={env.langCode} className="lang mt-1 flex flex-wrap gap-x-1.5 text-[1.05rem]" aria-label="Confronto parola per parola">
               {result.diff.map((d, i) => (
                 <span
@@ -481,10 +589,49 @@ export function ResultPanel({ result, env }: { result: CheckOutcome; env: Exerci
   );
 }
 
+/** Word-by-word breakdown of a dictation: what was heard right, and each kind of slip. */
+function DictationReport({ d, env }: { d: NonNullable<CheckOutcome["dictation"]>; env: ExerciseEnv }) {
+  const pairs = (title: string, list: { given: string; expected: string }[]) =>
+    list.length > 0 && (
+      <li>
+        <span className="text-muted">{title}: </span>
+        {list.map((x, i) => (
+          <span key={i} lang={env.langCode} className="lang mr-2 inline-block">
+            <span className="text-danger line-through">{x.given}</span> → <span className="font-medium">{x.expected}</span>
+          </span>
+        ))}
+      </li>
+    );
+  const words = (title: string, list: string[], cls: string) =>
+    list.length > 0 && (
+      <li>
+        <span className="text-muted">{title}: </span>
+        <span lang={env.langCode} className={`lang ${cls}`}>
+          {list.join(", ")}
+        </span>
+      </li>
+    );
+  return (
+    <div className="mt-2 text-[0.9375rem]">
+      <p>
+        Parole scritte esattamente: <strong>{d.correct}</strong> su {d.total}
+      </p>
+      <ul className="mt-1 space-y-0.5">
+        {pairs("Parola confusa o non capita", d.misheard)}
+        {pairs("Errore di ortografia", d.spelling)}
+        {pairs("Accento o diacritico", d.accent)}
+        {words("Non scritte", d.missing, "rounded bg-mark px-1")}
+        {words("Scritte ma non dette", d.extra, "text-danger line-through")}
+      </ul>
+    </div>
+  );
+}
+
 /* ───────── public component ───────── */
 
 const TYPE_LABEL: Record<PublicExercise["type"], string> = {
   choice: "Scelta",
+  select: "Selezione multipla",
   cloze: "Completa",
   translate: "Traduci",
   order: "Ordina",
@@ -535,6 +682,7 @@ export function Exercise({
       <p className="mb-1 text-sm text-muted">{TYPE_LABEL[ex.type]}</p>
       <h2 className="mb-6 text-lg font-medium">{ex.instruction}</h2>
       {ex.type === "choice" && <ChoiceEx ex={ex} {...props} result={result} />}
+      {ex.type === "select" && <SelectEx ex={ex} {...props} result={result} />}
       {ex.type === "cloze" && <ClozeEx ex={ex} {...props} submit={submitIfReady} />}
       {ex.type === "translate" && <TranslateEx ex={ex} {...props} submit={submitIfReady} />}
       {ex.type === "order" && <OrderEx ex={ex} {...props} />}

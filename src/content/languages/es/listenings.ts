@@ -1,0 +1,402 @@
+/**
+ * Listening Lab — Spanish. Original scripts written for the course, graded A1–C2, with voices
+ * from Spain, Mexico and Argentina (Río de la Plata) so learners meet the main varieties.
+ */
+import type { ListeningDef } from "../../types";
+import { T, gloss, listeningTasks, vocab } from "../../dsl";
+
+const L = listeningTasks("es");
+
+export const esListenings: ListeningDef[] = [
+  {
+    id: "estacion-de-autobuses",
+    cefr: "A1",
+    title: "En la estación de autobuses",
+    subtitle: T("Comprare un biglietto dell'autobus"),
+    genre: "dialogue",
+    source: { kind: "original" },
+    situation: T("Ana è alla biglietteria di una stazione degli autobus di Madrid. Parla con l'impiegato."),
+    objectives: {
+      comprehension: [T("Capire orari, prezzi e indicazioni in un dialogo di servizio"), T("Riconoscere la forma di cortesia usted")],
+      language: [T("Le ore: y cuarto, y media"), T("Numeri da 20 a 50")],
+    },
+    pace: "slow",
+    speakers: [
+      { id: "ana", name: "Ana", voice: "es-ES-sharvard-f", role: T("viaggiatrice") },
+      { id: "emp", name: "Empleado", voice: "es-ES-davefx", role: T("impiegato della biglietteria") },
+    ],
+    lines: [
+      { speaker: "ana", text: "Buenos días. Quería un billete para Valencia, por favor.", translation: T("Buongiorno. Vorrei un biglietto per Valencia, per favore.") },
+      { speaker: "emp", text: "Buenos días. ¿Para hoy?", translation: T("Buongiorno. Per oggi?") },
+      { speaker: "ana", text: "Sí, para hoy. ¿A qué hora sale el próximo autobús?", translation: T("Sì, per oggi. A che ora parte il prossimo autobus?") },
+      { speaker: "emp", text: "Hay uno a las once y cuarto y otro a la una y media.", translation: T("Ce n'è uno alle undici e un quarto e un altro all'una e mezza.") },
+      { speaker: "ana", text: "El de las once y cuarto, por favor. ¿Cuánto cuesta?", translation: T("Quello delle undici e un quarto, per favore. Quanto costa?") },
+      { speaker: "emp", text: "Solo ida, veintiocho euros. Ida y vuelta, cuarenta y cinco.", translation: T("Solo andata, ventotto euro. Andata e ritorno, quarantacinque.") },
+      { speaker: "ana", text: "Solo ida. Vuelvo en tren el domingo.", translation: T("Solo andata. Torno in treno domenica.") },
+      { speaker: "emp", text: "Muy bien. ¿Paga con tarjeta o en efectivo?", translation: T("Molto bene. Paga con la carta o in contanti?") },
+      { speaker: "ana", text: "Con tarjeta. ¿De qué andén sale?", translation: T("Con la carta. Da quale banchina parte?") },
+      { speaker: "emp", text: "Del andén siete. Pero hoy hay obras: tiene que bajar la escalera y girar a la derecha.", translation: T("Dalla banchina sette. Ma oggi ci sono dei lavori: deve scendere le scale e girare a destra.") },
+      { speaker: "ana", text: "Perfecto. Muchas gracias.", translation: T("Perfetto. Grazie mille.") },
+      { speaker: "emp", text: "A usted. ¡Buen viaje!", translation: T("Grazie a lei. Buon viaggio!") },
+    ],
+    glossary: [
+      gloss(vocab("anden", "andén", "noun", "banchina (di stazione degli autobus o dei treni)", { gender: "m", ex: "El autobús sale del andén siete.", forms: [["plurale", "andenes"]] })),
+      gloss(vocab("ida-y-vuelta", "ida y vuelta", "phrase", "andata e ritorno", { ex: "Un billete de ida y vuelta, por favor.", notes: "«Solo ida» = solo andata." })),
+      gloss(vocab("obras", "obras", "noun", "lavori (in corso)", { gender: "f", ex: "Hay obras en la estación.", notes: "Al plurale indica lavori di costruzione o riparazione." })),
+      gloss(vocab("girar", "girar", "verb", "girare, svoltare", { ex: "Gire a la derecha.", coll: ["girar a la derecha", "girar a la izquierda"] })),
+    ],
+    tasks: [
+      L.q("t1", "gist", {
+        q: "Che cosa vuole fare Ana?",
+        options: ["Comprare un biglietto dell'autobus per Valencia", "Prenotare un treno per Valencia", "Chiedere informazioni su un albergo a Valencia", "Cambiare un biglietto già comprato"],
+        why: "Ana dice «Quería un billete para Valencia» in una stazione degli autobus. «Quería» qui non è un passato vero: è un modo cortese di chiedere, come l'italiano «vorrei».",
+      }),
+      L.q("t2", "detail", {
+        q: "A che ora parte l'autobus che sceglie Ana?",
+        options: ["Alle 11:15", "Alle 13:30", "Alle 11:45", "Alle 12:15"],
+        why: "«Las once y cuarto» sono le 11:15: «y cuarto» = e un quarto. L'altro autobus parte «a la una y media» (13:30), ma Ana sceglie «el de las once y cuarto».",
+      }),
+      L.q("t3", "detail", {
+        q: "Quanto paga Ana?",
+        options: ["28 euro", "45 euro", "18 euro", "24 euro"],
+        why: "Ana prende «solo ida», che costa «veintiocho euros» (28). 45 euro è il prezzo di andata e ritorno. Attenzione a veintiocho (28) e dieciocho (18): cambia solo l'inizio della parola.",
+      }),
+      L.q("t4", "conversation", {
+        q: "Come si parlano Ana e l'impiegato?",
+        options: ["Si danno del lei, come cliente e impiegato che non si conoscono", "Si danno del tu, come due amici", "L'impiegato dà del tu ad Ana, lei gli dà del lei", "Non si capisce dal dialogo"],
+        why: "L'impiegato dice «¿Paga…?», «tiene que bajar» e alla fine «A usted»: verbi alla terza persona e il pronome usted, la forma di cortesia spagnola (come il «lei» italiano).",
+      }),
+      L.q("t5", "inference", {
+        q: "Perché Ana compra solo l'andata?",
+        options: ["Perché tornerà a Madrid in treno", "Perché il ritorno in autobus costa troppo", "Perché non sa ancora quando tornerà", "Perché si trasferisce a Valencia"],
+        why: "Subito dopo «Solo ida» Ana aggiunge «Vuelvo en tren el domingo»: il legame tra le due frasi non è detto, ma è chiaro che il biglietto di ritorno in autobus non le serve.",
+      }),
+      L.words("t6", {
+        options: ["billete", "andén", "derecha", "tarjeta", "vuelta", "vuelo", "izquierda", "tarta", "bolsa"],
+        heard: [0, 1, 2, 3, 4],
+        why: "Si sentono billete, andén, derecha, tarjeta e vuelta (in «ida y vuelta»). Vuelo (volo) somiglia a vuelta, e tarta a tarjeta, ma non vengono detti; l'impiegato dice «a la derecha», non «a la izquierda».",
+      }),
+      L.dict("t7", 8, "Con tarjeta. ¿De qué andén sale?", "Due accenti scritti da non dimenticare: «qué», interrogativo, e «andén», parola acuta che finisce in -n. Nelle domande lo spagnolo usa anche il punto interrogativo rovesciato all'inizio."),
+    ],
+  },
+  {
+    id: "mensaje-de-lucia",
+    cefr: "A2",
+    title: "Un mensaje de voz de Lucía",
+    subtitle: T("Un invito in un messaggio vocale, con l'accento di Buenos Aires"),
+    genre: "voicemail",
+    source: { kind: "original" },
+    situation: T("Lucía, di Buenos Aires, lascia un messaggio vocale alla sua amica Marta."),
+    objectives: {
+      comprehension: [T("Capire un invito: quando, dove, che cosa portare"), T("Riconoscere il voseo e il lessico rioplatense")],
+      language: [T("Imperativo: escuchame, traé, llamame"), T("Imperativo negativo: no le digas")],
+    },
+    speakers: [{ id: "lucia", name: "Lucía", voice: "es-AR-daniela", role: T("un'amica di Marta") }],
+    lines: [
+      { speaker: "lucia", text: "Hola, Marta, soy Lucía. Te llamo porque no me contestás el celular desde ayer.", translation: T("Ciao Marta, sono Lucía. Ti chiamo perché da ieri non rispondi al cellulare.") },
+      { speaker: "lucia", text: "Escuchame, el viernes cumple años mi hermano Nico y le vamos a hacer una fiesta sorpresa en casa de mis viejos.", translation: T("Senti, venerdì è il compleanno di mio fratello Nico e gli facciamo una festa a sorpresa a casa dei miei.") },
+      { speaker: "lucia", text: "Empieza a las nueve, pero vos tenés que llegar antes, tipo ocho y media, porque Nico llega a las nueve en punto.", translation: T("Comincia alle nove, ma tu devi arrivare prima, verso le otto e mezza, perché Nico arriva alle nove in punto.") },
+      { speaker: "lucia", text: "Ah, y no le digas nada a Sofi, que no sabe guardar un secreto.", translation: T("Ah, e non dire niente a Sofi, che non sa tenere un segreto.") },
+      { speaker: "lucia", text: "Si querés traer algo, traé hielo o algo para tomar; la comida la hace mi mamá.", translation: T("Se vuoi portare qualcosa, porta del ghiaccio o qualcosa da bere; da mangiare lo prepara mia mamma.") },
+      { speaker: "lucia", text: "La dirección es la de siempre, pero ojo: el timbre no anda, así que mandame un mensaje cuando estés en la puerta.", translation: T("L'indirizzo è il solito, ma attenzione: il campanello non funziona, quindi mandami un messaggio quando sei alla porta.") },
+      { speaker: "lucia", text: "Bueno, nada más. Llamame cuando puedas. ¡Chau, un beso!", translation: T("Bene, è tutto. Chiamami quando puoi. Ciao, un bacio!") },
+    ],
+    glossary: [
+      gloss(vocab("celular", "celular", "noun", "cellulare (America Latina)", { gender: "m", notes: "In Spagna si dice «móvil».", register: "neutral" })),
+      gloss(vocab("viejos", "viejos", "noun", "i genitori (colloquiale, Río de la Plata)", { gender: "m", notes: "«Mis viejos» = i miei genitori: affettuoso, non offensivo.", register: "colloquial" })),
+      gloss(vocab("timbre", "timbre", "noun", "campanello", { gender: "m", ex: "El timbre no anda." })),
+      gloss(vocab("andar-funcionar", "andar", "verb", "funzionare (di un apparecchio)", { notes: "Uso colloquiale frequente in America Latina: «el timbre no anda».", register: "colloquial" }), "anda"),
+    ],
+    tasks: [
+      L.q("t1", "gist", {
+        q: "Perché Lucía chiama Marta?",
+        options: ["Per invitarla alla festa a sorpresa per il fratello", "Per chiederle di cucinare per una festa", "Per dirle che la festa è annullata", "Per chiederle l'indirizzo di Sofi"],
+        why: "Il cuore del messaggio è «le vamos a hacer una fiesta sorpresa»: il resto (ora, cosa portare, campanello) sono i dettagli dell'invito.",
+      }),
+      L.q("t2", "detail", {
+        q: "A che ora deve arrivare Marta?",
+        options: ["Verso le 20:30", "Alle 21:00 in punto", "Alle 20:00", "Verso le 21:30"],
+        why: "La festa «empieza a las nueve», ma Marta deve arrivare prima: «tipo ocho y media». «Tipo» qui significa «più o meno, verso» (colloquiale).",
+      }),
+      L.q("t3", "detail", {
+        q: "Che cosa può portare Marta?",
+        options: ["Ghiaccio o qualcosa da bere", "Qualcosa da mangiare", "Un regalo da parte di Sofi", "Delle sedie"],
+        why: "«Traé hielo o algo para tomar»: tomar, in America Latina, significa spesso «bere». Il cibo («la comida») lo prepara la mamma di Lucía.",
+      }),
+      L.q("t4", "inference", {
+        q: "Che cosa si capisce del rapporto tra Lucía e Marta?",
+        options: ["Sono amiche e Marta è già stata a casa dei genitori di Lucía", "Si sono conosciute da poco", "Marta è la sorella di Nico", "Marta lavora con la mamma di Lucía"],
+        why: "Lucía non dà l'indirizzo: dice «la dirección es la de siempre», «quella di sempre». Quindi Marta ci è già stata, e il tono («un beso», «escuchame») è da amiche.",
+      }),
+      L.q("t5", "inference", {
+        q: "Da quali indizi si capisce che Lucía parla lo spagnolo del Río de la Plata?",
+        options: ["Usa vos con forme come «contestás» e «tenés», e parole come «celular» e «viejos»", "Usa vosotros e dice «móvil»", "Pronuncia la «c» come l'inglese «th»", "Dà del lei all'amica"],
+        why: "Il voseo (vos tenés, vos querés, contestás) e l'imperativo con l'accento sull'ultima sillaba (escuchame, traé) sono tipici dell'Argentina e dell'Uruguay. Nel suo accento, inoltre, «ll» e «y» suonano come «sh».",
+      }),
+      L.words("t6", {
+        options: ["celular", "viejos", "hielo", "timbre", "sorpresa", "fiesta", "cielo", "tiempo", "hermana"],
+        heard: [0, 1, 2, 3, 4, 5],
+        why: "Si sentono celular, viejos, hielo, timbre, sorpresa e fiesta. Cielo fa rima con hielo, tiempo somiglia a timbre, e Lucía parla di suo «hermano» (fratello), non di una «hermana».",
+      }),
+      L.dict("t7", 3, "Ah, y no le digas nada a Sofi, que no sabe guardar un secreto.", "«No le digas» è l'imperativo negativo: in spagnolo si forma con il congiuntivo (digas, da decir), non con l'imperativo. «Que» all'inizio della seconda parte vale «perché»."),
+    ],
+  },
+  {
+    id: "de-mexico-a-madrid",
+    cefr: "B1",
+    title: "De México a Madrid",
+    subtitle: T("Intervista radiofonica a un'ingegnera messicana che vive in Spagna"),
+    genre: "interview",
+    source: { kind: "original" },
+    situation: T("In un programma radiofonico spagnolo, il giornalista Carlos intervista Mariana, un'ingegnera messicana che vive a Madrid."),
+    objectives: {
+      comprehension: [T("Seguire un'intervista e distinguere domande e risposte"), T("Cogliere esperienze e sentimenti espressi con ironia leggera")],
+      language: [T("Differenze di lessico tra Messico e Spagna"), T("Congiuntivo imperfetto dopo pedir: que me repitieran")],
+    },
+    speakers: [
+      { id: "carlos", name: "Carlos", voice: "es-ES-sharvard-m", role: T("giornalista, spagnolo") },
+      { id: "mariana", name: "Mariana", voice: "es-MX-claude", role: T("ingegnera, messicana") },
+    ],
+    lines: [
+      { speaker: "carlos", text: "Hoy está con nosotros Mariana Ramírez, una ingeniera mexicana que vive en Madrid desde hace tres años. Mariana, bienvenida.", translation: T("Oggi è con noi Mariana Ramírez, un'ingegnera messicana che vive a Madrid da tre anni. Mariana, benvenuta.") },
+      { speaker: "mariana", text: "Muchas gracias, Carlos. Es un gusto estar aquí.", translation: T("Grazie mille, Carlos. È un piacere essere qui.") },
+      { speaker: "carlos", text: "¿Qué fue lo que más te sorprendió cuando llegaste a España?", translation: T("Che cosa ti ha sorpreso di più quando sei arrivata in Spagna?") },
+      { speaker: "mariana", text: "Pues, mira, yo pensaba que como hablamos el mismo idioma no iba a tener ningún problema. Y la verdad es que el primer mes me la pasé pidiendo que me repitieran las cosas.", translation: T("Be', guarda, pensavo che, siccome parliamo la stessa lingua, non avrei avuto nessun problema. E in realtà il primo mese l'ho passato a chiedere che mi ripetessero le cose.") },
+      { speaker: "carlos", text: "¿Por el acento?", translation: T("Per l'accento?") },
+      { speaker: "mariana", text: "Por el acento y, sobre todo, por las palabras. En México decimos carro y computadora; aquí dicen coche y ordenador. El primer día en la oficina pedí una computadora y todos se rieron, con cariño, eso sí.", translation: T("Per l'accento e soprattutto per le parole. In Messico diciamo «carro» e «computadora»; qui dicono «coche» e «ordenador». Il primo giorno in ufficio ho chiesto una «computadora» e tutti si sono messi a ridere, con affetto, però.") },
+      { speaker: "carlos", text: "¿Y hubo algo que te costara más que el vocabulario?", translation: T("E c'è stato qualcosa che ti è costato più fatica del vocabolario?") },
+      { speaker: "mariana", text: "Los horarios. En Madrid se come a las tres y se cena a las diez. Al principio, a las siete de la tarde ya me moría de hambre.", translation: T("Gli orari. A Madrid si pranza alle tre e si cena alle dieci. All'inizio, alle sette di sera, stavo già morendo di fame.") },
+      { speaker: "carlos", text: "Después de tres años, ¿te sientes en casa?", translation: T("Dopo tre anni, ti senti a casa?") },
+      { speaker: "mariana", text: "Sí, aunque extraño mucho la comida de mi mamá. Y ahora, cuando voy a México, mis amigos se burlan de mí porque se me escapa algún vale.", translation: T("Sì, anche se mi manca molto la cucina di mia mamma. E adesso, quando vado in Messico, i miei amici mi prendono in giro perché mi scappa qualche «vale».") },
+    ],
+    glossary: [
+      gloss(vocab("carro", "carro", "noun", "automobile (Messico e gran parte dell'America Latina)", { gender: "m", notes: "In Spagna si dice «coche»; in Argentina «auto»." })),
+      gloss(vocab("ordenador", "ordenador", "noun", "computer (Spagna)", { gender: "m", notes: "In America Latina si dice «computadora»." })),
+      gloss(vocab("extranar", "extrañar", "verb", "sentire la mancanza di", { ex: "Extraño la comida de mi mamá.", notes: "Comune in America Latina; in Spagna si dice anche «echar de menos»." }), "extraño"),
+      gloss(vocab("burlarse", "burlarse de", "verb", "prendere in giro", { ex: "Se burlan de mí." }), "burlan"),
+      gloss(vocab("carino", "cariño", "noun", "affetto", { gender: "m", ex: "Se rieron con cariño." })),
+    ],
+    tasks: [
+      L.q("t1", "gist", {
+        q: "Di che cosa parla soprattutto l'intervista?",
+        options: ["Delle sorprese di una messicana a Madrid, con la lingua e con gli orari", "Del lavoro di ingegnere in Messico", "Delle differenze tra la cucina messicana e quella spagnola", "Di come imparare lo spagnolo da adulti"],
+        why: "Le domande di Carlos ruotano tutte intorno all'arrivo di Mariana in Spagna («¿Qué fue lo que más te sorprendió…?») e le risposte parlano di parole, accento e orari.",
+      }),
+      L.q("t2", "detail", {
+        q: "Da quanto tempo Mariana vive a Madrid?",
+        options: ["Da tre anni", "Da tre mesi", "Da un anno", "Da tredici anni"],
+        why: "«Vive en Madrid desde hace tres años»: «desde hace» + durata = «da» + durata. Carlos lo ripete alla fine: «Después de tres años».",
+      }),
+      L.q("t3", "detail", {
+        q: "Quale parola usava Mariana in ufficio per «computer»?",
+        options: ["computadora", "ordenador", "carro", "coche"],
+        targetOptions: true,
+        why: "«Pedí una computadora y todos se rieron»: in Spagna si dice «ordenador». Carro/coche è invece la coppia per «automobile».",
+      }),
+      L.q("t4", "conversation", {
+        q: "Che tono ha la conversazione tra Carlos e Mariana?",
+        options: ["Cordiale: Carlos le dà del tu e Mariana risponde con un po' di umorismo", "Formale: si danno del lei per tutta l'intervista", "Teso: Mariana critica la Spagna", "Distaccato: Carlos legge domande senza ascoltare le risposte"],
+        why: "Dopo la presentazione al pubblico, Carlos passa al tu («te sorprendió», «llegaste», «te sientes»), normale nella radio spagnola. Mariana scherza su se stessa («me moría de hambre», «se me escapa algún vale»).",
+      }),
+      L.q("t5", "inference", {
+        q: "Che cosa vuol dire che a Mariana, in Messico, «se le escapa algún vale»?",
+        options: ["Ha preso senza volerlo un'abitudine tipica dello spagnolo di Spagna", "Dimentica le parole messicane", "Parla male lo spagnolo", "Dice sempre di sì a tutto"],
+        why: "«Vale» (= d'accordo, va bene) è tipicissimo della Spagna. «Se me escapa» indica qualcosa che succede involontariamente: è il segno che il suo modo di parlare è cambiato.",
+      }),
+      L.words("t6", {
+        options: ["extraño", "cariño", "horarios", "hambre", "oficina", "extranjero", "carrera", "hombre", "hora"],
+        heard: [0, 1, 2, 3, 4],
+        why: "Si sentono extraño, cariño, horarios, hambre e oficina. Hombre somiglia ad hambre, carrera a carro, e hora è dentro «horarios» o «ahora» ma da sola non viene detta.",
+      }),
+      L.dict("t7", 7, "Los horarios. En Madrid se come a las tres y se cena a las diez. Al principio, a las siete de la tarde ya me moría de hambre.", "«Se come», «se cena»: il «se» impersonale indica ciò che si fa in generale (come l'italiano «si mangia»). «Me moría de hambre» è un'iperbole all'imperfetto: un'abitudine di quel periodo."),
+    ],
+  },
+  {
+    id: "semana-de-cuatro-dias",
+    cefr: "B2",
+    title: "¿Semana laboral de cuatro días?",
+    subtitle: T("Un dibattito radiofonico tra un conduttore e un'economista"),
+    genre: "interview",
+    source: { kind: "original" },
+    situation: T("Andrés conduce un programma di attualità; ospite in studio l'economista argentina Valeria, che ha studiato le sperimentazioni della settimana corta."),
+    objectives: {
+      comprehension: [T("Distinguere fatti, opinioni e obiezioni in un dibattito"), T("Capire una posizione sfumata, né a favore né contro")],
+      language: [T("Connettivi: ahora bien, o sea, eso sí, tampoco"), T("Futuro e condizionale di probabilità: habrá quien piense, yo no diría")],
+    },
+    speakers: [
+      { id: "andres", name: "Andrés", voice: "es-ES-davefx", role: T("conduttore") },
+      { id: "valeria", name: "Valeria", voice: "es-AR-daniela", role: T("economista") },
+    ],
+    lines: [
+      { speaker: "andres", text: "La semana laboral de cuatro días ya se está probando en varias empresas. Valeria, usted ha estudiado estos experimentos. ¿Funcionan?", translation: T("La settimana lavorativa di quattro giorni si sta già sperimentando in diverse aziende. Valeria, lei ha studiato questi esperimenti. Funzionano?") },
+      { speaker: "valeria", text: "Depende de qué entendamos por funcionar. Si la pregunta es si la gente está más contenta, la respuesta es claramente que sí: baja el estrés y casi nadie quiere volver atrás.", translation: T("Dipende da che cosa intendiamo per funzionare. Se la domanda è se la gente è più contenta, la risposta è chiaramente sì: lo stress diminuisce e quasi nessuno vuole tornare indietro.") },
+      { speaker: "andres", text: "Pero las empresas no viven de la felicidad de sus empleados.", translation: T("Ma le aziende non vivono della felicità dei loro dipendenti.") },
+      { speaker: "valeria", text: "No, claro. Lo interesante es que en muchos casos la productividad no bajó. Hubo menos reuniones inútiles y la gente se organizó mejor.", translation: T("No, certo. La cosa interessante è che in molti casi la produttività non è calata. Ci sono state meno riunioni inutili e la gente si è organizzata meglio.") },
+      { speaker: "andres", text: "¿En todos los sectores?", translation: T("In tutti i settori?") },
+      { speaker: "valeria", text: "Ahí está el problema. En una oficina se puede concentrar el trabajo; en un hospital o en una escuela, no. Si un enfermero trabaja un día menos, alguien tiene que cubrir ese turno, y eso cuesta dinero.", translation: T("Ecco il problema. In un ufficio si può concentrare il lavoro; in un ospedale o in una scuola, no. Se un infermiere lavora un giorno in meno, qualcuno deve coprire quel turno, e questo costa.") },
+      { speaker: "andres", text: "O sea, que no es una solución para todos.", translation: T("Quindi non è una soluzione per tutti.") },
+      { speaker: "valeria", text: "Exacto. Yo no diría que es una moda pasajera, pero tampoco una receta universal. Habría que adaptarla a cada sector y, sobre todo, medir los resultados antes de generalizarla.", translation: T("Esatto. Non direi che è una moda passeggera, ma nemmeno una ricetta universale. Bisognerebbe adattarla a ogni settore e, soprattutto, misurare i risultati prima di generalizzarla.") },
+      { speaker: "andres", text: "Habrá quien piense que es un lujo que solo pueden permitirse las grandes empresas.", translation: T("Ci sarà chi pensa che sia un lusso che possono permettersi solo le grandi aziende.") },
+      { speaker: "valeria", text: "Puede ser. Pero hace cien años también parecía un lujo el fin de semana.", translation: T("Può darsi. Ma cent'anni fa sembrava un lusso anche il fine settimana.") },
+    ],
+    glossary: [
+      gloss(vocab("turno", "turno", "noun", "turno (di lavoro)", { gender: "m", coll: ["cubrir un turno", "turno de noche"] })),
+      gloss(vocab("cubrir", "cubrir", "verb", "coprire; qui: sostituire qualcuno in un turno", { coll: ["cubrir un turno", "cubrir los gastos"] })),
+      gloss(vocab("moda-pasajera", "moda pasajera", "phrase", "moda passeggera")),
+      gloss(vocab("receta", "receta", "noun", "ricetta; in senso figurato: soluzione pronta", { gender: "f", notes: "Anche «ricetta medica»." })),
+      gloss(vocab("lujo", "lujo", "noun", "lusso", { gender: "m", coll: ["permitirse un lujo", "de lujo"] })),
+    ],
+    tasks: [
+      L.q("t1", "gist", {
+        q: "Qual è, in sintesi, la posizione di Valeria?",
+        options: ["È favorevole con riserve: funziona in alcuni settori e va adattata e misurata", "È contraria: è solo una moda", "È del tutto favorevole: va introdotta ovunque", "Non ha un'opinione e riporta solo dati"],
+        why: "Valeria riconosce i benefici (meno stress, produttività stabile) ma segnala il limite di ospedali e scuole e chiude con «ni moda pasajera… ni receta universal»: una posizione sfumata.",
+      }),
+      L.q("t2", "detail", {
+        q: "Che cosa è successo alla produttività in molte aziende?",
+        options: ["Non è diminuita", "È aumentata del doppio", "È diminuita leggermente", "Non è stata misurata"],
+        why: "«En muchos casos la productividad no bajó»: non è calata. Valeria non parla di aumenti, e insiste anzi sulla necessità di «medir los resultados».",
+      }),
+      L.q("t3", "detail", {
+        q: "Perché la settimana corta è difficile in un ospedale?",
+        options: ["Perché qualcuno deve coprire i turni, e questo costa", "Perché gli infermieri non la vogliono", "Perché è vietata dalla legge", "Perché gli ospedali hanno già troppe riunioni"],
+        why: "«Si un enfermero trabaja un día menos, alguien tiene que cubrir ese turno, y eso cuesta dinero»: dove il lavoro non si può concentrare, servono più persone.",
+      }),
+      L.q("t4", "conversation", {
+        q: "Che ruolo ha Andrés nella discussione?",
+        options: ["Solleva obiezioni per spingere l'ospite a precisare", "È d'accordo su tutto con l'ospite", "Difende la settimana corta contro l'ospite", "Cambia continuamente argomento"],
+        why: "«Pero las empresas no viven de la felicidad…», «¿En todos los sectores?», «Habrá quien piense…»: Andrés fa l'avvocato del diavolo e riassume («O sea, que…»), come un buon conduttore.",
+      }),
+      L.q("t5", "inference", {
+        q: "Che cosa vuole dire Valeria con l'ultima frase sul fine settimana?",
+        options: ["Che anche conquiste oggi normali un tempo sembravano un lusso", "Che il fine settimana andrebbe abolito", "Che cent'anni fa si lavorava meno", "Che le grandi aziende hanno inventato il fine settimana"],
+        why: "Non risponde direttamente all'obiezione: la ridimensiona con un paragone storico. Il messaggio implicito è che ciò che oggi pare un lusso potrebbe diventare normale.",
+      }),
+      L.words("t6", {
+        options: ["reuniones", "turno", "receta", "lujo", "pasajera", "pasajero", "recepción", "juego", "reunión"],
+        heard: [0, 1, 2, 3, 4],
+        why: "Si sentono reuniones, turno, receta, lujo e pasajera (accordato con «moda», femminile). Pasajero e reunión sono altre forme delle stesse parole: nel parlato le desinenze contano.",
+      }),
+      L.dict("t7", 3, "No, claro. Lo interesante es que en muchos casos la productividad no bajó. Hubo menos reuniones inútiles y la gente se organizó mejor.", "«Lo interesante» = la cosa interessante: lo + aggettivo trasforma l'aggettivo in un concetto. «Bajó» e «organizó» sono pretéritos indefinidos con l'accento scritto sull'ultima sillaba; «hubo» è l'indefinido di haber impersonale (c'è stato, ci sono state)."),
+    ],
+  },
+  {
+    id: "cerebro-bilingue",
+    cefr: "C1",
+    title: "El cerebro bilingüe",
+    subtitle: T("Una lezione universitaria sul bilinguismo e i suoi miti"),
+    genre: "lecture",
+    source: { kind: "original" },
+    situation: T("Un docente di psicolinguistica apre una lezione sulla storia della ricerca sul bilinguismo."),
+    objectives: {
+      comprehension: [T("Seguire l'argomentazione di una lezione: tesi, prove, limiti"), T("Cogliere la cautela e l'atteggiamento critico del relatore")],
+      language: [T("Marcatori del discorso accademico: ahora bien, desde entonces, así que"), T("Passivo con se e impersonale: se creyó, se ha hablado")],
+    },
+    speakers: [{ id: "prof", name: "Profesor", voice: "es-ES-davefx", role: T("docente universitario") }],
+    lines: [
+      { speaker: "prof", text: "Durante buena parte del siglo veinte se creyó que criar a un niño en dos lenguas era una mala idea: se pensaba que lo confundiría y que retrasaría su desarrollo.", translation: T("Per buona parte del Novecento si è creduto che crescere un bambino in due lingue fosse una cattiva idea: si pensava che lo avrebbe confuso e ne avrebbe rallentato lo sviluppo.") },
+      { speaker: "prof", text: "Los primeros estudios parecían confirmarlo, pero tenían un defecto grave: comparaban a niños bilingües de familias inmigrantes pobres con niños monolingües de clase media.", translation: T("I primi studi sembravano confermarlo, ma avevano un grave difetto: confrontavano bambini bilingui di famiglie immigrate povere con bambini monolingui di classe media.") },
+      { speaker: "prof", text: "Cuando, en los años sesenta, se empezó a controlar el nivel socioeconómico, el resultado se invirtió: los bilingües no rendían peor, y en algunas tareas rendían mejor.", translation: T("Quando, negli anni Sessanta, si cominciò a controllare il livello socioeconomico, il risultato si capovolse: i bilingui non rendevano peggio, e in alcuni compiti rendevano meglio.") },
+      { speaker: "prof", text: "Desde entonces se ha hablado mucho de la llamada ventaja bilingüe: la idea de que alternar entre dos lenguas entrena el control de la atención.", translation: T("Da allora si è parlato molto del cosiddetto vantaggio bilingue: l'idea che alternare due lingue alleni il controllo dell'attenzione.") },
+      { speaker: "prof", text: "Ahora bien, conviene ser prudentes. Muchos experimentos recientes, con muestras más amplias, no han encontrado esa ventaja, o la han encontrado mucho más pequeña de lo que se decía.", translation: T("Detto questo, conviene essere prudenti. Molti esperimenti recenti, con campioni più ampi, non hanno trovato quel vantaggio, o l'hanno trovato molto più piccolo di quanto si dicesse.") },
+      { speaker: "prof", text: "Lo que sí parece sólido es lo contrario de lo que se temía: aprender dos lenguas no perjudica a nadie.", translation: T("Ciò che invece sembra solido è il contrario di ciò che si temeva: imparare due lingue non danneggia nessuno.") },
+      { speaker: "prof", text: "Así que, si me preguntan si conviene educar a un hijo en dos idiomas, mi respuesta no se basa en una supuesta superinteligencia, sino en algo más sencillo: dos lenguas son dos maneras de acceder al mundo y a las personas.", translation: T("Quindi, se mi chiedono se conviene educare un figlio in due lingue, la mia risposta non si basa su una presunta superintelligenza, ma su qualcosa di più semplice: due lingue sono due modi di accedere al mondo e alle persone.") },
+    ],
+    glossary: [
+      gloss(vocab("criar", "criar", "verb", "crescere, allevare (un figlio)", { ex: "Criar a un niño en dos lenguas." })),
+      gloss(vocab("rendir", "rendir", "verb", "rendere, avere un (buon) rendimento", { notes: "Verbo in -e-/-i-: rindo, rindes; imperfetto rendía." }), "rendían"),
+      gloss(vocab("muestra", "muestra", "noun", "campione (statistico)", { gender: "f", coll: ["una muestra amplia", "muestra representativa"] }), "muestras"),
+      gloss(vocab("perjudicar", "perjudicar", "verb", "danneggiare, nuocere a", { ant: ["beneficiar"] }), "perjudica"),
+      gloss(vocab("supuesto", "supuesto", "adjective", "presunto, cosiddetto", { notes: "Davanti al nome esprime dubbio: «una supuesta superinteligencia»." }), "supuesta"),
+    ],
+    tasks: [
+      L.q("t1", "gist", {
+        q: "Qual è la tesi del docente?",
+        options: ["Il bilinguismo non danneggia; i presunti vantaggi cognitivi sono incerti, ma il suo valore è un altro", "Il bilinguismo rende più intelligenti, come dimostrano tutti gli studi", "Crescere un bambino in due lingue lo confonde", "La ricerca sul bilinguismo non ha mai trovato risultati utili"],
+        why: "Il docente ripercorre il timore iniziale (smentito), la «ventaja bilingüe» (ridimensionata) e conclude che la ragione per educare in due lingue è l'accesso al mondo e alle persone.",
+      }),
+      L.q("t2", "detail", {
+        q: "Qual era il difetto dei primi studi?",
+        options: ["Confrontavano bambini di condizioni sociali diverse", "Usavano campioni troppo piccoli", "Studiavano solo adulti", "Non misuravano l'attenzione"],
+        why: "«Comparaban a niños bilingües de familias inmigrantes pobres con niños monolingües de clase media»: la povertà, non il bilinguismo, spiegava i risultati peggiori.",
+      }),
+      L.q("t3", "detail", {
+        q: "Che cosa cambiò negli anni Sessanta?",
+        options: ["Si tenne conto del livello socioeconomico e il risultato si capovolse", "Si scoprì il vantaggio bilingue nell'attenzione", "Si smise di studiare il bilinguismo", "Si dimostrò che i bilingui rendono peggio"],
+        why: "«Se empezó a controlar el nivel socioeconómico, el resultado se invirtió». Il vantaggio bilingue arriva dopo («Desde entonces se ha hablado…») ed è oggi messo in dubbio.",
+      }),
+      L.q("t4", "inference", {
+        q: "Come giudica il docente la «ventaja bilingüe»?",
+        options: ["Con cautela: gli studi recenti la ridimensionano", "Con entusiasmo: è la prova principale della sua tesi", "Con disprezzo: è una sciocchezza", "Non esprime nessun giudizio"],
+        why: "«La llamada ventaja» (la cosiddetta) prende già le distanze; poi «ahora bien, conviene ser prudentes» e i dati recenti. Alla fine parla di «supuesta superinteligencia».",
+      }),
+      L.q("t5", "inference", {
+        q: "Nella frase «Lo que sí parece sólido…», che funzione ha «sí»?",
+        options: ["Sottolinea il contrasto con ciò che è incerto: questo, invece, è confermato", "È una risposta affermativa a una domanda del pubblico", "Indica un'ipotesi ancora da verificare", "Serve solo a riempire una pausa"],
+        why: "Il «sí» enfatico, senza domanda, contrappone l'affermazione a quanto detto prima: la ventaja è dubbia, ma l'assenza di danni «sí» è solida. In italiano: «ciò che invece…».",
+      }),
+      L.words("t6", {
+        options: ["muestras", "ventaja", "perjudica", "rendían", "supuesta", "muestra", "prudencia", "vendían", "ventana"],
+        heard: [0, 1, 2, 3, 4],
+        why: "Si sentono muestras, ventaja, perjudica, rendían e supuesta. Vendían e ventana differiscono di un solo suono (r/v, j/n); il docente dice «prudentes», non «prudencia», e «muestras» al plurale.",
+      }),
+      L.dict("t7", 5, "Lo que sí parece sólido es lo contrario de lo que se temía: aprender dos lenguas no perjudica a nadie.", "Attenzione agli accenti di «sí» (enfatico, diverso da «si» condizionale), «sólido» (sdrucciola) e «temía» (iato í-a). «No perjudica a nadie»: in spagnolo la doppia negazione è obbligatoria."),
+    ],
+  },
+  {
+    id: "elogio-de-la-prisa",
+    cefr: "C2",
+    title: "Elogio de la prisa",
+    subtitle: T("Una rubrica radiofonica ironica sull'ossessione per il tempo"),
+    genre: "podcast",
+    source: { kind: "original" },
+    situation: T("In una rubrica di un podcast culturale, una giornalista legge un breve testo d'opinione."),
+    objectives: {
+      comprehension: [T("Riconoscere l'ironia: capire che l'autrice pensa il contrario di ciò che dice"), T("Cogliere l'effetto comico e la critica implicita")],
+      language: [T("Futuro di probabilità: estará ocupada"), T("Registro colto e colloquiale insieme: «me entero de todo, solo que un poco por encima»")],
+    },
+    pace: "fast",
+    speakers: [{ id: "autora", name: "Autora", voice: "es-AR-daniela", role: T("giornalista e autrice della rubrica") }],
+    lines: [
+      { speaker: "autora", text: "Confieso que he decidido dejar de perder el tiempo. A partir de hoy escucho los audios de mis amigos a doble velocidad, leo los resúmenes de los libros en lugar de los libros y, para ahorrar minutos, respondo a los mensajes antes de terminar de leerlos.", translation: T("Confesso che ho deciso di smettere di perdere tempo. Da oggi ascolto i vocali dei miei amici a velocità doppia, leggo i riassunti dei libri invece dei libri e, per risparmiare minuti, rispondo ai messaggi prima di finire di leggerli.") },
+      { speaker: "autora", text: "Los resultados son espectaculares: he ganado casi cuarenta minutos al día, que dedico, con una disciplina admirable, a buscar nuevas maneras de ganar tiempo.", translation: T("I risultati sono spettacolari: ho guadagnato quasi quaranta minuti al giorno, che dedico, con una disciplina ammirevole, a cercare nuovi modi per guadagnare tempo.") },
+      { speaker: "autora", text: "Mis amigos, gente anticuada, dicen que ya no me entero de nada. Es injusto: me entero de todo, solo que un poco por encima.", translation: T("I miei amici, gente antiquata, dicono che ormai non capisco più niente. È ingiusto: capisco tutto, solo un po' superficialmente.") },
+      { speaker: "autora", text: "El otro día una amiga me contó, en un audio de tres minutos, que se separaba. A doble velocidad sonaba casi alegre, así que le mandé un emoji de fiesta.", translation: T("L'altro giorno un'amica mi ha raccontato, in un vocale di tre minuti, che si stava separando. A velocità doppia sembrava quasi allegra, così le ho mandato un'emoji della festa.") },
+      { speaker: "autora", text: "Todavía no me ha contestado. Supongo que estará ocupada, viviendo despacio, como hace la gente que no ha descubierto las ventajas de la prisa.", translation: T("Non mi ha ancora risposto. Immagino che sarà occupata a vivere lentamente, come fa la gente che non ha scoperto i vantaggi della fretta.") },
+    ],
+    glossary: [
+      gloss(vocab("enterarse", "enterarse", "verb", "venire a sapere; capire che cosa succede", { ex: "No me entero de nada.", register: "colloquial" }), "entero"),
+      gloss(vocab("por-encima", "por encima", "phrase", "superficialmente, di sfuggita", { ex: "Lo leí por encima." })),
+      gloss(vocab("anticuado", "anticuado", "adjective", "antiquato, superato", { forms: [["femminile", "anticuada"]] }), "anticuada"),
+      gloss(vocab("prisa", "prisa", "noun", "fretta", { gender: "f", coll: ["tener prisa", "darse prisa", "sin prisa"] })),
+    ],
+    tasks: [
+      L.q("t1", "gist", {
+        q: "Qual è il vero messaggio dell'autrice?",
+        options: ["Critica, con ironia, l'ossessione di risparmiare tempo", "Consiglia di ascoltare tutto a velocità doppia", "Racconta la separazione di un'amica", "Spiega come organizzare meglio la giornata"],
+        why: "Il titolo «Elogio de la prisa» è antifrastico: i «risultati spettacolari» sono assurdi (usa il tempo risparmiato per risparmiare tempo) e la storia dell'amica mostra il costo umano della fretta.",
+      }),
+      L.q("t2", "detail", {
+        q: "Che cosa fa l'autrice con il tempo che guadagna?",
+        options: ["Lo usa per cercare nuovi modi di guadagnare tempo", "Lo dedica ai suoi amici", "Legge libri interi", "Dorme di più"],
+        why: "«He ganado casi cuarenta minutos al día, que dedico… a buscar nuevas maneras de ganar tiempo»: è il circolo vizioso su cui si regge la battuta.",
+      }),
+      L.q("t3", "inference", {
+        q: "Perché, molto probabilmente, l'amica non ha risposto?",
+        options: ["Si è offesa per l'emoji della festa mandata dopo la notizia della separazione", "È davvero solo molto occupata", "Non ha ricevuto il messaggio", "Sta ascoltando i vocali a velocità doppia"],
+        why: "L'autrice finge di credere che sia «ocupada, viviendo despacio» (futuro di probabilità: «estará»), ma l'ascoltatore capisce ciò che lei non dice: l'emoji era del tutto fuori luogo.",
+      }),
+      L.q("t4", "inference", {
+        q: "«Me entero de todo, solo que un poco por encima»: che effetto ha questa frase?",
+        options: ["Smentisce da sola la difesa: ammette proprio ciò che gli amici le rimproverano", "Dimostra che gli amici hanno torto", "Indica che l'autrice ha migliorato la sua comprensione", "È una citazione di un libro che ha letto"],
+        why: "«Me entero de todo» nega l'accusa, ma «por encima» (superficialmente) la conferma. L'ironia nasce dalla contraddizione interna, tipica dell'autoironia.",
+      }),
+      L.words("t5", {
+        options: ["anticuada", "resúmenes", "despacio", "prisa", "separaba", "precisa", "despacho", "resumen", "separada"],
+        heard: [0, 1, 2, 3, 4],
+        why: "Si sentono anticuada, resúmenes, despacio, prisa e separaba. Despacho e precisa sono quasi omofoni di despacio e prisa; resumen e separada sono altre forme che non vengono pronunciate.",
+      }),
+      L.dict("t6", 2, "Mis amigos, gente anticuada, dicen que ya no me entero de nada. Es injusto: me entero de todo, solo que un poco por encima.", "«Ya no» = non più. «Me entero» è enterarse alla prima persona: il pronome riflessivo è obbligatorio. Nella velocità del parlato, «que ya no me» si fonde in un unico gruppo ritmico."),
+    ],
+  },
+];

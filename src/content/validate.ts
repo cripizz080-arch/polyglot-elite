@@ -6,6 +6,10 @@ import type { CompiledCourse } from "./compile";
 import { normalizeAnswer } from "@/lib/text";
 import { cefrIndex } from "./cefr";
 import type { CourseNlp } from "./nlp";
+import { VOICES } from "./voices";
+import { listeningAudioHash, PUBLIC_DIR, WER_MAX_LISTENING, WER_WARN_LINE, type AudioManifest } from "./listening-audio";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 
 export interface ValidationReport {
   errors: string[];
@@ -42,7 +46,7 @@ export function validateCourse(c: CompiledCourse): ValidationReport {
     if (ids.has(id)) errors.push(`Duplicate id: ${id}`);
     ids.add(id);
   };
-  [...c.levels, ...c.modules, ...c.units, ...c.lessons, ...c.exercises, ...c.placement, ...c.readings, ...c.readings.flatMap((r) => r.questions)].forEach((x) => dup(x.id));
+  [...c.levels, ...c.modules, ...c.units, ...c.lessons, ...c.exercises, ...c.placement, ...c.readings, ...c.readings.flatMap((r) => r.questions), ...c.listenings, ...c.listenings.flatMap((l) => l.tasks)].forEach((x) => dup(x.id));
   c.vocab.forEach((v) => dup(v.globalId));
 
   // Level coherence: an exercise may not be above the level of its lesson.
@@ -55,7 +59,7 @@ export function validateCourse(c: CompiledCourse): ValidationReport {
   // Every authored topic tag needs a curated label (generated vocabulary topics are labelled from unit titles).
   const labels = course.topicLabels;
   const used = new Set<string>();
-  for (const x of [...c.exercises, ...c.readings.flatMap((r) => r.questions)]) for (const t of x.topics) if (!t.startsWith(`${course.code}.vocab.`)) used.add(t);
+  for (const x of [...c.exercises, ...c.readings.flatMap((r) => r.questions), ...c.listenings.flatMap((l) => l.tasks)]) for (const t of x.topics) if (!t.startsWith(`${course.code}.vocab.`)) used.add(t);
   for (const t of used) {
     if (!t.startsWith(`${course.code}.`)) errors.push(`topic "${t}" does not belong to course ${course.code}`);
     if (!labels[t]) errors.push(`topic "${t}" has no label in topicLabels`);
@@ -104,6 +108,13 @@ export function validateCourse(c: CompiledCourse): ValidationReport {
         if (new Set(p.pairs.map((x) => x.right.it)).size !== p.pairs.length) errors.push(`${id}: duplicate right items`);
         break;
       }
+      case "select": {
+        if (new Set(p.options.map((o) => o.normalize("NFC").trim())).size !== p.options.length) errors.push(`${id}: duplicate options`);
+        if (new Set(p.answers).size !== p.answers.length) errors.push(`${id}: duplicate answers`);
+        if (p.answers.some((a) => a >= p.options.length)) errors.push(`${id}: answer index out of range`);
+        if (p.answers.length >= p.options.length - 1) errors.push(`${id}: a select needs at least two distractors`);
+        break;
+      }
       case "dictation":
       case "speak":
         break;
@@ -128,6 +139,52 @@ export function validateCourse(c: CompiledCourse): ValidationReport {
     if (r.questions.length < 3) errors.push(`${r.id}: at least 3 comprehension questions`);
   }
 
+  // Listenings: speakers, voices, tasks that fit their kind, and claims checked against the script.
+  const KIND_PAYLOAD = { gist: "choice", detail: "choice", conversation: "choice", inference: "choice", words: "select", dictation: "dictation" } as const;
+  for (const l of c.listenings) {
+    l.tasks.forEach((t) => checkPayload(t.id, t.payload));
+    const transcript = l.lines.map((x) => x.text).join("\n");
+    const lower = transcript.toLocaleLowerCase();
+    const occurs = (form: string) => new RegExp(`(^|[^\\p{L}])${escapeRe(form.toLocaleLowerCase())}($|[^\\p{L}])`, "u").test(lower);
+    const ids = new Set(l.speakers.map((sp) => sp.id));
+    if (ids.size !== l.speakers.length) errors.push(`${l.id}: duplicate speaker ids`);
+    for (const sp of l.speakers) {
+      if (l.audio.kind !== "tts") continue;
+      const v = (VOICES as Record<string, { language: string }>)[sp.voice];
+      if (!v) errors.push(`${l.id}: speaker ${sp.id} has unknown voice "${sp.voice}" (see src/content/voices.ts)`);
+      else if (v.language !== course.code) errors.push(`${l.id}: voice ${sp.voice} is not a ${course.code} voice`);
+    }
+    if (l.audio.kind === "tts" && l.speakers.length > 1 && new Set(l.speakers.map((sp) => sp.voice)).size !== l.speakers.length)
+      errors.push(`${l.id}: two speakers share a voice: listeners could not tell them apart`);
+    if (l.audio.kind === "recording" && l.audio.timings.length !== l.lines.length) errors.push(`${l.id}: recording timings must match the ${l.lines.length} lines`);
+    l.lines.forEach((x, i) => {
+      if (!ids.has(x.speaker)) errors.push(`${l.id}: line ${i} has unknown speaker "${x.speaker}"`);
+      if (!x.translation.it.trim()) errors.push(`${l.id}: line ${i} without translation`);
+      if (scriptRe && !scriptRe.test(x.text)) errors.push(`${l.id}: line ${i} not in script ${course.config.script.code}`);
+    });
+    for (const g of l.glossary) if (!g.match.some(occurs)) errors.push(`${l.id}: glossary word "${g.term}" is not said in the listening (add the inflected form to match)`);
+    const kinds = new Set(l.tasks.map((t) => t.kind));
+    if (kinds.size < 4) errors.push(`${l.id}: tasks must train at least 4 different listening skills (has ${[...kinds].join(", ")})`);
+    for (const t of l.tasks) {
+      if (t.skill !== "listening") errors.push(`${t.id}: listening tasks have skill "listening"`);
+      if (t.payload.type !== KIND_PAYLOAD[t.kind]) errors.push(`${t.id}: a ${t.kind} task is a ${KIND_PAYLOAD[t.kind]} exercise, not ${t.payload.type}`);
+      if (t.kind === "dictation") {
+        const line = t.line === null ? undefined : l.lines[t.line];
+        if (!line) errors.push(`${t.id}: dictation needs the index of an existing line`);
+        else if (t.payload.type === "dictation" && norm(t.payload.answers[0]!) !== norm(line.text)) errors.push(`${t.id}: the first accepted answer must be the text of line ${t.line}`);
+      } else if (t.line !== null) errors.push(`${t.id}: only dictations refer to a line`);
+      // Word recognition: every expected word must really be said, and no distractor may be.
+      if (t.payload.type === "select" && !t.payload.optionsNative) {
+        const p = t.payload;
+        p.options.forEach((o, i) => {
+          const said = occurs(o);
+          if (p.answers.includes(i) && !said) errors.push(`${t.id}: option "${o}" is marked as heard but is not in the script`);
+          if (!p.answers.includes(i) && said) errors.push(`${t.id}: distractor "${o}" is actually said in the listening`);
+        });
+      }
+    }
+  }
+
   // Writing-system check: vocabulary must be written in the language's script.
   if (scriptRe) {
     for (const v of c.vocab) if (!scriptRe.test(v.term)) errors.push(`${v.globalId}: term "${v.term}" not in script ${course.config.script.code}`);
@@ -136,7 +193,7 @@ export function validateCourse(c: CompiledCourse): ValidationReport {
   for (const v of c.vocab) {
     const k = norm(v.term);
     const prev = terms.get(k);
-    // A reading glossary must not duplicate a word already in the course: it would create a second review card.
+    // A reading or listening glossary must not duplicate a word already in the course: it would create a second review card.
     if (prev && v.lessonId === null) errors.push(`${v.globalId}: glossary word "${v.term}" already exists as ${prev}`);
     else if (prev) warnings.push(`${v.globalId}: term "${v.term}" already introduced in ${prev}`);
     else terms.set(k, v.globalId);
@@ -187,6 +244,34 @@ export function validateNlp(c: CompiledCourse, nlp: CourseNlp | null, hashOf: (r
       const uncertain = a.paragraphs.flat().filter((t) => t.c === 0).length;
       const total = a.paragraphs.flat().length;
       if (total && uncertain / total > 0.15) warnings.push(`${r.id}: ${Math.round((uncertain / total) * 100)}% of words have an uncertain analysis`);
+    }
+  }
+  return { errors, warnings };
+}
+
+/**
+ * Checks every listening against the audio manifest: the file must exist and have been rendered
+ * from the current lines and voices, and its intelligibility check must be within the thresholds.
+ * Run `npm run audio:generate` after editing a listening.
+ */
+export function validateListeningAudio(c: CompiledCourse, manifest: AudioManifest | null): ValidationReport {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  const code = c.course.code;
+  for (const l of c.listenings) {
+    const a = manifest?.audio[l.id.slice(`${code}.l.`.length)];
+    if (!a) {
+      errors.push(`${l.id}: no audio (run npm run audio:generate)`);
+      continue;
+    }
+    if (a.hash !== listeningAudioHash(l)) errors.push(`${l.id}: audio is out of date, lines or voices changed (run npm run audio:generate)`);
+    if (!existsSync(join(PUBLIC_DIR, a.file))) errors.push(`${l.id}: audio file ${a.file} is missing`);
+    if (a.lines.length !== l.lines.length) errors.push(`${l.id}: audio has timings for ${a.lines.length} lines, the script has ${l.lines.length}`);
+    if (a.lines.some(([s, e], i) => e <= s || (i > 0 && s < a.lines[i - 1]![1]))) errors.push(`${l.id}: audio line timings are not in order`);
+    if (!a.check) warnings.push(`${l.id}: audio not checked with the speech recogniser`);
+    else {
+      if (a.check.wer > WER_MAX_LISTENING) errors.push(`${l.id}: the recogniser understood only ${Math.round((1 - a.check.wer) * 100)}% of the words: check the voices and the text`);
+      for (const x of a.check.lines) if (x.wer > WER_WARN_LINE) warnings.push(`${l.id}: line ${x.line} heard as «${x.heard}» (WER ${x.wer.toFixed(2)})`);
     }
   }
   return { errors, warnings };

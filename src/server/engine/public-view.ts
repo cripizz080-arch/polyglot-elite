@@ -9,11 +9,13 @@ import { t } from "./evaluate";
 
 export type PublicExercise =
   | { type: "choice"; instruction: string; prompt: string; promptIsNative: boolean; optionsNative: boolean; passage?: string; audio?: string; options: { id: number; text: string }[] }
+  | { type: "select"; instruction: string; prompt: string; promptIsNative: boolean; optionsNative: boolean; options: { id: number; text: string }[] }
   | { type: "cloze"; instruction: string; before: string; after: string; translation?: string; hint?: string }
   | { type: "translate"; instruction: string; source: string }
   | { type: "order"; instruction: string; tokens: { id: number; text: string }[]; translation: string }
   | { type: "match"; instruction: string; left: { id: number; text: string }[]; right: { id: number; text: string }[] }
-  | { type: "dictation"; instruction: string; audio: string; translation?: string }
+  /** `clip`: a stretch of a recorded audio file (Listening Lab); `audio` is then empty, so the text stays secret. */
+  | { type: "dictation"; instruction: string; audio: string; translation?: string; clip?: { src: string; start: number; end: number } }
   | { type: "speak"; instruction: string; text: string; reading?: string; translation: string };
 
 export function toPublic(p: ExercisePayload, seed: string, lang: string): PublicExercise {
@@ -29,6 +31,15 @@ export function toPublic(p: ExercisePayload, seed: string, lang: string): Public
         optionsNative: p.optionsNative,
         passage: p.passage,
         audio: p.audio,
+        options: shuffle(p.options.map((text, id) => ({ id, text })), rand),
+      };
+    case "select":
+      return {
+        type: "select",
+        instruction,
+        prompt: p.prompt,
+        promptIsNative: p.promptIsNative,
+        optionsNative: p.optionsNative,
         options: shuffle(p.options.map((text, id) => ({ id, text })), rand),
       };
     case "cloze": {

@@ -70,4 +70,10 @@ export const esTopics: Record<string, string> = {
   "es.lettura.dettagli": "Lettura: informazioni specifiche",
   "es.lettura.inferenza": "Lettura: significati impliciti",
   "es.lettura.lessico": "Lettura: lessico nel contesto",
+  "es.ascolto.globale": "Ascolto: senso globale",
+  "es.ascolto.dettagli": "Ascolto: informazioni specifiche",
+  "es.ascolto.conversazione": "Ascolto: chi dice che cosa nella conversazione",
+  "es.ascolto.inferenza": "Ascolto: informazioni implicite",
+  "es.ascolto.parole": "Ascolto: riconoscere le parole nel parlato",
+  "es.ascolto.dettato": "Ascolto: dettato",
 };

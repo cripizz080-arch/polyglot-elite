@@ -1,7 +1,8 @@
 /** Validates every course: schema + pedagogical lint. Exits 1 on errors. */
 import { COURSES } from "@/content/registry";
 import { compileCourse } from "@/content/compile";
-import { validateCourse, validateNlp } from "@/content/validate";
+import { validateCourse, validateListeningAudio, validateNlp } from "@/content/validate";
+import { loadAudioManifest } from "@/content/listening-audio";
 import { loadCourseNlp } from "@/content/nlp";
 import { readingHash } from "@/content/reading-hash";
 
@@ -13,8 +14,11 @@ for (const def of COURSES) {
     const nlpReport = validateNlp(compiled, loadCourseNlp(def.code), readingHash);
     errors.push(...nlpReport.errors);
     warnings.push(...nlpReport.warnings);
+    const audioReport = validateListeningAudio(compiled, loadAudioManifest(def.code));
+    errors.push(...audioReport.errors);
+    warnings.push(...audioReport.warnings);
     const s = compiled.stats;
-    console.log(`\n[${def.code}] ${def.status} v${def.contentVersion} · ${s.lessons} lessons · ${s.exercises} exercises (${s.authoredExercises} authored) · ${s.vocab} words · ${s.placementItems} placement items · ${s.readings} readings`);
+    console.log(`\n[${def.code}] ${def.status} v${def.contentVersion} · ${s.lessons} lessons · ${s.exercises} exercises (${s.authoredExercises} authored) · ${s.vocab} words · ${s.placementItems} placement items · ${s.readings} readings · ${s.listenings} listenings`);
     warnings.forEach((w) => console.log(`  ⚠ ${w}`));
     errors.forEach((e) => console.log(`  ✖ ${e}`));
     if (errors.length) failed = true;

@@ -138,6 +138,17 @@ export const exercisePayloadSchema = z.discriminatedUnion("type", [
       .array(z.object({ option: z.number().int(), errorType: errorTypeSchema, feedback: localizedTextSchema }))
       .default([]),
   }),
+  /** Several correct options among distractors (e.g. "which of these words did you hear?"). */
+  z.object({
+    type: z.literal("select"),
+    ...base,
+    prompt: z.string().min(1),
+    promptIsNative: z.boolean().default(true),
+    options: z.array(z.string().min(1)).min(4).max(12),
+    /** Indexes of every correct option. */
+    answers: z.array(z.number().int().min(0)).min(1),
+    optionsNative: z.boolean().default(false),
+  }),
   z.object({
     type: z.literal("cloze"),
     ...base,
@@ -323,6 +334,67 @@ export const readingDefSchema = z.object({
 export type ReadingDef = z.input<typeof readingDefSchema>;
 export type Reading = z.output<typeof readingDefSchema>;
 
+/* ───────────── Listenings (Listening Lab) ───────────── */
+
+export const LISTENING_GENRES = ["dialogue", "monologue", "announcement", "interview", "news", "lecture", "voicemail", "podcast", "story"] as const;
+
+/**
+ * What each listening task trains:
+ * gist = overall meaning; detail = specific information; conversation = who says what and how
+ * speakers relate; inference = what is implied but not said; words = recognising words in the
+ * sound stream; dictation = transcribing one line word by word.
+ */
+export const LISTENING_TASKS = ["gist", "detail", "conversation", "inference", "words", "dictation"] as const;
+export const LISTENING_PACES = ["slow", "natural", "fast"] as const;
+
+export const listeningTaskSchema = exerciseDefSchema.extend({
+  kind: z.enum(LISTENING_TASKS),
+  /** Dictation: index of the line the learner writes down (its audio is played on its own). */
+  line: z.number().int().min(0).optional(),
+});
+
+export const listeningAudioSchema = z.discriminatedUnion("kind", [
+  /** Rendered from the lines with the speakers' voices by `npm run audio:generate`. */
+  z.object({ kind: z.literal("tts") }),
+  /**
+   * A real recording (file under `content-audio/<lang>/`), under a licence that allows reuse.
+   * `timings` holds [start, end] in milliseconds for every line, for subtitles and line replay.
+   */
+  z.object({
+    kind: z.literal("recording"),
+    file: z.string().regex(/^[a-z0-9._-]+$/),
+    author: z.string().min(1),
+    license: z.string().min(1),
+    url: z.string().url(),
+    timings: z.array(z.tuple([z.number().int().min(0), z.number().int().min(0)])),
+  }),
+]);
+
+export const listeningDefSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  cefr: cefrSchema.exclude(["A0"]),
+  /** Title in the target language. */
+  title: z.string().min(1),
+  /** Italian title / short description. */
+  subtitle: localizedTextSchema,
+  genre: z.enum(LISTENING_GENRES),
+  source: readingSourceSchema,
+  /** Where and between whom the scene takes place (Italian), shown before listening. */
+  situation: localizedTextSchema,
+  objectives: z.object({ comprehension: z.array(localizedTextSchema).min(1), language: z.array(localizedTextSchema).default([]) }),
+  /** Speaking rate the audio is rendered at; the learner can still slow it down or speed it up. */
+  pace: z.enum(LISTENING_PACES).default("natural"),
+  speakers: z.array(z.object({ id: z.string().regex(/^[a-z]+$/), name: z.string().min(1), voice: z.string().min(1), role: localizedTextSchema.optional() })).min(1),
+  lines: z.array(z.object({ speaker: z.string(), text: z.string().min(1), translation: localizedTextSchema })).min(2),
+  audio: listeningAudioSchema.default({ kind: "tts" }),
+  /** Key words, offered before listening and addable to spaced repetition. */
+  glossary: z.array(glossaryEntrySchema).min(2),
+  tasks: z.array(listeningTaskSchema).min(4),
+});
+export type ListeningDef = z.input<typeof listeningDefSchema>;
+export type Listening = z.output<typeof listeningDefSchema>;
+export type ListeningTask = z.output<typeof listeningTaskSchema>;
+
 export const courseDefSchema = z.object({
   code: z.string().regex(/^[a-z]{2,3}$/),
   name: localizedTextSchema,
@@ -335,6 +407,8 @@ export const courseDefSchema = z.object({
   placement: z.array(placementItemDefSchema).default([]),
   /** Graded texts for the Reading Studio. */
   readings: z.array(readingDefSchema).default([]),
+  /** Graded listenings for the Listening Lab. */
+  listenings: z.array(listeningDefSchema).default([]),
   /** Italian label for every topic tag used by the course's exercises (see content/topics.ts). */
   topicLabels: z.record(z.string(), z.string().min(1)).default({}),
 });

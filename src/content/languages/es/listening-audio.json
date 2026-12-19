@@ -1,0 +1,553 @@
+{
+ "generator": {
+  "pipeline": "1",
+  "tts": "piper-tts 1.9.2",
+  "check": "faster-whisper small",
+  "encoder": "ffmpeg libmp3lame 56 kbps mono"
+ },
+ "audio": {
+  "cerebro-bilingue": {
+   "hash": "96987a3981d216c6",
+   "file": "/audio/es/cerebro-bilingue.96987a39.mp3",
+   "durationMs": 64418,
+   "lines": [
+    [
+     300,
+     8311
+    ],
+    [
+     8661,
+     18460
+    ],
+    [
+     18810,
+     28272
+    ],
+    [
+     28622,
+     36308
+    ],
+    [
+     36658,
+     46723
+    ],
+    [
+     47073,
+     52413
+    ],
+    [
+     52763,
+     64118
+    ]
+   ],
+   "engine": "piper-tts 1.9 · es_ES-davefx-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0.02,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0.033,
+      "heard": "Durante buena parte del siglo XX se creyó que criar a un niño en dos lenguas era una mala idea. Se pensaba que lo confundiría y que retrasaría su desarrollo."
+     },
+     {
+      "line": 1,
+      "wer": 0,
+      "heard": "Los primeros estudios parecían confirmarlo, pero tenían un defecto grave. Comparaban a niños bilingües de familias inmigrantes pobres con niños monolingües de clase media."
+     },
+     {
+      "line": 2,
+      "wer": 0,
+      "heard": "Cuando, en los años 60, se empezó a controlar el nivel socioeconómico, el resultado se invirtió, los bilingües no rendían peor, y en algunas tareas rendían mejor."
+     },
+     {
+      "line": 3,
+      "wer": 0.08,
+      "heard": "Desde entonces se ha hablado mucho de la llamada ventaja bilingüe, la idea de que alternar entre dos lenguas entra en el control de la atención."
+     },
+     {
+      "line": 4,
+      "wer": 0,
+      "heard": "Ahora bien, conviene ser prudentes. Muchos experimentos recientes con muestras más amplias no han encontrado esa ventaja o la han encontrado mucho más pequeña de lo que se decía."
+     },
+     {
+      "line": 5,
+      "wer": 0.05,
+      "heard": "Lo que si parece sólido es lo contrario de lo que se temía, aprender dos lenguas no perjudica a nadie."
+     },
+     {
+      "line": 6,
+      "wer": 0,
+      "heard": "Así que, si me preguntan si conviene educar a un hijo en dos idiomas, mi respuesta no se basa en una supuesta superinteligencia, sino en algo más sencillo. Dos lenguas son dos maneras de acceder al mundo y a las personas."
+     }
+    ]
+   }
+  },
+  "de-mexico-a-madrid": {
+   "hash": "ad4053f8f224b673",
+   "file": "/audio/es/de-mexico-a-madrid.ad4053f8.mp3",
+   "durationMs": 70277,
+   "lines": [
+    [
+     300,
+     7474
+    ],
+    [
+     8124,
+     11839
+    ],
+    [
+     12489,
+     15473
+    ],
+    [
+     16123,
+     27558
+    ],
+    [
+     28208,
+     29067
+    ],
+    [
+     29717,
+     44495
+    ],
+    [
+     45145,
+     47711
+    ],
+    [
+     48361,
+     56382
+    ],
+    [
+     57032,
+     59354
+    ],
+    [
+     60004,
+     69977
+    ]
+   ],
+   "engine": "piper-tts 1.9 · es_ES-sharvard-medium, es_MX-claude-high",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0.043,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0.053,
+      "heard": "Hoy, está con nosotros Mariana Ramírez, una ingeniera mexicana que vive en Madrid desde hace 3 años. Mariana, y bienvenida."
+     },
+     {
+      "line": 1,
+      "wer": 0,
+      "heard": "Muchas gracias, Carlos. Es un gusto estar aquí."
+     },
+     {
+      "line": 2,
+      "wer": 0.091,
+      "heard": "¿A qué fue lo que más te sorprendió cuando llegaste a España?"
+     },
+     {
+      "line": 3,
+      "wer": 0.091,
+      "heard": "Pues, mira, yo pensaba que como hablamos el mismo idiomano iba a tener ningún problema. Y la verdad es que el primer mes me la pasé pidiendo que me arrepitieran las cosas."
+     },
+     {
+      "line": 4,
+      "wer": 0,
+      "heard": "Por el acento."
+     },
+     {
+      "line": 5,
+      "wer": 0.027,
+      "heard": "Por el acento y sobre todo por las palabras, en México decimos carro y computadora, aquí dicen coche y ordenador. El primer día en la oficina pedí una computadora y todos se rideron con cariño, eso sí."
+     },
+     {
+      "line": 6,
+      "wer": 0,
+      "heard": "Y hubo algo que te costara más que el vocabulario."
+     },
+     {
+      "line": 7,
+      "wer": 0.071,
+      "heard": "Los horarios, en Madrid se come a las 3 y se cena a las 10, al principio a las 7 de la tarde ya memorida de hambre."
+     },
+     {
+      "line": 8,
+      "wer": 0,
+      "heard": "Después de tres años te sientes en casa."
+     },
+     {
+      "line": 9,
+      "wer": 0,
+      "heard": "Sí, aunque extraño mucho, la comida de mi mamá. Y ahora, cuando voy a México, mis amigos se burlan de mí porque se me escapa algún vale."
+     }
+    ]
+   }
+  },
+  "elogio-de-la-prisa": {
+   "hash": "6a05c841456b4b55",
+   "file": "/audio/es/elogio-de-la-prisa.6a05c841.mp3",
+   "durationMs": 41251,
+   "lines": [
+    [
+     300,
+     11967
+    ],
+    [
+     12317,
+     19759
+    ],
+    [
+     20109,
+     26309
+    ],
+    [
+     26659,
+     34088
+    ],
+    [
+     34438,
+     40951
+    ]
+   ],
+   "engine": "piper-tts 1.9 · es_AR-daniela-high",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0.02,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0.043,
+      "heard": "Confieso que he decidido dejar de perder el tiempo. A partir de hoy escucho los audio de mis amigos a doble velocidad. Leo los besúmenes de los libros en lugar de los libros y, para ahorrar minutos, respondo a los mensajes antes de terminar de leerlos."
+     },
+     {
+      "line": 1,
+      "wer": 0,
+      "heard": "Los resultados son espectaculares. He ganado casi 40 minutos al día que dedico con una disciplina admirable a buscar nuevas maneras de ganar tiempo."
+     },
+     {
+      "line": 2,
+      "wer": 0.042,
+      "heard": "Mis amigos, gente anticuada, dicen que ya no me entero de nada. Es infusto, me entero de todo, solo que un poco por encima."
+     },
+     {
+      "line": 3,
+      "wer": 0,
+      "heard": "El otro día una amiga me contó en un audio de tres minutos que se separaba. A doble velocidad sonaba casi alegre, así que le mandé un emoji de fiesta."
+     },
+     {
+      "line": 4,
+      "wer": 0,
+      "heard": "Todavía no me ha contestado. Supongo que estará ocupada, viviendo despacio como hace la gente que no ha descubierto las ventajas de la prisa."
+     }
+    ]
+   }
+  },
+  "estacion-de-autobuses": {
+   "hash": "7000510bec570899",
+   "file": "/audio/es/estacion-de-autobuses.7000510b.mp3",
+   "durationMs": 46126,
+   "lines": [
+    [
+     300,
+     3922
+    ],
+    [
+     4572,
+     6998
+    ],
+    [
+     7648,
+     10863
+    ],
+    [
+     11513,
+     14555
+    ],
+    [
+     15205,
+     18745
+    ],
+    [
+     19395,
+     23795
+    ],
+    [
+     24445,
+     26778
+    ],
+    [
+     27428,
+     30759
+    ],
+    [
+     31409,
+     33475
+    ],
+    [
+     34125,
+     40011
+    ],
+    [
+     40661,
+     42564
+    ],
+    [
+     43214,
+     45826
+    ]
+   ],
+   "engine": "piper-tts 1.9 · es_ES-sharvard-medium, es_ES-davefx-medium",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0.039,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0,
+      "heard": "Buenos días. Quería un billete para Valencia, por favor."
+     },
+     {
+      "line": 1,
+      "wer": 0,
+      "heard": "Buenos días. ¡Para hoy!"
+     },
+     {
+      "line": 2,
+      "wer": 0,
+      "heard": "Sí, para hoy. ¿A qué hora sale el próximo autobús?"
+     },
+     {
+      "line": 3,
+      "wer": 0,
+      "heard": "Hay uno a las once y cuarto, y otro a la una y media."
+     },
+     {
+      "line": 4,
+      "wer": 0,
+      "heard": "El de las once y cuarto por favor. ¿Cuánto cuesta?"
+     },
+     {
+      "line": 5,
+      "wer": 0.1,
+      "heard": "Solo ida 28€ ida y vuelta 45€"
+     },
+     {
+      "line": 6,
+      "wer": 0,
+      "heard": "Solo ida, vuelvo en tren el domingo."
+     },
+     {
+      "line": 7,
+      "wer": 0.125,
+      "heard": "Muy bien. Para con tarjeta o en efectivo."
+     },
+     {
+      "line": 8,
+      "wer": 0,
+      "heard": "Con tarjeta, ¿de qué andén sale?"
+     },
+     {
+      "line": 9,
+      "wer": 0.118,
+      "heard": "Delandén 7. Pero hoy hay obras. Tiene que bajar la escalera y girar a la derecha."
+     },
+     {
+      "line": 10,
+      "wer": 0,
+      "heard": "Perfecto. Muchas gracias."
+     },
+     {
+      "line": 11,
+      "wer": 0,
+      "heard": "A usted. Buen viaje."
+     }
+    ]
+   }
+  },
+  "mensaje-de-lucia": {
+   "hash": "4c433e1caa98ca02",
+   "file": "/audio/es/mensaje-de-lucia.4c433e1c.mp3",
+   "durationMs": 33372,
+   "lines": [
+    [
+     300,
+     4467
+    ],
+    [
+     4817,
+     10239
+    ],
+    [
+     10589,
+     15698
+    ],
+    [
+     16048,
+     19217
+    ],
+    [
+     19567,
+     23236
+    ],
+    [
+     23586,
+     29124
+    ],
+    [
+     29474,
+     33072
+    ]
+   ],
+   "engine": "piper-tts 1.9 · es_AR-daniela-high",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0.136,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0.143,
+      "heard": "Polat Marta, soy Lucía. Te llamo porque no me contestas el celular desde ayer."
+     },
+     {
+      "line": 1,
+      "wer": 0.143,
+      "heard": "Escuchame, el viernes cumpleaños, mi hermano Nico, y le vamos a hacer una fiesta sorpresa en casa de mis diejos."
+     },
+     {
+      "line": 2,
+      "wer": 0.227,
+      "heard": "Empieza a las nueves, pero vos tenés que llegar antes, tipo ocho y media, por que Nico se da las nueve en punto."
+     },
+     {
+      "line": 3,
+      "wer": 0.143,
+      "heard": "Ah, y no le digas nada, Sophie, que no sabe guardar un secreto."
+     },
+     {
+      "line": 4,
+      "wer": 0.125,
+      "heard": "Si quieres traer algo, trae hielo o algo para tomar, la comida la hace mi mamá."
+     },
+     {
+      "line": 5,
+      "wer": 0,
+      "heard": "La dirección es la de siempre, pero ojo, el timbre no anda, así que mandame un mensaje cuando estés en la puerta."
+     },
+     {
+      "line": 6,
+      "wer": 0.222,
+      "heard": "Bueno, nada más. Cámame cuando puedas. Chavos, un beso."
+     }
+    ]
+   }
+  },
+  "semana-de-cuatro-dias": {
+   "hash": "9942f55000d1bbff",
+   "file": "/audio/es/semana-de-cuatro-dias.9942f550.mp3",
+   "durationMs": 65643,
+   "lines": [
+    [
+     300,
+     8867
+    ],
+    [
+     9517,
+     17934
+    ],
+    [
+     18584,
+     21753
+    ],
+    [
+     22403,
+     29496
+    ],
+    [
+     30146,
+     31875
+    ],
+    [
+     32525,
+     42811
+    ],
+    [
+     43461,
+     45783
+    ],
+    [
+     46433,
+     56045
+    ],
+    [
+     56695,
+     61002
+    ],
+    [
+     61652,
+     65343
+    ]
+   ],
+   "engine": "piper-tts 1.9 · es_ES-davefx-medium, es_AR-daniela-high",
+   "check": {
+    "engine": "faster-whisper small",
+    "wer": 0.021,
+    "lines": [
+     {
+      "line": 0,
+      "wer": 0,
+      "heard": "La semana laboral de cuatro días ya se está probando en varias empresas. Valeria, usted ha estudiado estos experimentos. ¿Funcionan?"
+     },
+     {
+      "line": 1,
+      "wer": 0.065,
+      "heard": "Depende de qué entendamos por funcionar. Si la pregunta es si la gente está más contenta, la respuesta es claramente que sí. Paca el estrés si casi nadie quiere volver atrás."
+     },
+     {
+      "line": 2,
+      "wer": 0,
+      "heard": "Pero las empresas no viven de la felicidad de sus empleados."
+     },
+     {
+      "line": 3,
+      "wer": 0.043,
+      "heard": "No claro. Lo interesante es que en muchos casos la productividad no bajó. Un menos reuniones inútiles y la gente se organizó mejor."
+     },
+     {
+      "line": 4,
+      "wer": 0,
+      "heard": "En todos los sectores."
+     },
+     {
+      "line": 5,
+      "wer": 0,
+      "heard": "Ahí está el problema. En una oficina se puede concentrar el trabajo. En un hospital o en una escuela, no. Si un enfermero trabaja un día menos, alguien tiene que cubrir ese turno y eso cuesta dinero."
+     },
+     {
+      "line": 6,
+      "wer": 0,
+      "heard": "O sea, que no es una solución para todos."
+     },
+     {
+      "line": 7,
+      "wer": 0,
+      "heard": "Exacto. Yo no diría que es una moda pasajera, pero tampoco una receta universal. Habría que adaptarla a cada sector y, sobre todo, medir los resultados antes de generalizarla."
+     },
+     {
+      "line": 8,
+      "wer": 0,
+      "heard": "Habrá quien piense que es un lujo que solo pueden permitirse las grandes empresas."
+     },
+     {
+      "line": 9,
+      "wer": 0.071,
+      "heard": "Puede ser, pero a cien años también parecía un lujo el fin de semana."
+     }
+    ]
+   }
+  }
+ }
+}

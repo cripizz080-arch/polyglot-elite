@@ -22,7 +22,9 @@
     "db:backup": "tsx scripts/db-backup.ts",
     "db:restore": "tsx scripts/db-restore.ts",
     "nlp:setup": "bash scripts/nlp/setup.sh",
-    "nlp:analyze": "mkdir -p .cache/nlp && tsx scripts/nlp/export-texts.ts .cache/nlp/texts.json && .venv-nlp/bin/python scripts/nlp/analyze.py .cache/nlp/texts.json .cache/wiktionary src/content/languages"
+    "nlp:analyze": "mkdir -p .cache/nlp && tsx scripts/nlp/export-texts.ts .cache/nlp/texts.json && .venv-nlp/bin/python scripts/nlp/analyze.py .cache/nlp/texts.json .cache/wiktionary src/content/languages",
+    "audio:setup": "bash scripts/audio/setup.sh",
+    "audio:generate": "tsx scripts/audio/generate.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",

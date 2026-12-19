@@ -54,4 +54,10 @@ export const ruTopics: Record<string, string> = {
   "ru.lettura.dettagli": "Lettura: informazioni specifiche",
   "ru.lettura.inferenza": "Lettura: significati impliciti",
   "ru.lettura.lessico": "Lettura: lessico nel contesto",
+  "ru.ascolto.globale": "Ascolto: senso globale",
+  "ru.ascolto.dettagli": "Ascolto: informazioni specifiche",
+  "ru.ascolto.conversazione": "Ascolto: chi dice che cosa nella conversazione",
+  "ru.ascolto.inferenza": "Ascolto: informazioni implicite",
+  "ru.ascolto.parole": "Ascolto: riconoscere le parole nel parlato",
+  "ru.ascolto.dettato": "Ascolto: dettato",
 };

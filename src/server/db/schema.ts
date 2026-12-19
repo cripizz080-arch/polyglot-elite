@@ -34,7 +34,8 @@ import type {
   CanDo,
   VocabDetails,
 } from "@/content/types";
-import type { CompiledReading } from "@/content/compile";
+import type { CompiledListening, CompiledReading } from "@/content/compile";
+import type { ListeningAudio } from "@/content/listening-audio";
 import type { LexiconData, ReadingAnalysis, ReadingProfile } from "@/content/nlp";
 
 /* ───────────────────────────── CONTENT ───────────────────────────── */
@@ -226,7 +227,62 @@ export const readings = pgTable(
   (t) => [index("readings_lang_idx").on(t.languageCode)],
 );
 
+/**
+ * Listenings of the Listening Lab. `lines` is the transcript: it is only sent to a learner who asks
+ * for subtitles or the transcript. `tasks` holds full payloads INCLUDING solutions.
+ */
+export const listenings = pgTable(
+  "listenings",
+  {
+    id: text("id").primaryKey(),
+    languageCode: text("language_code").notNull().references(() => languages.code),
+    cefr: text("cefr").$type<Cefr>().notNull(),
+    title: text("title").notNull(),
+    subtitle: jsonb("subtitle").$type<LocalizedText>().notNull(),
+    genre: text("genre").$type<CompiledListening["genre"]>().notNull(),
+    source: jsonb("source").$type<CompiledListening["source"]>().notNull(),
+    situation: jsonb("situation").$type<LocalizedText>().notNull(),
+    objectives: jsonb("objectives").$type<CompiledListening["objectives"]>().notNull(),
+    pace: text("pace").$type<CompiledListening["pace"]>().notNull(),
+    speakers: jsonb("speakers").$type<CompiledListening["speakers"]>().notNull(),
+    lines: jsonb("lines").$type<CompiledListening["lines"]>().notNull(),
+    glossary: jsonb("glossary").$type<CompiledListening["glossary"]>().notNull(),
+    tasks: jsonb("tasks").$type<CompiledListening["tasks"]>().notNull(),
+    /** Rendered audio: file, duration, line timings and the recogniser check. */
+    media: jsonb("media").$type<ListeningAudio>().notNull(),
+    wordCount: integer("word_count").notNull(),
+    position: integer("position").notNull(),
+    contentVersion: integer("content_version").notNull(),
+  },
+  (t) => [index("listenings_lang_idx").on(t.languageCode)],
+);
+
 /* ───────────────────────────── LEARNER ───────────────────────────── */
+
+/** Listening Lab: results per listening, and how much help the learner used. */
+export const listeningProgress = pgTable(
+  "listening_progress",
+  {
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    listeningId: text("listening_id").notNull().references(() => listenings.id, { onDelete: "cascade" }),
+    languageCode: text("language_code").notNull(),
+    /** Times the learner played the recording (whole or in part) before finishing the tasks. */
+    plays: integer("plays").notNull().default(0),
+    /** Slowest playback rate used (1 = natural speed). */
+    minRate: real("min_rate").notNull().default(1),
+    /** When subtitles or the transcript were first revealed: later answers no longer count as unaided. */
+    transcriptAt: timestamp("transcript_at", { withTimezone: true }),
+    attempts: integer("attempts").notNull().default(0),
+    /** Score of the first complete round (0..1): the one that counts for the learner model. */
+    firstScore: real("first_score"),
+    bestScore: real("best_score"),
+    /** The first round was completed without subtitles or transcript. */
+    unaided: boolean("unaided"),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.listeningId] })],
+);
 
 /** Reading Studio: comprehension results per text. */
 export const readingProgress = pgTable(

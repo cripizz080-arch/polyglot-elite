@@ -35,6 +35,26 @@ export interface EvaluationResult {
   diff?: WordDiff[];
   /** For match exercises: which pairs were right. */
   pairResults?: boolean[];
+  /** For select exercises: options (solution indexes) chosen rightly, missed, and chosen wrongly. */
+  optionResults?: { correct: number[]; missed: number[]; wrong: number[] };
+  /** For dictations: word-by-word analysis of what was heard and written. */
+  dictation?: DictationAnalysis;
+}
+
+/** Word-level analysis of a dictation, against the closest accepted transcript. */
+export interface DictationAnalysis {
+  /** Words of the expected transcript and how many were written exactly. */
+  total: number;
+  correct: number;
+  /** Right word, wrong or missing accent / diacritic. */
+  accent: { given: string; expected: string }[];
+  /** Right word heard, misspelled (one or two letters off). */
+  spelling: { given: string; expected: string }[];
+  /** A different word written in its place: misheard or confused. */
+  misheard: { given: string; expected: string }[];
+  /** Words not written at all, and words written that were not said. */
+  missing: string[];
+  extra: string[];
 }
 
 export const answerSchemas = {
@@ -42,6 +62,7 @@ export const answerSchemas = {
   cloze: z.object({ text: z.string().max(200) }),
   translate: z.object({ text: z.string().max(500) }),
   dictation: z.object({ text: z.string().max(500) }),
+  select: z.object({ indices: z.array(z.number().int().min(0)).max(12) }),
   order: z.object({ tokens: z.array(z.string().max(60)).max(40) }),
   match: z.object({ pairs: z.array(z.tuple([z.number().int(), z.number().int()])).max(10) }),
   speak: z.union([
@@ -75,6 +96,11 @@ const MSG = {
   spelling: { it: "Quasi! C'è un piccolo errore di ortografia." },
   order: { it: "Le parole sono giuste ma l'ordine no: rivedi la struttura della frase." },
   missing: { it: "Mancano alcune parole rispetto alla risposta attesa." },
+  selectMissed: { it: "Non hai selezionato:" },
+  selectWrong: { it: "Hai selezionato per errore:" },
+  dictationAlmost: { it: "Quasi tutto giusto: guarda le parole segnate qui sotto." },
+  dictationWritten: { it: "Hai sentito tutte le parole: restano solo errori di scrittura, segnati qui sotto." },
+  dictationWrong: { it: "Diverse parole non corrispondono: riascolta la frase, anche più lentamente, prima di guardare la soluzione." },
   speakAlmost: { it: "Comprensibile, ma alcune parole non sono state riconosciute: riascolta il modello e riprova." },
   speakBad: { it: "Il riconoscimento vocale non ha capito la frase: ascolta il modello, rallenta e articola ogni parola." },
   empty: { it: "Nessuna risposta." },
@@ -189,6 +215,8 @@ function canonicalAnswer(payload: ExercisePayload, ctx: EvalContext): string {
   switch (payload.type) {
     case "choice":
       return payload.options[payload.answer]!;
+    case "select":
+      return payload.answers.map((i) => payload.options[i]!).join(", ");
     case "cloze":
     case "translate":
     case "dictation":
@@ -213,6 +241,8 @@ export function describeAnswer(payload: ExercisePayload, answer: unknown, ctx: E
   switch (payload.type) {
     case "choice":
       return typeof a.index === "number" ? (payload.options[a.index] ?? "") : "";
+    case "select":
+      return Array.isArray(a.indices) ? (a.indices as number[]).map((i) => payload.options[i] ?? "").filter(Boolean).join(", ") : "";
     case "order":
       return Array.isArray(a.tokens) ? a.tokens.join(ctx.usesSpaces ? " " : "") : "";
     case "match": {
@@ -260,6 +290,30 @@ function evaluateRaw(payload: ExercisePayload, rawAnswer: unknown, ctx: EvalCont
       };
     }
 
+    case "select": {
+      const { indices } = answerSchemas.select.parse(rawAnswer);
+      const chosen = new Set(indices.filter((i) => i < payload.options.length));
+      const right = new Set(payload.answers);
+      const correct = [...chosen].filter((i) => right.has(i));
+      const wrong = [...chosen].filter((i) => !right.has(i));
+      const missed = payload.answers.filter((i) => !chosen.has(i));
+      // Each false alarm cancels one hit, so ticking every option is never rewarded.
+      const score = Math.max(0, (correct.length - wrong.length) / right.size);
+      const expected = canonicalAnswer(payload, ctx);
+      if (score === 1) return { verdict: "correct", score: 1, errorType: null, feedback: null, explanation, expected, optionResults: { correct, missed, wrong } };
+      const list = (ids: number[]) => ids.map((i) => `«${payload.options[i]}»`).join(", ");
+      const feedback = [missed.length ? `${t(MSG.selectMissed, lang)} ${list(missed)}.` : "", wrong.length ? `${t(MSG.selectWrong, lang)} ${list(wrong)}.` : ""].filter(Boolean).join(" ");
+      return {
+        verdict: score >= 0.6 ? "almost" : "incorrect",
+        score,
+        errorType: defaultErrorType(ctx.skill),
+        feedback,
+        explanation,
+        expected,
+        optionResults: { correct, missed, wrong },
+      };
+    }
+
     case "cloze": {
       const { text } = answerSchemas.cloze.parse(rawAnswer);
       const r = gradeText(text, payload.answers, ctx, payload.commonErrors, { singleWord: true });
@@ -274,8 +328,30 @@ function evaluateRaw(payload: ExercisePayload, rawAnswer: unknown, ctx: EvalCont
 
     case "dictation": {
       const { text } = answerSchemas.dictation.parse(rawAnswer);
-      const r = gradeText(text, payload.answers, { ...ctx, skill: "listening" });
-      return { ...r, explanation, expected: payload.answers[0]! };
+      const lctx = { ...ctx, skill: "listening" as const };
+      const r = gradeText(text, payload.answers, lctx);
+      if (r.verdict === "correct" || !normalizeAnswer(text, ctx.extraIgnoredChars)) return { ...r, explanation, expected: payload.answers[0]! };
+      // Partial credit word by word, against the accepted transcript closest to the answer.
+      const norm = (x: string) => normalizeAnswer(x, ctx.extraIgnoredChars);
+      const g = norm(text);
+      const best = payload.answers.reduce((a, b) => (similarity(g, norm(b)) > similarity(g, norm(a)) ? b : a));
+      const analysis = analyzeDictation(text, best, lctx);
+      const score = analysis.total ? Math.max(0, (analysis.correct + 0.5 * (analysis.accent.length + analysis.spelling.length) - 0.5 * analysis.extra.length) / analysis.total) : 0;
+      // Every word was heard: only the written form is off (accents, spelling). That is "almost"
+      // whatever the count, and the message must not send the learner back to listen again.
+      const heardAll = analysis.misheard.length + analysis.missing.length + analysis.extra.length === 0;
+      const errorType: ErrorType = !heardAll ? "comprehension" : analysis.spelling.length ? "spelling" : "accent";
+      const almost = heardAll || score >= 0.85;
+      return {
+        verdict: almost ? "almost" : "incorrect",
+        score: Math.round(score * 100) / 100,
+        errorType,
+        feedback: t(heardAll ? MSG.dictationWritten : almost ? MSG.dictationAlmost : MSG.dictationWrong, lang),
+        explanation,
+        expected: best,
+        diff: r.diff,
+        dictation: analysis,
+      };
     }
 
     case "order": {
@@ -339,4 +415,40 @@ function evaluateRaw(payload: ExercisePayload, rawAnswer: unknown, ctx: EvalCont
       return { verdict: "incorrect", score: 0, errorType: "pronunciation", feedback: t(MSG.speakBad, lang), explanation, expected: payload.text, diff };
     }
   }
+}
+
+/**
+ * Aligns a dictation with the expected transcript word by word and classifies every difference:
+ * an unmatched written word next to an unmatched expected word is a substitution, which is an
+ * accent error (same letters), a spelling error (close form) or a misheard / confused word.
+ */
+export function analyzeDictation(given: string, expected: string, ctx: EvalContext): DictationAnalysis {
+  const g = tokenize(normalizeAnswer(given, ctx.extraIgnoredChars), ctx.usesSpaces);
+  const e = tokenize(normalizeAnswer(expected, ctx.extraIgnoredChars), ctx.usesSpaces);
+  const out: DictationAnalysis = { total: e.length, correct: 0, accent: [], spelling: [], misheard: [], missing: [], extra: [] };
+  const diff = diffTokens(g, e);
+  for (let i = 0; i < diff.length; ) {
+    if (diff[i]!.status === "ok") {
+      out.correct++;
+      i++;
+      continue;
+    }
+    // A run of differences: pair written and expected words in order.
+    const extra: string[] = [];
+    const missing: string[] = [];
+    while (i < diff.length && diff[i]!.status !== "ok") {
+      (diff[i]!.status === "extra" ? extra : missing).push(diff[i]!.token);
+      i++;
+    }
+    const pairs = Math.min(extra.length, missing.length);
+    for (let k = 0; k < pairs; k++) {
+      const pair = { given: extra[k]!, expected: missing[k]! };
+      if (ctx.diacritics && stripDiacritics(pair.given) === stripDiacritics(pair.expected)) out.accent.push(pair);
+      else if (similarity(pair.given, pair.expected) >= 0.6 && Math.max(pair.given.length, pair.expected.length) > 3) out.spelling.push(pair);
+      else out.misheard.push(pair);
+    }
+    out.extra.push(...extra.slice(pairs));
+    out.missing.push(...missing.slice(pairs));
+  }
+  return out;
 }

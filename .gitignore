@@ -11,3 +11,4 @@ coverage
 backups
 .cache
 .venv-nlp
+.venv-tts

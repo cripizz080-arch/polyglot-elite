@@ -34,7 +34,7 @@ const bare = (s: string) => s.toLocaleLowerCase().replace(ARTICLES, "").trim();
 export function Reader({ data }: { data: Data }) {
   const { reading, glossary, questions, language } = data;
   const lang = reading.languageCode;
-  const env: ExerciseEnv = { locale: language.locale, langCode: lang, keyboard: language.keyboard };
+  const env: ExerciseEnv = { locale: language.locale, langCode: lang, keyboard: language.keyboard, autoFocus: false };
 
   const forms = useMemo(() => glossary.map((g) => g.match), [glossary]);
   const anchors = useMemo(() => reading.notes.map((n) => n.anchor), [reading.notes]);

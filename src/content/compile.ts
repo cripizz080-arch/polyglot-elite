@@ -7,7 +7,8 @@
  * language — it never invents sentences.
  */
 import { createHash } from "node:crypto";
-import { courseDefSchema, type Course, type CourseDef, type ExercisePayload, type LocalizedText, type Reading } from "./types";
+import { courseDefSchema, type Course, type CourseDef, type ExercisePayload, type Listening, type ListeningTask, type LocalizedText, type Reading } from "./types";
+import { VOICES, type VoiceKey } from "./voices";
 import { LEVEL_DIFFICULTY, cefrIndex } from "./cefr";
 import { seededRandom, shuffle } from "@/lib/text";
 import type { Cefr, Skill } from "@/server/db/schema";
@@ -48,6 +49,7 @@ export interface CompiledCourse {
   /** Lesson vocabulary and reading glossaries (lessonId null for glossary words). */
   vocab: (Vocab & { globalId: string; lessonId: string | null; cefr: Cefr })[];
   readings: CompiledReading[];
+  listenings: CompiledListening[];
   placement: { id: string; cefr: Cefr; skill: Skill; difficulty: number; payload: ExercisePayload }[];
   checksum: string;
   stats: Record<string, number>;
@@ -66,6 +68,26 @@ export interface CompiledReading {
   /** Glossary entries with the id of the vocab_items row they were published as. */
   glossary: { vocabId: string; term: string; match: string[] }[];
   questions: { id: string; skill: Skill; topics: string[]; payload: ExercisePayload }[];
+  wordCount: number;
+  position: number;
+}
+
+export interface CompiledListening {
+  id: string;
+  cefr: Cefr;
+  title: string;
+  subtitle: LocalizedText;
+  genre: Listening["genre"];
+  source: Listening["source"];
+  situation: LocalizedText;
+  objectives: Listening["objectives"];
+  pace: Listening["pace"];
+  /** Speakers with the accent and credit of their voice (or of the recording). */
+  speakers: { id: string; name: string; role?: LocalizedText; voice: string; accent: string; gender: "f" | "m" | null; credit: string }[];
+  lines: Listening["lines"];
+  audio: Listening["audio"];
+  glossary: { vocabId: string; term: string; match: string[] }[];
+  tasks: { id: string; kind: ListeningTask["kind"]; line: number | null; skill: Skill; topics: string[]; payload: ExercisePayload }[];
   wordCount: number;
   position: number;
 }
@@ -89,6 +111,7 @@ export function compileCourse(def: CourseDef): CompiledCourse {
     exercises: [],
     vocab: [],
     readings: [],
+    listenings: [],
     placement: [],
     checksum: "",
     stats: {},
@@ -273,6 +296,40 @@ export function compileCourse(def: CourseDef): CompiledCourse {
     });
   });
 
+  const listeningsByLevel = [...course.listenings].sort((a, b) => cefrIndex(a.cefr) - cefrIndex(b.cefr));
+  listeningsByLevel.forEach((l, position) => {
+    const lid = `${code}.l.${l.id}`;
+    const glossary = l.glossary.map(({ match, ...g }) => {
+      const vocabId = `${code}.lv.${l.id}.${g.id}`;
+      out.vocab.push({ ...g, globalId: vocabId, lessonId: null, cefr: l.cefr, tags: [...g.tags, `listening:${l.id}`] });
+      return { vocabId, term: g.term, match: [g.term, ...match] };
+    });
+    const audio = l.audio;
+    out.listenings.push({
+      id: lid,
+      cefr: l.cefr,
+      title: l.title,
+      subtitle: l.subtitle,
+      genre: l.genre,
+      source: l.source,
+      situation: l.situation,
+      objectives: l.objectives,
+      pace: l.pace,
+      speakers: l.speakers.map((sp) => {
+        const v = VOICES[sp.voice as VoiceKey] as (typeof VOICES)[VoiceKey] | undefined;
+        return audio.kind === "recording"
+          ? { ...sp, accent: "registrazione autentica", gender: null, credit: `Registrazione: ${audio.author} (${audio.license})` }
+          : { ...sp, accent: v?.accent ?? "?", gender: v?.gender ?? null, credit: v ? `${v.credit}. Licenza: ${v.license}.` : "" };
+      }),
+      lines: l.lines,
+      audio,
+      glossary,
+      tasks: l.tasks.map((t) => ({ id: `${lid}.${t.id}`, kind: t.kind, line: t.line ?? null, skill: t.skill, topics: t.topics, payload: t.payload })),
+      wordCount: l.lines.reduce((n, x) => n + x.text.split(/\s+/).filter((w) => /\p{L}/u.test(w)).length, 0),
+      position,
+    });
+  });
+
   out.stats = {
     levelsWithContent: course.levels.filter((l) => l.modules.length > 0).length,
     modules: out.modules.length,
@@ -283,9 +340,10 @@ export function compileCourse(def: CourseDef): CompiledCourse {
     vocab: out.vocab.length,
     placementItems: out.placement.length,
     readings: out.readings.length,
+    listenings: out.listenings.length,
   };
   out.checksum = createHash("sha256")
-    .update(JSON.stringify({ lessons: out.lessons, exercises: out.exercises, vocab: out.vocab, placement: out.placement, readings: out.readings, config: course.config }))
+    .update(JSON.stringify({ lessons: out.lessons, exercises: out.exercises, vocab: out.vocab, placement: out.placement, readings: out.readings, listenings: out.listenings, config: course.config }))
     .digest("hex")
     .slice(0, 16);
   return out;
