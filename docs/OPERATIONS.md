@@ -104,7 +104,7 @@ A ogni push GitHub Actions esegue typecheck, lint, validazione dei contenuti, te
 
 ## Pubblicazione online (Hugging Face Spaces)
 
-L'app online gira in uno Space Docker gratuito di Hugging Face. I file sono in `deploy/huggingface/`: il Dockerfile clona questo repository al commit indicato in `ARG COMMIT`, installa PostgreSQL 16, LanguageTool, il riconoscitore Whisper e Node 22, poi fa `npm ci` e `npm run build`. `start.sh` avvia tutto in un solo container: database, migrazioni e contenuti (`db:migrate`, `db:seed`), i due servizi linguistici su 127.0.0.1 e l'app sulla porta 7860.
+L'app online gira in uno Space Docker gratuito di Hugging Face. I file sono in `deploy/huggingface/`; allo Space serve solo il Dockerfile, che clona questo repository al ramo o commit indicato in `ARG COMMIT` (predefinito `main`), prende da lì `start.sh` e `backup.py`, installa PostgreSQL 16, LanguageTool, il riconoscitore Whisper e Node 22, poi fa `npm ci` e `npm run build`. `start.sh` avvia tutto in un solo container: database, migrazioni e contenuti (`db:migrate`, `db:seed`), i due servizi linguistici su 127.0.0.1 e l'app sulla porta 7860.
 
 Il disco di uno Space si azzera a ogni riavvio e lo Space gratuito si sospende dopo 48 ore senza visite. Per non perdere account e progressi `backup.py` salva il database (SQL compresso, `polyglot.sql.gz`) in un dataset privato (`BACKUP_REPO`) ogni `BACKUP_EVERY` secondi (300) solo se è cambiato, e allo spegnimento; all'avvio lo ripristina. Servono il secret `HF_TOKEN` (token con permesso di scrittura) e la variabile `BACKUP_REPO`; senza, l'app parte lo stesso ma i dati non sopravvivono a un riavvio. Se lo Space si ferma in modo brusco si perdono al massimo le modifiche degli ultimi cinque minuti.
 
@@ -112,4 +112,4 @@ L'app va aperta dal suo indirizzo diretto (`https://<utente>-<space>.hf.space`):
 
 Il tutor AI e le valutazioni AI si attivano aggiungendo il secret `ANTHROPIC_API_KEY`; senza, la correzione della scrittura usa LanguageTool e il parlato usa Whisper.
 
-Aggiornare la versione online: cambiare `ARG COMMIT` nel Dockerfile dello Space e fare push sullo Space; Hugging Face ricostruisce l'immagine (circa 10 minuti). Per provare l'immagine prima, `LOCAL_CA=<file CA> bash deploy/huggingface/build-local.sh <commit>` costruisce `polyglot-space` dietro un proxy HTTPS con CA propria; poi `docker run -p 7860:7860 polyglot-space`.
+Aggiornare la versione online: Settings → Factory rebuild nello Space ricostruisce l'immagine dall'ultimo `main` (circa 10 minuti); per fissare una versione si scrive un commit in `ARG COMMIT`. Per provare l'immagine prima, `LOCAL_CA=<file CA> bash deploy/huggingface/build-local.sh <commit>` costruisce `polyglot-space` dietro un proxy HTTPS con CA propria; poi `docker run -p 7860:7860 polyglot-space`.

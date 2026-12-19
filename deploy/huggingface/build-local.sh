@@ -6,10 +6,10 @@
 # The base image comes from Amazon's mirror of Docker Hub (BASE) to avoid Docker Hub's rate limit.
 # On Hugging Face the plain Dockerfile is used as it is.
 #   LOCAL_CA=/path/ca.crt bash deploy/huggingface/build-local.sh [commit]
+# The image takes start.sh and backup.py from GitHub at that commit, so push changes first.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 ctx="$(mktemp -d)"; trap 'rm -rf "$ctx"' EXIT
-cp "$here/start.sh" "$here/backup.py" "$ctx/"
 cp "${LOCAL_CA:?set LOCAL_CA}" "$ctx/local-ca.crt"
 inject='COPY local-ca.crt /usr/local/share/ca-certificates/local-ca.crt\nRUN sed -i "s#http://#https://#g" /etc/apt/sources.list.d/ubuntu.sources \&\& printf "Acquire::https::CAInfo \\"/usr/local/share/ca-certificates/local-ca.crt\\";\\n" > /etc/apt/apt.conf.d/99local-ca\nENV NODE_EXTRA_CA_CERTS=/usr/local/share/ca-certificates/local-ca.crt SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt PIP_CERT=/etc/ssl/certs/ca-certificates.crt REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt'
 repo="$(cd "$here/../.." && pwd)"

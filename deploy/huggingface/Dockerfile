@@ -1,6 +1,7 @@
 # POLYGLOT ELITE on a Hugging Face Docker Space (see README.md in this folder and docs/OPERATIONS.md).
 # One container runs everything: PostgreSQL 16, LanguageTool, the Whisper speech recogniser and the
-# Next.js app on port 7860. The code comes from the public GitHub repository at a pinned commit.
+# Next.js app on port 7860. The code, start.sh and backup.py come from the public GitHub repository
+# (COMMIT: a branch or a commit), so this Dockerfile is the only file the Space needs.
 ARG BASE=ubuntu:24.04
 FROM $BASE
 ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8
@@ -33,7 +34,7 @@ RUN python3 -m venv .venv-stt \
 # The app.
 RUN npm ci --no-audit --no-fund && npm run build && npm cache clean --force
 
-COPY --chown=ubuntu:ubuntu start.sh backup.py /home/ubuntu/
+RUN cp deploy/huggingface/start.sh deploy/huggingface/backup.py /home/ubuntu/
 ENV NODE_ENV=production PORT=7860
 EXPOSE 7860
 ENTRYPOINT ["/usr/bin/tini", "--"]
