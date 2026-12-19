@@ -1,12 +1,14 @@
 "use client";
 
 /**
- * Interactive reader: glossed words and phrases open a word panel, any other word is looked
- * up in the course dictionary, annotated passages open their note, each paragraph can be
+ * Interactive reader: glossed words and phrases open their glossary card; any other word opens
+ * its analysis in context (lemma, form, meaning, frequency, other occurrences), computed offline
+ * by the morphological pipeline. Annotated passages open their note, each paragraph can be
  * listened to and translated on demand. Comprehension questions are graded on the server.
  */
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ComponentProps } from "react";
+import { describeForm, POS_IT, sentenceAround, tokenAt, type AnalyzedToken } from "@/lib/morphology";
 import type { getReading } from "@/server/services/reading";
 import { segmentText, type Segment } from "@/lib/reading-segments";
 import { api, errorMessage } from "@/lib/client/api";
@@ -14,11 +16,13 @@ import { Exercise, ResultPanel, SpeakButton, type CheckOutcome, type ExerciseEnv
 import { WordEntryBody, type WordEntryData } from "@/components/word-entry";
 import { Button, CefrTag, Notice } from "@/components/ui";
 import { GENRE_LABEL, NOTE_LABEL } from "../labels";
+import { WordPanel } from "./word-panel";
 
 type Data = Awaited<ReturnType<typeof getReading>>;
 type Gloss = Data["glossary"][number];
 type DictEntry = WordEntryData & { id: string };
-type Selection = { kind: "gloss"; i: number } | { kind: "note"; i: number } | { kind: "lookup"; token: string } | null;
+/** `para` is the paragraph index, -1 for the title; `start` the offset of the clicked segment. */
+type Selection = { kind: "gloss"; i: number; para?: number; start?: number; end?: number } | { kind: "note"; i: number } | { kind: "word"; para: number; start: number; text: string } | null;
 type CheckResult = CheckOutcome & { firstTry: boolean; xp: number; completion: { firstScore: number; lastScore: number; bestScore: number } | null };
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
@@ -51,11 +55,20 @@ export function Reader({ data }: { data: Data }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  function onSegment(seg: Segment) {
-    if (seg.gloss !== null) setSelected({ kind: "gloss", i: seg.gloss });
+  function onSegment(seg: Segment, para: number) {
+    if (seg.gloss !== null) setSelected({ kind: "gloss", i: seg.gloss, para, start: seg.start, end: seg.start + seg.text.length });
     else if (showNotes && seg.note !== null) setSelected({ kind: "note", i: seg.note });
-    else if (seg.word) setSelected({ kind: "lookup", token: seg.text });
+    else if (seg.word) setSelected({ kind: "word", para, start: seg.start, text: seg.text });
   }
+
+  function showTranslation(i: number) {
+    if (i < 0) return;
+    setOpenTr((prev) => new Set(prev).add(i));
+    requestAnimationFrame(() => document.getElementById(`tr-${i}`)?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+  }
+
+  /** Offsets to highlight: the selected word and, for a separable or phrasal verb, its other part. */
+  const active = useMemo(() => activeOffsets(selected, data), [selected, data]);
 
   const toggleTr = (i: number) =>
     setOpenTr((prev) => {
@@ -68,6 +81,7 @@ export function Reader({ data }: { data: Data }) {
   const rate = slow ? 0.7 : 1;
   const fullText = reading.paragraphs.map((p) => p.text).join("\n");
   const source = reading.source;
+  const profile = reading.profile;
 
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -81,19 +95,30 @@ export function Reader({ data }: { data: Data }) {
             <CefrTag level={reading.cefr} />
             <span>
               {GENRE_LABEL[reading.genre] ?? reading.genre}, {reading.wordCount} parole
+              {profile ? `, circa ${profile.minutes} min, lessico di difficoltà ${profile.lexicalDifficulty}` : ""}
             </span>
           </p>
           <h1 lang={lang} className="lang text-[2.1rem] leading-tight font-semibold tracking-tight">
-            <Segments segs={titleSegs} glossary={glossary} saved={saved} selected={selected} showNotes={false} onSegment={onSegment} />
+            <Segments segs={titleSegs} para={-1} glossary={glossary} saved={saved} active={active} showNotes={false} onSegment={onSegment} />
           </h1>
           <p className="mt-2 text-[0.9375rem] text-muted">{reading.subtitle}</p>
           {source.kind === "public_domain" ? (
             <p className="mt-3 text-sm text-muted">
               Testo autentico: {source.author}, <cite lang={lang}>{source.work}</cite> ({source.year}), di pubblico dominio. Traduzione italiana del corso.
             </p>
+          ) : source.kind === "licensed" ? (
+            <p className="mt-3 text-sm text-muted">
+              Testo autentico: {source.author}, <cite lang={lang}>{source.work}</cite>
+              {source.year ? ` (${source.year})` : ""}, licenza {source.license}.{" "}
+              <a href={source.url} className="underline underline-offset-4" rel="noreferrer" target="_blank">
+                Fonte
+              </a>
+              . Traduzione italiana del corso.
+            </p>
           ) : (
             <p className="mt-3 text-sm text-muted">Testo originale scritto per il corso.</p>
           )}
+          <Objectives objectives={reading.objectives} />
         </header>
 
         <div className="mb-8 flex max-w-[38rem] flex-wrap items-center gap-2 border-y border-rule py-3">
@@ -113,7 +138,7 @@ export function Reader({ data }: { data: Data }) {
           {reading.paragraphs.map((p, i) => (
             <div key={i}>
               <p lang={lang} className="lang text-[1.3rem] leading-[1.8] whitespace-pre-line">
-                <Segments segs={paraSegs[i]!} glossary={glossary} saved={saved} selected={selected} showNotes={showNotes} onSegment={onSegment} />
+                <Segments segs={paraSegs[i]!} para={i} glossary={glossary} saved={saved} active={active} showNotes={showNotes} onSegment={onSegment} />
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
                 <SpeakButton text={p.text} locale={language.locale} rate={rate} label="Ascolta" />
@@ -121,7 +146,7 @@ export function Reader({ data }: { data: Data }) {
                   Traduzione
                 </ToggleButton>
               </div>
-              {openTr.has(i) && <p className="animate-reveal mt-3 border-l-2 border-rule pl-4 text-[0.9375rem] leading-relaxed whitespace-pre-line text-muted">{p.translation}</p>}
+              {openTr.has(i) && <p id={`tr-${i}`} className="animate-reveal mt-3 border-l-2 border-rule pl-4 text-[0.9375rem] leading-relaxed whitespace-pre-line text-muted">{p.translation}</p>}
             </div>
           ))}
         </div>
@@ -143,6 +168,7 @@ export function Reader({ data }: { data: Data }) {
             saved={saved}
             onSaved={(id) => setSaved((prev) => new Set(prev).add(id))}
             onClose={() => setSelected(null)}
+            onShowTranslation={showTranslation}
             rate={rate}
           />
         ) : (
@@ -166,41 +192,49 @@ function ToggleButton({ on, className = "", ...rest }: ComponentProps<"button"> 
 
 function Segments({
   segs,
+  para,
   glossary,
   saved,
-  selected,
+  active,
   showNotes,
   onSegment,
 }: {
   segs: Segment[];
+  para: number;
   glossary: Gloss[];
   saved: Set<string>;
-  selected: Selection;
+  active: Set<string>;
   showNotes: boolean;
-  onSegment: (s: Segment) => void;
+  onSegment: (s: Segment, para: number) => void;
 }) {
   return segs.map((sg, k) => {
     const inNote = showNotes && sg.note !== null;
     const noteCls = inNote ? "bg-mark" : "";
     if (sg.gloss !== null) {
       const g = glossary[sg.gloss]!;
-      const active = selected?.kind === "gloss" && selected.i === sg.gloss;
+      const isActive = active.has(`${para}:${sg.start}`);
       return (
         <button
           key={k}
           type="button"
-          onClick={() => onSegment(sg)}
+          onClick={() => onSegment(sg, para)}
           aria-label={`${sg.text}: apri la scheda di «${g.term}»`}
-          className={`inline underline decoration-2 ${inNote ? "" : "rounded-sm"} underline-offset-[6px] hover:bg-accent-soft ${saved.has(g.vocabId) ? "decoration-accent" : "decoration-accent/45 decoration-dotted"} ${active ? "bg-accent-soft" : noteCls}`}
+          className={`inline underline decoration-2 ${inNote ? "" : "rounded-sm"} underline-offset-[6px] hover:bg-accent-soft ${saved.has(g.vocabId) ? "decoration-accent" : "decoration-accent/45 decoration-dotted"} ${isActive ? "bg-accent-soft" : noteCls}`}
         >
           {sg.text}
         </button>
       );
     }
     if (sg.word) {
-      const active = selected?.kind === "lookup" && selected.token === sg.text;
+      const isActive = active.has(`${para}:${sg.start}`);
       return (
-        <span key={k} onClick={() => onSegment(sg)} className={`cursor-pointer ${inNote ? "" : "rounded-sm"} hover:underline hover:decoration-1 hover:underline-offset-[6px] ${active ? "bg-surface-2" : noteCls}`}>
+        <span
+          key={k}
+          role="button"
+          tabIndex={-1}
+          onClick={() => onSegment(sg, para)}
+          className={`cursor-pointer ${inNote ? "" : "rounded-sm"} hover:underline hover:decoration-1 hover:underline-offset-[6px] ${isActive ? "bg-surface-2 underline decoration-1 underline-offset-[6px]" : noteCls}`}
+        >
           {sg.text}
         </span>
       );
@@ -222,7 +256,7 @@ function Overview({ data, saved, onPick }: { data: Data; saved: Set<string>; onP
       <div>
         <h2 className="text-base font-semibold">Come leggere</h2>
         <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted">
-          Leggi prima un paragrafo intero senza fermarti, poi tocca le parole sottolineate. Apri la traduzione solo per verificare ciò che hai capito. Ogni altra parola si cerca nel dizionario del corso.
+          Leggi prima un paragrafo intero senza fermarti, poi tocca le parole sottolineate. Apri la traduzione solo per verificare ciò che hai capito. Tocca qualsiasi altra parola per vederne la forma base, l&apos;analisi grammaticale nel testo e il significato.
         </p>
       </div>
       {data.reading.notes.length > 0 && (
@@ -270,6 +304,7 @@ function SelectionPanel({
   saved,
   onSaved,
   onClose,
+  onShowTranslation,
   rate,
 }: {
   selection: NonNullable<Selection>;
@@ -277,6 +312,7 @@ function SelectionPanel({
   saved: Set<string>;
   onSaved: (vocabId: string) => void;
   onClose: () => void;
+  onShowTranslation: (para: number) => void;
   rate: number;
 }) {
   const lang = data.reading.languageCode;
@@ -288,7 +324,18 @@ function SelectionPanel({
           Chiudi
         </Button>
       </div>
-      {selection.kind === "gloss" && <WordCard entry={glossToEntry(data.glossary[selection.i]!)} vocabId={data.glossary[selection.i]!.vocabId} lang={lang} locale={locale} rate={rate} saved={saved} onSaved={onSaved} />}
+      {selection.kind === "gloss" && (
+        <WordCard
+          entry={glossToEntry(data.glossary[selection.i]!)}
+          vocabId={data.glossary[selection.i]!.vocabId}
+          lang={lang}
+          locale={locale}
+          rate={rate}
+          saved={saved}
+          onSaved={onSaved}
+          token={selection.para !== undefined ? singleToken(data, selection.para, selection.start!, selection.end!) : null}
+        />
+      )}
       {selection.kind === "note" && (
         <div>
           <p className="text-sm text-muted">Nota: {(NOTE_LABEL[data.reading.notes[selection.i]!.kind] ?? "").toLowerCase()}</p>
@@ -298,8 +345,124 @@ function SelectionPanel({
           <p className="mt-3 leading-relaxed">{data.reading.notes[selection.i]!.note}</p>
         </div>
       )}
-      {selection.kind === "lookup" && <Lookup key={selection.token} token={selection.token} lang={lang} locale={locale} rate={rate} saved={saved} onSaved={onSaved} />}
+      {selection.kind === "word" && <WordSelection selection={selection} data={data} rate={rate} saved={saved} onSaved={onSaved} onShowTranslation={onShowTranslation} />}
     </div>
+  );
+}
+
+const tokensOf = (data: Data, para: number) => (para === -1 ? data.analysis?.title : data.analysis?.paragraphs[para]);
+const textOf = (data: Data, para: number) => (para === -1 ? data.reading.title : (data.reading.paragraphs[para]?.text ?? ""));
+
+/** The token that exactly covers a glossed span, when the gloss is a single word. */
+function singleToken(data: Data, para: number, start: number, end: number): AnalyzedToken | null {
+  const t = tokenAt(tokensOf(data, para), start);
+  return t && t.e === end ? t : null;
+}
+
+/** For a separable or phrasal verb, the other part nearest to the clicked one. */
+function partnerOf(tokens: AnalyzedToken[], t: AnalyzedToken): AnalyzedToken | null {
+  if (!t.k) return null;
+  const others = tokens.filter((o) => o !== t && o.k === t.k && Boolean(o.kp) !== Boolean(t.kp));
+  others.sort((a, b) => Math.abs(a.s - t.s) - Math.abs(b.s - t.s));
+  return others[0] ?? null;
+}
+
+function activeOffsets(sel: Selection, data: Data): Set<string> {
+  const out = new Set<string>();
+  if (!sel || sel.kind === "note") return out;
+  if (sel.kind === "gloss") {
+    if (sel.para !== undefined) out.add(`${sel.para}:${sel.start}`);
+    return out;
+  }
+  out.add(`${sel.para}:${sel.start}`);
+  const tokens = tokensOf(data, sel.para) ?? [];
+  const t = tokenAt(tokens, sel.start);
+  const partner = t && partnerOf(tokens, t);
+  // Segments start where words start, so the partner's segment starts at its token offset.
+  if (partner) out.add(`${sel.para}:${partner.s}`);
+  return out;
+}
+
+function TokenLine({ token, lang }: { token: AnalyzedToken; lang: string }) {
+  const form = describeForm(token, lang);
+  return (
+    <p className="mt-2 text-sm text-muted">
+      {POS_IT[token.p] ?? token.p}
+      {form ? `: ${form}` : ""}
+    </p>
+  );
+}
+
+function WordSelection({
+  selection,
+  data,
+  rate,
+  saved,
+  onSaved,
+  onShowTranslation,
+}: {
+  selection: Extract<Selection, { kind: "word" }>;
+  data: Data;
+  rate: number;
+  saved: Set<string>;
+  onSaved: (vocabId: string) => void;
+  onShowTranslation: (para: number) => void;
+}) {
+  const lang = data.reading.languageCode;
+  const tokens = tokensOf(data, selection.para);
+  const token = tokenAt(tokens, selection.start);
+  if (!token) {
+    // No analysis for this span (should not happen for published texts): fall back to the course dictionary.
+    return <Lookup key={selection.text} token={selection.text} lang={lang} locale={data.language.locale} rate={rate} saved={saved} onSaved={onSaved} />;
+  }
+  const text = textOf(data, selection.para);
+  const partner = partnerOf(tokens ?? [], token);
+  const from = partner ? Math.min(partner.s, token.s) : token.s;
+  const to = partner ? Math.max(partner.e, token.e) : token.e;
+  return (
+    <WordPanel
+      key={`${selection.para}:${token.s}`}
+      token={token}
+      surface={text.slice(token.s, token.e)}
+      paragraph={selection.para}
+      sentence={sentenceAround(text, from, to)}
+      data={data}
+      rate={rate}
+      onShowTranslation={onShowTranslation}
+      savedVocab={saved}
+      onSaved={onSaved}
+    />
+  );
+}
+
+function Objectives({ objectives }: { objectives: Data["reading"]["objectives"] }) {
+  if (!objectives.grammar.length && !objectives.comprehension.length) return null;
+  return (
+    <details className="mt-4 text-[0.9375rem]">
+      <summary className="cursor-pointer text-sm font-medium">Obiettivi del testo</summary>
+      <div className="mt-3 grid gap-4 sm:grid-cols-2">
+        {objectives.comprehension.length > 0 && (
+          <div>
+            <p className="text-sm text-muted">Comprensione</p>
+            <ul className="mt-1 ml-4 list-disc leading-relaxed">
+              {objectives.comprehension.map((o, i) => (
+                <li key={i}>{o}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {objectives.grammar.length > 0 && (
+          <div>
+            <p className="text-sm text-muted">Grammatica e lessico</p>
+            <ul className="mt-1 ml-4 list-disc leading-relaxed">
+              {objectives.grammar.map((o, i) => (
+                <li key={i}>{o}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </details>
   );
 }
 
@@ -316,7 +479,25 @@ const glossToEntry = (g: Gloss): WordEntryData => ({
   notes: g.notes,
 });
 
-function WordCard({ entry, vocabId, lang, locale, rate, saved, onSaved }: { entry: WordEntryData; vocabId: string; lang: string; locale: string; rate: number; saved: Set<string>; onSaved: (id: string) => void }) {
+function WordCard({
+  entry,
+  vocabId,
+  lang,
+  locale,
+  rate,
+  saved,
+  onSaved,
+  token = null,
+}: {
+  entry: WordEntryData;
+  vocabId: string;
+  lang: string;
+  locale: string;
+  rate: number;
+  saved: Set<string>;
+  onSaved: (id: string) => void;
+  token?: AnalyzedToken | null;
+}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const isSaved = saved.has(vocabId);
@@ -340,6 +521,7 @@ function WordCard({ entry, vocabId, lang, locale, rate, saved, onSaved }: { entr
         </p>
         <SpeakButton text={entry.term} locale={locale} rate={rate} label="Ascolta" />
       </div>
+      {token && <TokenLine token={token} lang={lang} />}
       <WordEntryBody entry={entry} languageCode={lang} />
       <div className="mt-4">
         <Button type="button" variant={isSaved ? "ghost" : "secondary"} disabled={isSaved || busy} onClick={add}>

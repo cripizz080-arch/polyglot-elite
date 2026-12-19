@@ -7,8 +7,14 @@ import { registerUser } from "@/server/services/auth";
 
 export const db = () => getDb();
 
+/**
+ * Removes every learner and their data. DELETE (not TRUNCATE … CASCADE): TRUNCATE would empty
+ * whole tables that reference users, including vocab_items, which also holds the course vocabulary
+ * next to learners' personal words. Row-level ON DELETE CASCADE removes only learner rows.
+ */
 export async function resetLearnerData() {
-  await getDb().execute(sql`truncate table users, auth_throttle restart identity cascade`);
+  await getDb().execute(sql`delete from users`);
+  await getDb().execute(sql`truncate table auth_throttle restart identity`);
 }
 
 let n = 0;

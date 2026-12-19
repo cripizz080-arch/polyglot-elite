@@ -139,6 +139,30 @@ def german_compound(entries, word):
     return None
 
 
+# UD feature -> Wiktionary inflection tag, to pick the reading of an ambiguous form that agrees
+# with the context (German "funktioniert": 3rd person present or past participle).
+UD_TO_WIKT = {
+    ("VerbForm", "Part"): "participle", ("VerbForm", "Inf"): "infinitive", ("VerbForm", "Ger"): "gerund",
+    ("Tense", "Past"): "past", ("Tense", "Pres"): "present", ("Tense", "Fut"): "future",
+    ("Mood", "Ind"): "indicative", ("Mood", "Sub"): "subjunctive", ("Mood", "Imp"): "imperative", ("Mood", "Cnd"): "conditional",
+    ("Person", "1"): "first-person", ("Person", "2"): "second-person", ("Person", "3"): "third-person",
+    ("Number", "Sing"): "singular", ("Number", "Plur"): "plural",
+    ("Case", "Nom"): "nominative", ("Case", "Acc"): "accusative", ("Case", "Dat"): "dative", ("Case", "Gen"): "genitive",
+    ("Case", "Ins"): "instrumental", ("Case", "Loc"): "prepositional",
+    ("Gender", "Masc"): "masculine", ("Gender", "Fem"): "feminine", ("Gender", "Neut"): "neuter",
+    ("Aspect", "Perf"): "perfective", ("Aspect", "Imp"): "imperfective", ("Degree", "Cmp"): "comparative", ("Degree", "Sup"): "superlative",
+}
+
+
+def best_tags(tok, lemma, pool):
+    """Among the tag sets Wiktionary lists for this form and lemma, the one closest to spaCy's features."""
+    expected = {UD_TO_WIKT[(k, v)] for k, vs in tok.morph.to_dict().items() for v in vs.split(",") if (k, v) in UD_TO_WIKT}
+    options = [t for l, _, t in pool if l.lower() == lemma.lower() and t]
+    if not options:
+        return None
+    return max(options, key=lambda t: (len(expected & set(t)), -len(set(t) - expected)))
+
+
 def resolve_lemma(tok, entries, form_of):
     """
     Returns (lemma, confidence, wiktionary_tags, alternatives).
@@ -159,8 +183,7 @@ def resolve_lemma(tok, entries, form_of):
 
     known = known_lemma(entries, spacy_lemma, upos)
     if known:
-        tags = next((t for l, _, t in cands if l.lower() == known.lower() and t), None)
-        return known, 1, tags, None
+        return known, 1, best_tags(tok, known, cands), None
 
     pool = cands or raw  # spaCy may also have the part of speech wrong
     lemmas = []
@@ -173,7 +196,7 @@ def resolve_lemma(tok, entries, form_of):
         lemmas.sort(key=lambda l: -wordfreq.zipf_frequency(l, lang))
         zs = [wordfreq.zipf_frequency(l, lang) for l in lemmas[:2]]
         clear_winner = len(lemmas) == 1 or zs[0] - zs[1] >= 1.0
-        tags = next((t for l, _, t in pool if l == lemmas[0] and t), None)
+        tags = best_tags(tok, lemmas[0], pool)
         sure = clear_winner and bool(cands)
         return lemmas[0], 1 if sure else 0, tags, (lemmas[1:4] or None)
     own = known_lemma(entries, tok.text, upos)

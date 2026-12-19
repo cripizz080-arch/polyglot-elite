@@ -11,6 +11,7 @@ import { compileCourse } from "@/content/compile";
 import { validateCourse, validateNlp } from "@/content/validate";
 import type { CourseDef } from "@/content/types";
 import { loadCourseNlp, readingProfile, type CourseNlp } from "@/content/nlp";
+import { createHash } from "node:crypto";
 import { readingHash } from "@/content/reading-hash";
 
 /** Builds `{ col: excluded.col }` for every non-key column, for ON CONFLICT DO UPDATE. */
@@ -31,6 +32,8 @@ export async function publishCourse(
   const textNlp = (id: string) => nlp?.texts[id.slice(`${def.code}.r.`.length)];
   const v = c.course.contentVersion;
   const code = c.course.code;
+  // The release checksum covers the generated analysis too: re-running the NLP pipeline is a content change.
+  const checksum = nlp ? createHash("sha256").update(c.checksum).update(JSON.stringify(nlp)).digest("hex") : c.checksum;
 
   return db.transaction(async (tx) => {
     await tx
@@ -151,8 +154,8 @@ export async function publishCourse(
     if (lessonIds.length) await tx.delete(s.lessons).where(and(inArray(s.lessons.id, langLessons), notInArray(s.lessons.id, lessonIds)));
 
     const [last] = await tx.select().from(s.contentReleases).where(eq(s.contentReleases.languageCode, code)).orderBy(desc(s.contentReleases.publishedAt)).limit(1);
-    const changed = !last || last.checksum !== c.checksum;
-    if (changed) await tx.insert(s.contentReleases).values({ languageCode: code, version: v, checksum: c.checksum, stats: c.stats });
+    const changed = !last || last.checksum !== checksum;
+    if (changed) await tx.insert(s.contentReleases).values({ languageCode: code, version: v, checksum, stats: c.stats });
     return { code, changed, stats: c.stats };
   });
 }

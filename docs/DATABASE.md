@@ -22,10 +22,13 @@ Le migrazioni sono file SQL versionati nel repository: non si modifica una migra
 | `0001_vocab_details` | dettagli lessicali (IPA, forme, collocazioni, sinonimi, contrari, famiglia, etimologia, registro, frequenza) |
 | `0002_voice_consent` | `users.voice_consent_at`, consenso all'uso del microfono |
 | `0003_readings` | `readings` e `reading_progress` (Reading Studio) |
+| `0004_nlp_lexicon_personal_vocab` | `lexicon_entries` (lessico Wiktionary per lemma); `readings.objectives`, `profile`, `analysis`; in `vocab_items` le parole personali: `origin`, `owner_id` (con `ON DELETE CASCADE`), `context`, `created_at` |
 
 ## Due parti dello schema
 
 1. **Contenuti** (scritti solo dalla pubblicazione, `npm run db:seed`): la struttura dei corsi e gli esercizi, con versione.
+Eccezione: `vocab_items` contiene sia il vocabolario del corso (`owner_id` nullo) sia le parole salvate dagli studenti (`origin = 'personal'`, `owner_id` valorizzato). La pubblicazione non tocca mai le parole personali; dizionario e testi mostrano a ciascuno solo le proprie. Per questo i dati degli studenti si cancellano con `DELETE FROM users` e mai con `TRUNCATE … CASCADE`, che svuoterebbe anche il vocabolario del corso.
+
 2. **Dati degli studenti**: tutto ciò che riguarda una persona. Ogni tabella ha `user_id` con `ON DELETE CASCADE`: eliminare un utente elimina tutti i suoi dati (diritto all'oblio).
 
 ## Contenuti

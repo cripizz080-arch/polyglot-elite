@@ -178,6 +178,12 @@ export function validateNlp(c: CompiledCourse, nlp: CourseNlp | null, hashOf: (r
     else if (a.hash !== hashOf(r)) errors.push(`${r.id}: NLP analysis is out of date, the text changed (run npm run nlp:analyze)`);
     else if (a.paragraphs.length !== r.paragraphs.length) errors.push(`${r.id}: NLP analysis has ${a.paragraphs.length} paragraphs, text has ${r.paragraphs.length}`);
     else {
+      const texts = [r.title, ...r.paragraphs.map((p) => p.text)];
+      [a.title, ...a.paragraphs].forEach((tokens, k) => {
+        const text = texts[k]!;
+        const bad = tokens.find((t) => t.s < 0 || t.e > text.length || t.s >= t.e);
+        if (bad) errors.push(`${r.id}: NLP token ${bad.s}-${bad.e} outside ${k === 0 ? "the title" : `paragraph ${k}`}`);
+      });
       const uncertain = a.paragraphs.flat().filter((t) => t.c === 0).length;
       const total = a.paragraphs.flat().length;
       if (total && uncertain / total > 0.15) warnings.push(`${r.id}: ${Math.round((uncertain / total) * 100)}% of words have an uncertain analysis`);

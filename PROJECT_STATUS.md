@@ -12,7 +12,7 @@ Polyglot Elite è un'applicazione Next.js + PostgreSQL funzionante, con cui una 
 4. seguire il percorso: teoria, esercizi interattivi corretti sul server con spiegazione, riepilogo di sessione;
 5. avanzare solo superando le lezioni (80% al primo tentativo);
 6. ripassare il lessico con FSRS e consultare il dizionario del corso;
-7. leggere testi graduati dall'A1 al C1 nel Reading Studio, con glossario al clic, note, audio, traduzione su richiesta e domande di comprensione;
+7. leggere testi graduati dall'A1 al C1 nel Reading Studio, con glossario al clic, analisi di qualsiasi parola nel contesto (forma base, forma grammaticale, significato, frequenza), salvataggio delle parole con il proprio significato, note, audio, traduzione su richiesta e domande di comprensione;
 8. vedere Knowledge Map, punti deboli, errori ricorrenti, analisi e suggerimenti motivati su cosa studiare;
 9. conversare con il tutor AI (se una chiave è configurata);
 10. esportare i propri dati ed eliminare l'account.
@@ -51,6 +51,7 @@ Le lezioni coprono **A0 e A1**. I livelli A2–C2 hanno obiettivi «can do» def
 | Knowledge Map a 6 stati basata sulle evidenze | completa | unit, integrazione |
 | Grammar Academy (consultazione per lingua, livello, unità) | completa per i contenuti esistenti | manuale nel browser |
 | Vocabulary Lab (ripasso, dizionario con IPA, forme, collocazioni, etimologia; archivio) | completo | manuale nel browser |
+| Analisi morfologica dei testi: lemma, categoria e forma nel testo di ogni parola (spaCy per lingua, lemmi verificati su Wiktionary), verbi separabili e phrasal verb uniti, composti tedeschi scomposti, analisi incerte segnalate; lessico Wiktionary con IPA, definizioni, sinonimi, contrari, esempi da altri testi; parole personali salvate con il significato nel contesto, private per utente | completa per i 16 testi | unit (`morphology`, `validateNlp`), integrazione (salvataggio, privacy, esportazione), e2e, screenshot desktop e mobile |
 | Reading Studio: elenco calibrato sul livello (i+1), lettura assistita (glossario e frasi idiomatiche al clic, ricerca nel dizionario per le altre parole, note su grammatica, lessico, cultura e stile), audio per paragrafo e intero testo con voce lenta, traduzione su richiesta, aggiunta delle parole al ripasso, domande di comprensione corrette sul server (conta solo il primo tentativo), suggerimento nella panoramica | completo | unit (segmentazione, suggerimenti), integrazione, e2e, screenshot desktop, mobile e tema scuro |
 | AI Professor: 15 modalità, analisi degli errori in 10 categorie, memoria degli errori ricorrenti, limite giornaliero | completo; risposte reali richiedono una chiave | integrazione con provider finto |
 | Overview, Analytics, suggerimenti motivati | completi | unit (`recommend`), manuale |
@@ -58,7 +59,7 @@ Le lezioni coprono **A0 e A1**. I livelli A2–C2 hanno obiettivi «can do» def
 | GDPR: esportazione JSON, eliminazione account con password, consenso al microfono revocabile | complete | integrazione, e2e, browser |
 | Design system chiaro/scuro, responsive, tastiera cirillica a schermo | completo | screenshot desktop e mobile |
 
-Test: 89 test Vitest (unit e integrazione su PostgreSQL reale) e 1 test end-to-end Playwright. `typecheck`, `lint`, `content:validate` e `next build` passano.
+Test: 105 test Vitest (unit e integrazione su PostgreSQL reale) e 1 test end-to-end Playwright. `typecheck`, `lint`, `content:validate` e `next build` passano.
 
 ## Funzionalità non ancora sviluppate
 
@@ -81,7 +82,7 @@ Le sezioni che non esistono non compaiono nella navigazione: nessun pulsante por
 - Il riconoscimento vocale misura l'intelligibilità (il browser ha capito la frase?), non l'accuratezza fonetica: l'interfaccia lo dice esplicitamente.
 - Le spiegazioni sono scritte solo in italiano (`SUPPORTED_NATIVE_LANGUAGES`).
 - I promemoria email richiedono un job pianificato esterno: non esiste uno scheduler interno.
-- Reading Studio: la ricerca al clic riconosce le forme del glossario, le forme base del dizionario e le forme flesse registrate nelle voci; non c'è un analizzatore morfologico, quindi molte forme flesse fuori glossario non vengono trovate (l'interfaccia lo dice). L'audio dei testi è la sintesi vocale del browser, non una registrazione di parlanti nativi.
+- Analisi morfologica: è automatica e calcolata in anticipo, non in tempo reale. Parole incerte: inglese e spagnolo 0,2%, tedesco 1,6%, russo 2,9%; l'interfaccia le segnala con le alternative. Errori noti: alcune forme ambigue (tedesco «funktioniert», presente o participio) seguono la lettura di spaCy, che può sbagliare; il «Sie» di cortesia è segnalato come incerto. Le definizioni Wiktionary sono in inglese: traduzioni italiane per accezione esistono solo per l'inglese, per le altre lingue l'interfaccia lo dichiara e lo studente scrive il proprio significato. L'audio dei testi è la sintesi vocale del browser, non una registrazione di parlanti nativi.
 - Reading Studio: quattro testi per lingua sono pochi per un uso continuativo; le traduzioni italiane sono del corso.
 - Next.js rigenera `AGENTS.md` a ogni `next dev`: il file è versionato per tenere pulito l'albero di lavoro.
 
@@ -99,9 +100,9 @@ Dettagli e motivazioni in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 Programma «Polyglot Elite 2.0», in quest'ordine:
 
-1. Protezione del progetto: repository GitHub privato, backup, CI (in corso).
-2. Reading Studio come biblioteca: più testi per livello fino al C2, con metadati completi (tempo di lettura, difficoltà lessicale, obiettivi grammaticali e di comprensione, fonte e licenza).
-3. Motore morfologico: lemma, forma e analisi grammaticale della parola cliccata, con fallback quando l'analisi non è sicura.
+1. Protezione del progetto: backup e CI fatti; il repository GitHub privato esiste ma questa sessione non ha ancora il permesso di scriverci (l'app GitHub di Claude va autorizzata sul repository).
+2. Reading Studio come biblioteca: metadati fatti (tempo di lettura, difficoltà lessicale, obiettivi, fonte e licenza); mancano i testi: oggi 4 per lingua, obiettivo 220 per lingua fino al C2.
+3. Motore morfologico: fatto. Prossimi passi: traduzione contestuale su richiesta con l'AI (solo con chiave, con cache), collocazioni da corpus.
 4. Listening Lab, Speaking Studio, Writing Lab, Examination Center.
 5. Motore adattivo esteso a tutti i laboratori e stima del livello basata sulla stabilità delle prestazioni.
 6. Contenuti A2 e oltre per il percorso a lezioni.

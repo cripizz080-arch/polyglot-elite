@@ -86,9 +86,18 @@ test("a new learner completes placement and a first lesson, and owns their data"
   await expect(page.getByText("la bicicletta")).toBeVisible();
   await page.getByRole("button", { name: "Aggiungi al ripasso" }).click();
   await expect(page.getByRole("button", { name: "Nel tuo ripasso" })).toBeVisible();
+  // Any other word: its analysis in context, and the learner's own meaning saved for review
+  await page.locator("main p span[role=button]", { hasText: /^auf$/ }).click();
+  await expect(page.getByText("particella del verbo separabile")).toBeVisible();
+  await expect(page.getByText("alzarsi (dal letto)")).toBeVisible();
+  await page.locator("main p span[role=button]", { hasText: /^trinkt$/ }).click();
+  await expect(page.getByText("3ª persona singolare, presente indicativo")).toBeVisible();
+  await page.getByLabel("Significato in questo contesto").fill("bere");
+  await page.getByRole("button", { name: "Aggiungi al ripasso" }).click();
+  await expect(page.getByRole("button", { name: "Nel tuo ripasso" })).toBeVisible();
   await page.getByRole("button", { name: "Traduzione del paragrafo 1" }).click();
   await expect(page.getByText("Jonas ha 22 anni")).toBeVisible();
-  const questions = page.locator("main ol > li");
+  const questions = page.locator(`section[aria-labelledby="q-title"] > ol > li`);
   const nq = await questions.count();
   for (let i = 0; i < nq; i++) {
     await questions.nth(i).locator("[role=radio]").first().click();
@@ -104,6 +113,7 @@ test("a new learner completes placement and a first lesson, and owns their data"
   expect(data.format).toBe("polyglot-elite-export/1");
   expect(JSON.stringify(data)).not.toContain("passwordHash");
   expect(data.readingProgress).toHaveLength(1);
+  expect(data.personalWords).toMatchObject([{ term: "trinken", translation: { it: "bere" } }]);
 
   await page.goto("/settings");
   await page.locator("input[type=checkbox]").last().check();

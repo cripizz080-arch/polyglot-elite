@@ -19,7 +19,7 @@ import { cefrIndex } from "@/content/cefr";
 import { describeAnswer, evaluate, type EvaluationResult } from "@/server/engine/evaluate";
 import { decodeAnswer, toPublic, type PublicExercise } from "@/server/engine/public-view";
 import { newCard } from "@/server/engine/fsrs";
-import { describeForm, headLemma, POS_IT, type AnalyzedToken, type LexiconData } from "@/lib/morphology";
+import { describeForm, headLemma, lemmaKey, POS_IT, sentenceAround, type AnalyzedToken, type LexiconData } from "@/lib/morphology";
 import { addActivity, recordError, updateSkill } from "./learner-model";
 import { getEnrollment, getLanguage, LearningError } from "./learning";
 
@@ -302,10 +302,6 @@ export async function saveWordForReview(db: DB, user: User, vocabId: string): Pr
 
 /* ───────────── Word analysis and personal words ───────────── */
 
-const ARTICLE = /^(the|a|an|to|el|la|los|las|lo|un|una|der|die|das|ein|eine)\s+/i;
-/** Normalizes a dictionary term or lemma for matching: no article, no stress marks, lower case. */
-export const lemmaKey = (term: string) => term.normalize("NFD").replace(/\u0301/g, "").normalize("NFC").toLocaleLowerCase().replace(ARTICLE, "").trim();
-
 export interface WordVocab {
   id: string;
   term: string;
@@ -372,15 +368,6 @@ const UPOS_TO_VOCAB: Record<string, string> = {
 };
 const GENDER_FROM_UD: Record<string, string> = { Masc: "m", Fem: "f", Neut: "n" };
 
-function sentenceAround(text: string, start: number, end: number): string {
-  const before = text.slice(0, start);
-  const from = Math.max(before.lastIndexOf(". "), before.lastIndexOf("! "), before.lastIndexOf("? "), before.lastIndexOf("\n")) + 1;
-  const rest = text.slice(end);
-  const m = rest.search(/[.!?…](\s|$)|\n/);
-  const to = m === -1 ? text.length : end + m + 1;
-  return text.slice(from, to).trim();
-}
-
 /**
  * Saves a word met in a text as a personal vocabulary item, with the meaning the learner
  * worked out in that context and the sentence it came from, and adds it to spaced repetition.
@@ -408,7 +395,7 @@ export async function savePersonalWord(
   const feats = Object.fromEntries((token.m ?? "").split("|").filter(Boolean).map((kv) => kv.split("=") as [string, string]));
   const gender = token.p === "NOUN" && feats.Gender ? (GENDER_FROM_UD[feats.Gender] ?? null) : null;
   const canon = lex?.pos.find((b) => b.canon)?.canon ?? null;
-  const form = token.k && !token.kp ? text.slice(token.s, token.e) : text.slice(token.s, token.e);
+  const form = text.slice(token.s, token.e);
   const context = {
     source: "reading" as const,
     readingId: reading.id,

@@ -91,6 +91,7 @@ Ogni testo (`readings.ts`, funzioni `gloss` e `rq` del DSL) ha:
 
 - livello (A1–C2), titolo nella lingua studiata, sottotitolo italiano, genere, fonte;
 - paragrafi con la traduzione italiana del corso, rivelata solo su richiesta;
+- obiettivi grammaticali e di comprensione (`objectives`), verificati sul testo: ogni struttura citata deve comparirvi;
 - un glossario di almeno 3 parole o espressioni nuove per il corso, con le forme flesse che compaiono nel testo; le parole già insegnate nelle lezioni si trovano comunque con la ricerca al clic;
 - note brevi ancorate a un passaggio esatto, di quattro tipi: grammatica, lessico, cultura, stile;
 - almeno 3 domande di comprensione che coprano senso globale, dettagli, significati impliciti e lessico nel contesto, ognuna con spiegazione che rimanda al passaggio del testo. Fino all'A2 domande e risposte sono in italiano (`native: true`, che marca anche le opzioni come italiane); dal B1 sono nella lingua studiata.
@@ -99,9 +100,32 @@ Il russo si stampa senza accenti tonici, come nei testi reali: l'accento sta nel
 
 Le opzioni di una scelta multipla scritte in italiano vanno marcate con `nativeOptions: true` (`optionsNative` nel payload): l'interfaccia non le presenta come testo nella lingua studiata e la sintesi vocale e i lettori di schermo non le leggono con la pronuncia sbagliata.
 
+## Analisi morfologica dei testi
+
+Ogni testo del Reading Studio ha un'analisi automatica parola per parola, generata in anticipo e versionata accanto ai contenuti:
+
+- `src/content/languages/<lingua>/reading-analysis.json`: per ogni parola lemma, categoria (Universal Dependencies), tratti morfologici, frequenza, eventuali alternative; più le statistiche lessicali del testo;
+- `src/content/languages/<lingua>/lexicon.json`: per ogni lemma dei testi, IPA, definizioni, tag grammaticali, sinonimi, contrari, traduzioni italiane (solo inglese) ed esempi da altri testi.
+
+Dopo aver scritto o modificato un testo:
+
+```bash
+npm run nlp:setup
+```
+
+```bash
+npm run nlp:analyze
+```
+
+Il primo comando crea l'ambiente Python (`.venv-nlp`) con i modelli spaCy e scarica ed estrae Wiktionary (circa 3 GB, una volta sola, in `.cache/`). Il secondo rigenera i due file JSON. `content:validate` rifiuta un testo cambiato senza nuova analisi (controllo con hash), un'analisi con parole fuori dal testo, e avvisa sopra il 15% di parole incerte.
+
+Come viene scelto il lemma: si tiene quello di spaCy se Wiktionary lo conosce con una categoria compatibile; altrimenti decidono le tabelle di flessione di Wiktionary, e se offrono più lemmi vince il più frequente (wordfreq) solo se lo è nettamente, altrimenti la parola è segnata come incerta con le alternative. Verbi separabili tedeschi e phrasal verb inglesi sono uniti; i composti tedeschi sono scomposti quando le parti sono nel dizionario.
+
+Licenze: i dati Wiktionary (CC BY-SA 4.0) sono attribuiti nell'interfaccia. Il modello spaCy spagnolo è GPL-3.0 ed è usato solo offline per generare i file, non è distribuito con l'applicazione.
+
 ## Fonti e testi autentici
 
-I testi delle lezioni e i testi originali del Reading Studio sono scritti per il corso. Testi autentici entrano solo in pubblico dominio (autore morto da più di 70 anni) o con licenza compatibile, con fonte registrata accanto al contenuto (`source`: autore, opera, anno) e mostrata allo studente. Oggi i testi autentici sono gli incipit di *Pride and Prejudice* (1813), *Don Quijote* (1605, grafia modernizzata, omissioni segnate con […]), *Die Verwandlung* (1915) e *Anna Karenina* (1877, ortografia moderna). Le traduzioni italiane sono del corso, non di traduttori editi.
+I testi delle lezioni e i testi originali del Reading Studio sono scritti per il corso. Testi autentici entrano solo in pubblico dominio (autore morto da più di 70 anni) o con licenza compatibile, con fonte registrata accanto al contenuto (`source`: autore, opera, anno; per testi sotto licenza `kind: "licensed"` con licenza e URL) e mostrata allo studente. Oggi i testi autentici sono gli incipit di *Pride and Prejudice* (1813), *Don Quijote* (1605, grafia modernizzata, omissioni segnate con […]), *Die Verwandlung* (1915) e *Anna Karenina* (1877, ortografia moderna). Le traduzioni italiane sono del corso, non di traduttori editi.
 
 ## Revisione linguistica
 

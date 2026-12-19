@@ -72,7 +72,8 @@ function ReadingList({ items, langCode }: { items: Awaited<ReturnType<typeof lis
               <p className="mt-1 text-[0.9375rem] text-muted">{r.subtitle.it}</p>
               <p className="mt-2 text-sm text-muted">
                 {GENRE_LABEL[r.genre] ?? r.genre}, {r.wordCount} parole
-                {r.source.kind === "public_domain" ? `. Testo autentico: ${r.source.author}, ${r.source.year}` : ""}
+                {r.profile ? `, circa ${r.profile.minutes} min, lessico di difficoltà ${r.profile.lexicalDifficulty}` : ""}
+                {r.source.kind === "public_domain" || r.source.kind === "licensed" ? `. Testo autentico: ${r.source.author}${r.source.year ? `, ${r.source.year}` : ""}` : ""}
                 {r.glossedSaved > 0 ? `. ${r.glossedSaved} di ${r.glossed} parole del glossario nel ripasso` : ""}
               </p>
             </div>

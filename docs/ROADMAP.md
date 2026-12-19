@@ -43,9 +43,9 @@ Serve una chiave API per le risposte reali (vedi AI_SYSTEM.md).
 
 ## Milestone 5: Immersion (parziale)
 
-Fatto: **Reading Studio**. Quattro testi per lingua dall'A1 al C1 (originali del corso e un incipit letterario di pubblico dominio: Austen, Cervantes, Kafka, Tolstoj), proposti secondo il livello stimato (testi del livello e di quello appena sopra). Lettura assistita: glossario al clic anche per espressioni di più parole, ricerca nel dizionario del corso per le altre parole, note su grammatica, lessico, cultura e stile ancorate al testo, audio con voce lenta, traduzione per paragrafo su richiesta, aggiunta delle parole al ripasso FSRS. Domande di comprensione (senso globale, dettagli, significati impliciti, lessico nel contesto) corrette sul server; conta solo il primo tentativo. Il testo successivo consigliato compare tra i suggerimenti della panoramica.
+Fatto: **Reading Studio**. Quattro testi per lingua dall'A1 al C1 (originali del corso e un incipit letterario di pubblico dominio: Austen, Cervantes, Kafka, Tolstoj), proposti secondo il livello stimato (testi del livello e di quello appena sopra). Lettura assistita: glossario al clic anche per espressioni di più parole, analisi morfologica di ogni altra parola (lemma, forma nel testo, significato, frequenza, esempi da altri testi) e salvataggio con il proprio significato, note su grammatica, lessico, cultura e stile ancorate al testo, audio con voce lenta, traduzione per paragrafo su richiesta, aggiunta delle parole al ripasso FSRS. Domande di comprensione (senso globale, dettagli, significati impliciti, lessico nel contesto) corrette sul server; conta solo il primo tentativo. Il testo successivo consigliato compare tra i suggerimenti della panoramica.
 
-Manca: Listening Lab, Speaking Studio, Writing Lab, modalità Full Immersion con interfaccia nella lingua studiata, audio registrato da parlanti nativi, più testi per livello fino al C2.
+Manca: Listening Lab, Speaking Studio, Writing Lab, modalità Full Immersion con interfaccia nella lingua studiata, audio registrato da parlanti nativi, più testi per livello fino al C2 (obiettivo 220 per lingua), traduzione contestuale con l'AI.
 
 ## Milestone 6: Assessment (parziale)
 

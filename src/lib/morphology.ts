@@ -31,6 +31,8 @@ export interface AnalyzedToken {
   kp?: 1;
   /** Zipf frequency of the lemma (wordfreq; 7 = extremely common, below 3.5 = rare) */
   z?: number;
+  /** parts of a German compound noun, e.g. ["Stadt", "Planer"] */
+  cp?: string[];
 }
 
 export interface TextAnalysis {
@@ -75,6 +77,8 @@ export interface LexiconData {
   }[];
   /** sentences from other texts of the library containing the lemma: [readingId, sentence] */
   ex?: [string, string][];
+  /** when the headword is itself a form of another word (participle, feminine of …): [base, tags] */
+  of?: [string, string[]];
 }
 
 export const POS_IT: Record<string, string> = {
@@ -158,9 +162,9 @@ export function describeForm(t: AnalyzedToken, lang: string): string | null {
     if (f.Aspect === "Perf" || f.Aspect === "Imp") parts.push(f.Aspect === "Perf" ? "aspetto perfettivo" : "aspetto imperfettivo");
     const tm = tenseMood(f, lang);
     const pn = [f.Person ? PERSON[f.Person] : null, f.Number ? NUMBER[f.Number] : null].filter(Boolean).join(" ");
-    if (pn) parts.push(pn);
-    else if (f.Gender && f.Tense === "Past" && lang === "ru") parts.push(`${GENDER[f.Gender]} ${NUMBER[f.Number ?? "Sing"] ?? ""}`.trim());
-    else if (f.Number && f.Tense === "Past" && lang === "ru") parts.push(NUMBER[f.Number]!);
+    // The Russian past agrees in gender and number, not in person.
+    if (lang === "ru" && f.Tense === "Past" && !f.Person && f.Gender) parts.push(`${GENDER[f.Gender]} ${NUMBER[f.Number ?? "Sing"] ?? ""}`.trim());
+    else if (pn) parts.push(pn);
     if (tm) parts.push(tm);
     if (f.Voice === "Pass") parts.push("passivo");
     if (f.Voice === "Mid" && lang === "ru") parts.push("forma in -ся");
@@ -221,4 +225,18 @@ export function tokenAt(tokens: AnalyzedToken[] | undefined, offset: number): An
   if (!tokens) return null;
   for (const t of tokens) if (offset >= t.s && offset < t.e) return t;
   return null;
+}
+
+const ARTICLE = /^(the|a|an|to|el|la|los|las|lo|un|una|der|die|das|ein|eine)\s+/i;
+/** Normalizes a dictionary term or lemma for matching: no article, no stress marks, lower case. */
+export const lemmaKey = (term: string) => term.normalize("NFD").replace(/\u0301/g, "").normalize("NFC").toLocaleLowerCase().replace(ARTICLE, "").trim();
+
+/** The sentence of `text` that contains the span [start, end). */
+export function sentenceAround(text: string, start: number, end: number): string {
+  const before = text.slice(0, start);
+  const from = Math.max(before.lastIndexOf(". "), before.lastIndexOf("! "), before.lastIndexOf("? "), before.lastIndexOf("\n")) + 1;
+  const rest = text.slice(end);
+  const m = rest.search(/[.!?…](\s|$)|\n/);
+  const to = m === -1 ? text.length : end + m + 1;
+  return text.slice(from, to).trim();
 }

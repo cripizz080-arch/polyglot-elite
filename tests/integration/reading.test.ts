@@ -6,7 +6,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { and, eq } from "drizzle-orm";
 import { closeDb } from "@/server/db";
 import { enroll } from "@/server/services/learning";
-import { checkReadingAnswer, getReading, listReadings, readingFit, saveWordForReview } from "@/server/services/reading";
+import { checkReadingAnswer, getReading, listReadings, readingFit, savePersonalWord, saveWordForReview } from "@/server/services/reading";
+import { searchDictionary } from "@/server/services/dashboard";
+import { exportUserData } from "@/server/services/account";
 import { db, newUser, resetLearnerData, s, solve, wrong } from "./helpers";
 
 beforeAll(resetLearnerData);
@@ -106,6 +108,69 @@ describe("reading studio", () => {
     // Not enrolled in German: refused.
     const de = await db().query.vocabItems.findFirst({ where: eq(s.vocabItems.languageCode, "de") });
     await expect(saveWordForReview(db(), user, de!.id)).rejects.toMatchObject({ code: "forbidden" });
+  });
+});
+
+describe("word analysis and personal words", () => {
+  it("ships the analysis, the profile and dictionary data with the text", async () => {
+    const user = await newUser();
+    await enroll(db(), user, "de");
+    const data = await getReading(db(), user, "de.r.mail-vermieterin");
+    expect(data.reading.profile).toMatchObject({ minutes: expect.any(Number), lexicalDifficulty: expect.stringMatching(/bassa|media|alta/) });
+    expect(data.reading.objectives.grammar.length).toBeGreaterThan(0);
+    expect(data.analysis!.paragraphs.length).toBe(data.reading.paragraphs.length);
+    const text = data.reading.paragraphs[0]!.text;
+    const heizung = data.analysis!.paragraphs[0]!.find((t) => text.slice(t.s, t.e) === "Heizung")!;
+    expect(heizung).toMatchObject({ l: "Heizung", p: "NOUN" });
+    expect(data.lexicon.Heizung!.pos[0]!.g.length).toBeGreaterThan(0);
+    // The glossary entry "die Heizung" is found from the lemma.
+    expect(data.vocab.heizung!.some((v) => v.term === "die Heizung" && !v.personal)).toBe(true);
+  });
+
+  it("saves a word with the learner's meaning in context, privately", async () => {
+    const user = await newUser();
+    await enroll(db(), user, "de");
+    const data = await getReading(db(), user, "de.r.mail-vermieterin");
+    const text = data.reading.paragraphs[0]!.text;
+    const start = text.indexOf("erreicht");
+    expect(start).toBeGreaterThan(0);
+
+    const first = await savePersonalWord(db(), user, { readingId: "de.r.mail-vermieterin", paragraph: 0, start, meaning: "raggiungere" });
+    expect(first.created).toBe(true);
+    const item = await db().query.vocabItems.findFirst({ where: eq(s.vocabItems.id, first.vocabId) });
+    expect(item).toMatchObject({ term: "erreichen", origin: "personal", ownerId: user.id, partOfSpeech: "verb", translation: { it: "raggiungere" } });
+    expect(item!.context).toMatchObject({ readingId: "de.r.mail-vermieterin", form: "erreicht", lemma: "erreichen" });
+    expect(item!.context!.sentence).toBe("Ich habe schon zweimal versucht, Sie anzurufen, aber ich habe Sie leider nicht erreicht.");
+    const cards = await db().select().from(s.srsCards).where(and(eq(s.srsCards.userId, user.id), eq(s.srsCards.vocabItemId, first.vocabId)));
+    expect(cards.length).toBe(1);
+
+    // Saving the same lemma again updates the meaning, keeps one item and one card.
+    const second = await savePersonalWord(db(), user, { readingId: "de.r.mail-vermieterin", paragraph: 0, start, meaning: "riuscire a contattare" });
+    expect(second).toEqual({ vocabId: first.vocabId, created: false });
+    const again = await getReading(db(), user, "de.r.mail-vermieterin");
+    expect(again.vocab.erreichen![0]).toMatchObject({ personal: true, translation: "riuscire a contattare", saved: true });
+    expect((await db().select().from(s.srsCards).where(eq(s.srsCards.userId, user.id))).length).toBe(1);
+
+    // The learner finds it in the dictionary and in the data export.
+    expect((await searchDictionary(db(), "de", "erreichen", user.id)).some((r) => r.vocab.id === first.vocabId)).toBe(true);
+    expect((await exportUserData(db(), user.id))!.personalWords.map((w) => w.id)).toEqual([first.vocabId]);
+
+    // Nobody else sees it or can add it to their own review.
+    const other = await newUser();
+    await enroll(db(), other, "de");
+    expect((await searchDictionary(db(), "de", "erreichen", other.id)).some((r) => r.vocab.id === first.vocabId)).toBe(false);
+    expect(((await getReading(db(), other, "de.r.mail-vermieterin")).vocab.erreichen ?? []).some((v) => v.id === first.vocabId || v.personal)).toBe(false);
+    await expect(saveWordForReview(db(), other, first.vocabId)).rejects.toMatchObject({ code: "not_found" });
+  });
+
+  it("refuses positions that are not words of the text", async () => {
+    const user = await newUser();
+    await enroll(db(), user, "de");
+    await expect(savePersonalWord(db(), user, { readingId: "de.r.mail-vermieterin", paragraph: 0, start: 1, meaning: "x" })).rejects.toMatchObject({ code: "invalid" });
+    await expect(savePersonalWord(db(), user, { readingId: "de.r.mail-vermieterin", paragraph: 99, start: 0, meaning: "x" })).rejects.toMatchObject({ code: "invalid" });
+    await expect(savePersonalWord(db(), user, { readingId: "de.r.nope", paragraph: 0, start: 0, meaning: "x" })).rejects.toMatchObject({ code: "not_found" });
+    const ru = await newUser();
+    await expect(savePersonalWord(db(), ru, { readingId: "de.r.mail-vermieterin", paragraph: 0, start: 0, meaning: "x" })).rejects.toMatchObject({ code: "forbidden" });
   });
 });
 
