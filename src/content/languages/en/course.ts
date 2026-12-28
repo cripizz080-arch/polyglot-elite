@@ -1532,7 +1532,7 @@ const enA1: ModuleDef[] = [
   },
 ];
 
-/** English A2 — past simple: was / were, regular -ed (spelling and pronunciation), irregular verbs, did / didn't, ago; past simple vs present perfect with finished time. */
+/** English A2 — past simple: was / were, regular -ed (spelling and pronunciation), irregular verbs, did / didn't, ago; past simple vs present perfect with finished time; future: going to, present continuous for arrangements, will. */
 const enA2: ModuleDef[] = [
   {
     id: "a2-telling-stories",
@@ -1747,6 +1747,212 @@ const enA2: ModuleDef[] = [
                 why: "«because I didn't know anyone».",
               }),
               speak("t-speak", ["en.past-simple.irregular"], { text: "Last summer we went to Scotland and took lots of photos.", tr: "L'estate scorsa siamo andati in Scozia e abbiamo fatto tante foto.", why: "«took» [tʊk], vocale breve." }),
+            ],
+          },
+        ],
+      },
+      {
+        id: "u10-future",
+        title: T("Parlare del futuro"),
+        goal: T("Scegliere tra going to, present continuous e will secondo il tipo di futuro: progetti e intenzioni, appuntamenti fissati, decisioni prese sul momento, promesse, offerte e previsioni."),
+        lessons: [
+          {
+            id: "l1-plans",
+            title: T("I'm going to, I'm meeting: progetti e appuntamenti"),
+            objectives: [T("Usare going to per intenzioni e previsioni basate su ciò che si vede"), T("Usare il present continuous per appuntamenti già fissati"), T("Usare le espressioni di tempo futuro: tomorrow, next week, tonight, in two days")],
+            estimatedMinutes: 20,
+            explanation: [
+              {
+                type: "paragraph",
+                text: T(
+                  "L'inglese non ha un solo tempo futuro: ha diverse forme, ognuna con il suo significato. In italiano spesso usiamo il presente («domani vado a Londra»); in inglese il presente semplice non basta, e bisogna scegliere tra going to, il present continuous e will.",
+                ),
+              },
+              {
+                type: "table",
+                caption: T("be going to + forma base"),
+                headers: [T("Forma"), T("Esempio")],
+                rows: [
+                  ["affermativa", "I'm going to learn Spanish."],
+                  ["negativa", "She isn't going to come."],
+                  ["domanda", "Are you going to buy it?"],
+                  ["domanda con parola interrogativa", "What are you going to do?"],
+                ],
+                speakColumns: [1],
+              },
+              {
+                type: "rule",
+                title: T("going to: intenzioni e previsioni evidenti"),
+                text: T(
+                  "Si usa per una decisione già presa prima di parlare: «I'm going to start a diet on Monday» (ho deciso). E per prevedere qualcosa che si vede arrivare: «Look at those clouds. It's going to rain». Nel parlato veloce «going to» diventa «gonna» [ˈɡʌnə]: lo sentirai spesso, ma non si scrive in un testo formale.",
+                ),
+              },
+              {
+                type: "rule",
+                title: T("Present continuous: appuntamenti fissati"),
+                text: T(
+                  "Per qualcosa già organizzato, con un'ora, un luogo, altre persone o un biglietto, si usa il present continuous: «I'm meeting Tom at six», «We're flying to Rome on Friday». Rispetto a going to sottolinea che è tutto già sistemato. Serve sempre un'indicazione di tempo futuro, altrimenti si capisce un'azione in corso.",
+                ),
+              },
+              {
+                type: "examples",
+                items: [
+                  { target: "What are you doing this weekend? — I'm visiting my grandparents on Saturday.", translation: T("Che cosa fai questo fine settimana? — Sabato vado a trovare i miei nonni.") },
+                  { target: "I'm going to look for a new job next year.", translation: T("L'anno prossimo cercherò un nuovo lavoro (ne ho l'intenzione).") },
+                  { target: "Be careful! You're going to fall!", translation: T("Attento! Stai per cadere!") },
+                ],
+              },
+              { type: "tip", text: T("«next» e «this» non vogliono preposizione: «next week», «this evening», non «in the next week». Per indicare tra quanto tempo: «in two days» (tra due giorni).") },
+            ],
+            vocab: [
+              vocab("tomorrow", "tomorrow", "adverb", "domani", { coll: ["tomorrow morning", "the day after tomorrow"] }),
+              vocab("next-week", "next week", "phrase", "la settimana prossima", { notes: "Senza preposizione: next month, next year, next Friday." }),
+              vocab("tonight", "tonight", "adverb", "stasera, stanotte", {}),
+              vocab("plan", "plan", "noun", "progetto, piano", { coll: ["make plans", "Have you got any plans?"] }),
+              vocab("going-to", "be going to", "phrase", "avere intenzione di; stare per", { notes: "Parlato: gonna." }),
+              vocab("meet", "meet", "verb", "incontrare, vedersi con", { forms: [["past", "met"]], coll: ["meet a friend"] }),
+              vocab("book", "book", "verb", "prenotare", { coll: ["book a table", "book a flight"], notes: "Anche «libro», come nome." }),
+              vocab("clouds", "clouds", "noun", "nuvole", { forms: [["singolare", "cloud"]] }),
+            ],
+            generate: ["meaning_choice", "match"],
+            exercises: [
+              cloze("going-to-am", "grammar", ["en.going-to"], { text: "I ___ going to call my sister tonight.", answers: ["am", "'m"], tr: "Stasera chiamerò mia sorella.", why: "I → am going to.", errors: [["is", "grammar", "Con I: «am going to»."]] }),
+              cloze("going-to-base", "grammar", ["en.going-to"], { text: "We're going to ___ a new car. (buy)", answers: ["buy"], tr: "Compreremo una macchina nuova.", why: "going to + forma base.", errors: [["buying", "grammar", "Dopo going to serve la forma base: «buy»."], ["bought", "grammar", "Dopo going to serve la forma base: «buy»."]] }),
+              cloze("are-you-going", "grammar", ["en.going-to"], { text: "What ___ you going to do after university?", answers: ["are"], tr: "Che cosa farai dopo l'università?", why: "Domanda: are + you + going to.", errors: [["do", "grammar", "Con going to la domanda si fa con be: «are you going to»."]] }),
+              cloze("meeting", "grammar", ["en.future.arrangements"], { text: "I can't come on Friday. I'm ___ my boss at ten. (meet)", answers: ["meeting"], tr: "Venerdì non posso venire. Alle dieci vedo il mio capo.", why: "Appuntamento fissato: present continuous.", errors: [["meet", "grammar", "Per un appuntamento fissato si usa il present continuous: «I'm meeting»."]] }),
+              cloze("rain", "grammar", ["en.going-to"], { text: "Look at the sky! It's going to ___.", answers: ["rain"], tr: "Guarda il cielo! Sta per piovere.", why: "Previsione evidente: going to + forma base." }),
+              choice("arrangement", "grammar", ["en.future.arrangements"], { q: "Ho già i biglietti: «Partiamo per Dublino domenica.»", native: true, options: ["We're leaving for Dublin on Sunday.", "We leave for Dublin on Sunday.", "We will leave for Dublin on Sunday."], why: "Tutto organizzato (biglietti): present continuous." }),
+              choice("present-simple", "grammar", ["en.future.arrangements"], { q: "Quale frase NON è corretta per un appuntamento di domani?", native: true, options: ["I see the dentist tomorrow.", "I'm seeing the dentist tomorrow.", "I'm going to see the dentist tomorrow."], why: "Il present simple non si usa per gli appuntamenti personali: «I'm seeing / I'm going to see»." }),
+              choice("next-week", "vocabulary", ["en.time"], { q: "Quale espressione è corretta?", native: true, options: ["next Monday", "on next Monday", "the next Monday"], why: "next senza preposizione e senza articolo." }),
+              order("plans", ["en.future.arrangements"], { tokens: ["What", "are", "you", "doing", "this", "weekend?"], distractors: ["do"], tr: "Che cosa fai questo fine settimana?", why: "Domanda sui programmi: present continuous." }),
+              translate("intenzione", "writing", ["en.going-to"], {
+                src: "Ho deciso: il mese prossimo comincerò a correre.",
+                answers: ["I've decided: next month I'm going to start running.", "I've decided: I'm going to start running next month.", "I have decided: next month I'm going to start running.", "I have decided: I'm going to start running next month.", "I've decided: next month I'm going to start jogging.", "I've decided: I'm going to start jogging next month.", "I've decided: next month I am going to start running.", "I've decided: I am going to start running next month.", "I've decided: next month I'm going to start to run.", "I've decided: I'm going to start to run next month."],
+                why: "Intenzione già decisa: going to.",
+                errors: [["I've decided: next month I start running.", "grammar", "Per un'intenzione si usa going to: «I'm going to start»."], ["I've decided: in the next month I'm going to start running.", "lexical", "«next month», senza «in the»."]],
+              }),
+              choice("listen-plans", "listening", ["en.future.arrangements", "en.going-to"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Ascolta e rispondi.",
+                audio: "Are you free on Saturday? — Not really. I'm having lunch with my parents, and in the afternoon I'm going to paint the kitchen. But I'm not doing anything on Sunday.",
+                q: "🔊 Quando è libero?",
+                options: ["Domenica", "Sabato pomeriggio", "Sabato a pranzo"],
+                why: "«I'm not doing anything on Sunday».",
+              }),
+              speak("speak-gonna", ["en.going-to"], { text: "I'm going to start a new course next week.", tr: "La settimana prossima comincerò un nuovo corso.", why: "Nel parlato «going to» può ridursi a «gonna»; qui pronuncialo per intero." }),
+            ],
+          },
+          {
+            id: "l2-will",
+            title: T("I'll help you: will per decisioni, promesse e previsioni"),
+            objectives: [T("Usare will / won't per decisioni prese sul momento, offerte e promesse"), T("Usare will per previsioni e opinioni: I think, probably"), T("Distinguere will da going to")],
+            estimatedMinutes: 20,
+            explanation: [
+              {
+                type: "paragraph",
+                text: T(
+                  "will + forma base è la stessa per tutte le persone: «I will», «she will», «they will». Nel parlato si contrae: I'll, you'll, she'll. La negazione è «will not» → «won't» [wəʊnt]. Domanda: «Will you…?».",
+                ),
+              },
+              {
+                type: "rule",
+                title: T("Quando si usa will"),
+                text: T(
+                  "Decisione presa nel momento in cui si parla: «The phone's ringing. — I'll get it!» (rispondo io). Offerte e promesse: «I'll help you with your bags», «I won't tell anyone, I promise». Richieste: «Will you close the window, please?». Previsioni basate su un'opinione, spesso con I think, I'm sure, probably: «I think it'll be a great party», «She'll probably be late».",
+                ),
+              },
+              {
+                type: "table",
+                caption: T("will o going to?"),
+                headers: [T("Situazione"), T("Forma"), T("Esempio")],
+                rows: [
+                  ["decido adesso", "will", "I'm hungry. I'll make a sandwich."],
+                  ["avevo già deciso", "going to", "I'm going to make pasta tonight."],
+                  ["previsione da opinione", "will", "I think Italy will win."],
+                  ["previsione da qualcosa che vedo", "going to", "They're 3–0 up. They're going to win."],
+                ],
+                speakColumns: [2],
+              },
+              {
+                type: "examples",
+                items: [
+                  { target: "This bag is really heavy. — Don't worry, I'll carry it.", translation: T("Questa borsa è pesantissima. — Non preoccuparti, la porto io.") },
+                  { target: "I promise I won't be late again.", translation: T("Prometto che non farò più tardi.") },
+                  { target: "Do you think it'll be sunny tomorrow? — Probably, yes.", translation: T("Pensi che domani ci sarà il sole? — Probabilmente sì.") },
+                ],
+              },
+              { type: "tip", text: T("«probably» va dopo will e prima di won't: «She'll probably come», ma «She probably won't come».") },
+            ],
+            vocab: [
+              vocab("will", "will", "verb", "ausiliare del futuro", { forms: [["contratto", "'ll"], ["negativo", "won't"]] }),
+              vocab("probably", "probably", "adverb", "probabilmente", { notes: "Dopo will, prima di won't." }),
+              vocab("promise", "promise", "verb", "promettere", { coll: ["I promise", "keep a promise"] }),
+              vocab("i-think", "I think", "phrase", "penso, credo", { coll: ["I think so", "I don't think so"] }),
+              vocab("sure", "sure", "adjective", "sicuro", { coll: ["I'm sure", "Are you sure?"] }),
+              vocab("heavy", "heavy", "adjective", "pesante", { ant: ["light"] }),
+              vocab("carry", "carry", "verb", "portare (in mano, addosso)", { forms: [["past", "carried"]] }),
+              vocab("win", "win", "verb", "vincere", { forms: [["past", "won"]], ant: ["lose"] }),
+            ],
+            generate: ["meaning_choice", "match", "produce"],
+            exercises: [
+              cloze("ill-get", "grammar", ["en.future.will"], { text: "Someone's at the door. — I'___ open it!", answers: ["ll"], tr: "C'è qualcuno alla porta. — Apro io!", why: "Decisione sul momento: I'll.", errors: [["m going to", "grammar", "La decisione nasce adesso: «I'll open it»."]] }),
+              cloze("wont", "grammar", ["en.future.will"], { text: "Don't worry, I ___ tell anyone. (will not)", answers: ["won't", "will not"], tr: "Non preoccuparti, non lo dirò a nessuno.", why: "Promessa negativa: won't.", errors: [["willn't", "spelling", "La forma contratta di will not è «won't»."], ["don't", "grammar", "Per una promessa sul futuro: «won't»."]] }),
+              cloze("will-base", "grammar", ["en.future.will"], { text: "I think she will ___ the job. (get)", answers: ["get"], tr: "Penso che otterrà il lavoro.", why: "will + forma base.", errors: [["gets", "grammar", "Dopo will la forma base, senza -s: «get»."], ["to get", "grammar", "Dopo will non si mette to: «will get»."]] }),
+              cloze("probably", "grammar", ["en.future.will"], { text: "It's late. They'll ___ be home soon. (probabilmente)", answers: ["probably"], tr: "È tardi. Probabilmente saranno a casa presto.", why: "probably dopo will." }),
+              cloze("will-you", "grammar", ["en.future.will"], { text: "___ you help me with this box, please?", answers: ["Will", "Can", "Could"], tr: "Mi aiuti con questa scatola, per favore?", why: "Richiesta: Will you…? (anche Can / Could you…?)." }),
+              choice("decision", "grammar", ["en.future.will", "en.going-to"], { q: "Waiter: What would you like? — I ___ the fish, please.", options: ["'ll have", "'m going to have", "have"], why: "Decisione presa in quel momento: will." }),
+              choice("going-vs-will", "grammar", ["en.future.will", "en.going-to"], { q: "Why have you got paint? — I ___ the kitchen.", options: ["'m going to paint", "'ll paint", "paint"], why: "Decisione già presa (ha comprato la vernice): going to." }),
+              choice("probably-neg", "grammar", ["en.future.will"], { q: "Quale frase è corretta?", native: true, options: ["He probably won't come.", "He won't probably come.", "He will probably not come."], why: "probably prima di won't. (La terza è possibile ma molto formale: la forma naturale è la prima.)", wrong: { 1: ["syntax", "Con won't, probably va prima: «He probably won't come»."] } }),
+              order("i-promise", ["en.future.will"], { tokens: ["I", "promise", "I", "won't", "be", "late."], distractors: ["don't"], tr: "Prometto che non farò tardi.", why: "Promessa: won't + forma base." }),
+              translate("ti-aiuto", "writing", ["en.future.will"], {
+                src: "Questa valigia è pesante. — Te la porto io.",
+                answers: ["This suitcase is heavy. — I'll carry it for you.", "This suitcase is heavy. — I'll carry it.", "This case is heavy. — I'll carry it for you.", "This suitcase is heavy. — I will carry it for you.", "This suitcase is heavy. — I'll take it for you.", "This suitcase is heavy. — Let me carry it.", "This suitcase is heavy. — I'll carry it for you!"],
+                why: "Offerta fatta sul momento: I'll.",
+                errors: [["This suitcase is heavy. — I carry it for you.", "grammar", "Per un'offerta sul momento: «I'll carry it»."], ["This suitcase is heavy. — I'm going to carry it for you.", "grammar", "L'offerta nasce adesso: «I'll carry it»."]],
+              }),
+              choice("listen-will", "listening", ["en.future.will"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Ascolta e rispondi.",
+                audio: "Oh no, I've left my wallet at home! — Don't worry, I'll pay for the coffees today. You can pay next time. — Thanks, that's really kind. I promise I won't forget it again.",
+                q: "🔊 Chi paga i caffè oggi?",
+                options: ["L'amico che non ha dimenticato il portafoglio", "Chi ha dimenticato il portafoglio", "Pagano metà ciascuno"],
+                why: "«Don't worry, I'll pay for the coffees today».",
+              }),
+              speak("speak-will", ["en.future.will"], { text: "Don't worry, I'll carry it. I won't be long.", tr: "Non preoccuparti, la porto io. Non ci metterò molto.", why: "«won't» [wəʊnt] si distingue da «want» [wɒnt] per la vocale." }),
+            ],
+          },
+          {
+            id: "test",
+            kind: "unit_test",
+            title: T("Verifica: il futuro"),
+            objectives: [T("Dimostrare di saper scegliere tra going to, present continuous e will")],
+            estimatedMinutes: 12,
+            exercises: [
+              cloze("t-is-going", "grammar", ["en.going-to"], { text: "My brother ___ going to study medicine.", answers: ["is", "'s"], tr: "Mio fratello studierà medicina.", why: "he → is going to." }),
+              cloze("t-flying", "grammar", ["en.future.arrangements"], { text: "We've got the tickets: we're ___ to Lisbon on Friday. (fly)", answers: ["flying"], tr: "Abbiamo i biglietti: venerdì voliamo a Lisbona.", why: "Viaggio organizzato: present continuous." }),
+              cloze("t-ill", "grammar", ["en.future.will"], { text: "It's cold in here. — I'___ close the window.", answers: ["ll"], tr: "Fa freddo qui. — Chiudo la finestra.", why: "Decisione sul momento: I'll." }),
+              cloze("t-wont", "grammar", ["en.future.will"], { text: "Take an umbrella. — No, I think it ___ rain. (will not)", answers: ["won't", "will not"], tr: "Prendi un ombrello. — No, penso che non pioverà.", why: "Previsione da opinione: won't." }),
+              choice("t-sky", "grammar", ["en.going-to"], { q: "The car is making a strange noise. It ___ break down.", options: ["'s going to", "will", "breaks"], why: "Previsione da ciò che si sente / vede: going to." }),
+              choice("t-offer", "grammar", ["en.future.will"], { q: "I don't understand this exercise. — I ___ explain it to you.", options: ["'ll", "'m going to", "am"], why: "Offerta sul momento: will." }),
+              choice("t-arrangement", "grammar", ["en.future.arrangements"], { q: "Are you free tonight? — No, I ___ Anna for dinner at eight.", options: ["'m meeting", "meet", "'ll meet"], why: "Appuntamento fissato: present continuous." }),
+              translate("t-tomorrow", "writing", ["en.future.arrangements"], {
+                src: "Domani pomeriggio vedo il medico.",
+                answers: ["I'm seeing the doctor tomorrow afternoon.", "Tomorrow afternoon I'm seeing the doctor.", "I'm going to see the doctor tomorrow afternoon.", "Tomorrow afternoon I'm going to see the doctor.", "I'm seeing my doctor tomorrow afternoon.", "I am seeing the doctor tomorrow afternoon."],
+                why: "Appuntamento: present continuous (o going to).",
+                errors: [["I see the doctor tomorrow afternoon.", "grammar", "Per un appuntamento personale si usa il present continuous: «I'm seeing»."]],
+              }),
+              choice("t-listen", "listening", ["en.future.arrangements", "en.future.will"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Ascolta e rispondi.",
+                audio: "We're moving to Manchester in March. My wife is starting a new job there. I'm going to look for work when we arrive. I'm sure we'll love it.",
+                q: "🔊 Perché si trasferiscono a Manchester?",
+                options: ["La moglie comincia un nuovo lavoro", "Lui ha trovato lavoro", "Per i figli"],
+                why: "«My wife is starting a new job there».",
+              }),
+              speak("t-speak", ["en.future.arrangements"], { text: "What are you doing this weekend? I'm visiting my grandparents on Saturday.", tr: "Che cosa fai questo fine settimana? Sabato vado a trovare i miei nonni.", why: "«grandparents»: la d quasi scompare, [ˈɡrænpeərənts]." }),
             ],
           },
         ],

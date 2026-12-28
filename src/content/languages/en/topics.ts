@@ -14,6 +14,8 @@ export const enTopics: Record<string, string> = {
   "en.concession": "Concessive (although, even though)",
   "en.conditionals.first": "Periodo ipotetico di primo tipo",
   "en.conditionals.third": "Periodo ipotetico di terzo tipo",
+  "en.future.arrangements": "Futuro: present continuous per gli appuntamenti",
+  "en.future.will": "Futuro con will",
   "en.going-to": "Futuro con going to",
   "en.grammar.subject-pronoun": "Pronome soggetto obbligatorio",
   "en.greetings": "Saluti",
