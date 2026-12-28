@@ -1,4 +1,4 @@
-/** Spanish — A1: identity (ser, nationalities, articles & gender), family (tener, possessives), present tense (regular, stem-changing, irregular yo), questions; gustar, quantities, prices and shopping; telling the time, days, reflexive verbs. */
+/** Spanish — A1: identity (ser, nationalities, articles & gender), family (tener, possessives), present tense (regular, stem-changing, irregular yo), questions; gustar, quantities, prices and shopping; telling the time, days, reflexive verbs; hay vs estar, places, directions with the usted imperative. */
 import type { ModuleDef } from "../../types";
 import { T, choice, cloze, translate, order, dictation, speak, match, vocab } from "../../dsl";
 
@@ -1127,6 +1127,217 @@ export const esA1: ModuleDef[] = [
                 why: "«Entre semana me levanto a las seis y media».",
               }),
               speak("t-speak", ["es.reflexivos", "es.horas"], { text: "Los lunes me levanto a las seis y cuarto.", tr: "Il lunedì mi alzo alle sei e un quarto.", why: "los lunes (abitudine); me levanto." }),
+            ],
+          },
+        ],
+      },
+      {
+        id: "u9-ciudad",
+        title: T("En la ciudad: hay, está e le indicazioni"),
+        goal: T("Distinguere hay (che cosa c'è) da está / están (dove si trova una cosa precisa), usare le preposizioni di luogo con al e del, chiedere la strada e capire le indicazioni con l'imperativo di usted."),
+        lessons: [
+          {
+            id: "l1-hay-esta",
+            title: T("¿Hay un banco? — Está al lado del hotel"),
+            objectives: [T("Scegliere tra hay e está / están"), T("Usare cerca de, lejos de, al lado de, enfrente de, entre"), T("Contrarre a + el → al e de + el → del")],
+            estimatedMinutes: 18,
+            explanation: [
+              {
+                type: "paragraph",
+                text: T(
+                  "L'italiano usa «c'è» sia per dire che una cosa esiste («c'è una farmacia qui vicino?») sia per dire dove si trova («la farmacia è in piazza»). Lo spagnolo separa i due casi: hay per l'esistenza, estar per la posizione di una cosa già nota.",
+                ),
+              },
+              {
+                type: "table",
+                caption: T("hay o está?"),
+                headers: [T("Uso"), T("Forma"), T("Esempio")],
+                rows: [
+                  ["esistenza (un, una, numeri, niente articolo)", "hay (invariabile)", "Hay un banco en la plaza. / Hay dos farmacias."],
+                  ["posizione di una cosa precisa (el, la, mi, nomi propri)", "está / están", "El banco está en la plaza. / Las farmacias están cerca."],
+                ],
+                speakColumns: [2],
+              },
+              {
+                type: "rule",
+                title: T("La regola dell'articolo"),
+                text: T(
+                  "Dopo hay non si usa l'articolo determinativo: «Hay un museo», «Hay museos», «No hay farmacia», mai «hay el museo». Con el, la, los, las, con un possessivo o un nome proprio si usa estar: «El museo está en el centro», «¿Dónde está mi hotel?», «¿Dónde está el Prado?».",
+                ),
+              },
+              {
+                type: "rule",
+                title: T("Preposizioni di luogo, al e del"),
+                text: T(
+                  "cerca de (vicino a), lejos de (lontano da), al lado de (accanto a), enfrente de (di fronte a), detrás de (dietro), entre (tra), en (in, a). Le preposizioni a e de si fondono con el: a + el → al, de + el → del. Quindi «al lado del banco», «enfrente del hotel», ma «al lado de la farmacia» (con la nessuna contrazione).",
+                ),
+              },
+              {
+                type: "examples",
+                items: [
+                  { target: "Perdone, ¿hay una farmacia por aquí? — Sí, hay una al lado del supermercado.", translation: T("Scusi, c'è una farmacia qui intorno? — Sì, ce n'è una accanto al supermercato.") },
+                  { target: "¿Dónde está la estación? — Está enfrente del museo, no está lejos.", translation: T("Dov'è la stazione? — È di fronte al museo, non è lontana.") },
+                  { target: "Mi casa está entre el parque y la plaza.", translation: T("Casa mia è tra il parco e la piazza.") },
+                ],
+              },
+              { type: "tip", text: T("«En» indica dove ci si trova senza movimento: «Estoy en la estación». L'italiano «sono a casa» si dice «estoy en casa», non «a casa».") },
+            ],
+            vocab: [
+              vocab("hay", "hay", "phrase", "c'è, ci sono", { notes: "Forma impersonale di haber; invariabile. Senza articolo determinativo." }),
+              vocab("banco", "el banco", "noun", "banca; panchina", { gender: "m" }),
+              vocab("farmacia", "la farmacia", "noun", "farmacia", { gender: "f" }),
+              vocab("estacion", "la estación", "noun", "stazione", { gender: "f", forms: [["plurale", "las estaciones"]] }),
+              vocab("plaza", "la plaza", "noun", "piazza", { gender: "f" }),
+              vocab("cerca-de", "cerca de", "preposition", "vicino a", { ant: ["lejos de"], coll: ["cerca de aquí"] }),
+              vocab("al-lado-de", "al lado de", "preposition", "accanto a", { notes: "al lado del banco (de + el = del)." }),
+              vocab("enfrente-de", "enfrente de", "preposition", "di fronte a", { syn: ["frente a"] }),
+            ],
+            generate: ["meaning_choice", "match"],
+            exercises: [
+              cloze("hay-banco", "grammar", ["es.hay-estar"], { text: "¿___ un banco por aquí?", answers: ["Hay"], tr: "C'è una banca qui intorno?", why: "Esistenza con un articolo indeterminativo: hay.", errors: [["Está", "grammar", "Con «un banco» si chiede se esiste: «¿Hay un banco…?»."]] }),
+              cloze("esta-estacion", "grammar", ["es.hay-estar"], { text: "¿Dónde ___ la estación?", answers: ["está"], tr: "Dov'è la stazione?", why: "Posizione di una cosa precisa (la estación): está.", errors: [["hay", "grammar", "Con l'articolo determinativo si usa estar: «¿Dónde está la estación?»."], ["es", "grammar", "La posizione si esprime con estar, non con ser: «está»."]] }),
+              cloze("estan-hoteles", "grammar", ["es.hay-estar"], { text: "Los hoteles ___ en el centro.", answers: ["están"], tr: "Gli hotel sono in centro.", why: "Soggetto plurale preciso: están." }),
+              cloze("hay-dos", "grammar", ["es.hay-estar"], { text: "En mi calle ___ dos supermercados.", answers: ["hay"], tr: "Nella mia via ci sono due supermercati.", why: "hay è invariabile anche al plurale.", errors: [["hayn", "morphology", "hay non ha plurale: «hay dos supermercados»."], ["están", "grammar", "Con un numero si dice che cosa c'è: «hay dos supermercados»."]] }),
+              cloze("al-lado-del", "grammar", ["es.preposiciones.lugar"], { text: "La farmacia está al lado ___ banco.", answers: ["del"], tr: "La farmacia è accanto alla banca.", why: "de + el → del.", errors: [["de el", "spelling", "de + el si contrae sempre: «del»."], ["de", "grammar", "Davanti a «banco» serve l'articolo, contratto: «del banco»."]] }),
+              cloze("enfrente-de-la", "grammar", ["es.preposiciones.lugar"], { text: "El museo está enfrente ___ plaza.", answers: ["de la"], tr: "Il museo è di fronte alla piazza.", why: "Con il femminile non c'è contrazione: de la.", errors: [["del", "grammar", "plaza è femminile: «de la plaza». «del» = de + el."]] }),
+              choice("no-hay", "grammar", ["es.hay-estar"], { q: "Quale frase è corretta?", native: true, options: ["No hay farmacia en este barrio.", "No hay la farmacia en este barrio.", "No está farmacia en este barrio."], why: "Dopo hay niente articolo determinativo.", wrong: { 1: ["grammar", "Dopo «hay» non si mette el / la: «No hay farmacia»."] } }),
+              choice("entre", "vocabulary", ["es.preposiciones.lugar"], { q: "«Il bar è tra la banca e l'hotel» si dice:", native: true, options: ["El bar está entre el banco y el hotel.", "El bar hay entre el banco y el hotel.", "El bar está enfrente el banco y el hotel."], why: "Posizione (está) + entre." }),
+              order("hay-cerca", ["es.hay-estar", "es.preposiciones.lugar"], { tokens: ["Hay", "un", "parque", "cerca", "de", "mi", "casa."], distractors: ["está"], tr: "C'è un parco vicino a casa mia.", why: "Esistenza: hay + un." }),
+              translate("donde-esta-museo", "writing", ["es.hay-estar", "es.preposiciones.lugar"], {
+                src: "Il museo è vicino alla stazione.",
+                answers: ["El museo está cerca de la estación.", "El museo queda cerca de la estación."],
+                why: "Posizione di una cosa precisa: está; cerca de la estación.",
+                errors: [["El museo es cerca de la estación.", "grammar", "La posizione si esprime con estar: «está cerca»."], ["Hay el museo cerca de la estación.", "grammar", "Con «el museo» (cosa precisa) si usa estar: «El museo está…»."]],
+              }),
+              choice("listen-barrio", "listening", ["es.hay-estar", "es.preposiciones.lugar"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Ascolta e rispondi.",
+                audio: "Mi barrio es muy práctico. Hay un supermercado y dos bares. La farmacia está enfrente de mi casa y el metro está a cinco minutos. Lo malo es que no hay ningún parque.",
+                q: "🔊 Che cosa manca nel quartiere?",
+                options: ["Un parco", "Una farmacia", "La metropolitana"],
+                why: "«no hay ningún parque».",
+              }),
+              speak("speak-hay", ["es.hay-estar"], { text: "Perdone, ¿hay una farmacia por aquí?", tr: "Scusi, c'è una farmacia qui intorno?", why: "«hay» si pronuncia [ai], la h è muta." }),
+            ],
+          },
+          {
+            id: "l2-indicaciones",
+            title: T("¿Cómo llego a la estación? Chiedere e dare indicazioni"),
+            objectives: [T("Chiedere la strada: ¿Cómo llego a…?, ¿Para ir a…?"), T("Capire l'imperativo di usted: siga, tome, gire, cruce"), T("Non confondere derecho (dritto) e derecha (destra)")],
+            estimatedMinutes: 18,
+            explanation: [
+              {
+                type: "rule",
+                title: T("Chiedere la strada"),
+                text: T(
+                  "«Perdone, ¿cómo llego a la estación?», «¿Para ir al museo, por favor?», «¿Está lejos?». Ricorda la contrazione: a + el → al («llego al centro»), ma «a la plaza».",
+                ),
+              },
+              {
+                type: "rule",
+                title: T("L'imperativo di usted"),
+                text: T(
+                  "Le indicazioni a uno sconosciuto si danno con usted. L'imperativo di usted si forma dalla prima persona del presente cambiando la vocale: i verbi in -ar prendono -e, quelli in -er / -ir prendono -a. tomar → tome, girar → gire, cruzar → cruce (la z diventa c davanti a e), seguir → siga (da yo sigo), ir → vaya (irregolare).",
+                ),
+              },
+              {
+                type: "table",
+                caption: T("Indicazioni"),
+                headers: [T("Con usted"), T("Con tú"), T("Italiano")],
+                rows: [
+                  ["Siga todo recto.", "Sigue todo recto.", "Vada / vai sempre dritto."],
+                  ["Gire a la derecha.", "Gira a la derecha.", "Giri / gira a destra."],
+                  ["Tome la primera calle a la izquierda.", "Toma la primera calle a la izquierda.", "Prenda / prendi la prima strada a sinistra."],
+                  ["Cruce la plaza.", "Cruza la plaza.", "Attraversi / attraversa la piazza."],
+                ],
+                speakColumns: [0, 1],
+              },
+              {
+                type: "rule",
+                title: T("derecho o derecha?"),
+                text: T(
+                  "«a la derecha» = a destra; «todo derecho» = sempre dritto. Si somigliano e confondono anche i madrelingua stranieri. In Spagna si dice soprattutto «todo recto»; in America Latina «derecho». Per le distanze: in Spagna «a dos manzanas» (a due isolati), in molti paesi latinoamericani «a dos cuadras».",
+                ),
+              },
+              {
+                type: "examples",
+                items: [
+                  { target: "Perdone, ¿cómo llego al museo? — Siga todo recto y tome la segunda calle a la derecha.", translation: T("Scusi, come arrivo al museo? — Vada sempre dritto e prenda la seconda strada a destra.") },
+                  { target: "¿Está lejos? — No, está a cinco minutos a pie.", translation: T("È lontano? — No, è a cinque minuti a piedi.") },
+                  { target: "Cruce el puente y la estación está a la izquierda.", translation: T("Attraversi il ponte e la stazione è a sinistra.") },
+                ],
+              },
+              { type: "tip", text: T("«a pie» = a piedi; «en metro», «en autobús» = con la metro, con l'autobus. «Coger el autobús» è normale in Spagna, ma in gran parte dell'America Latina è volgare: lì si dice «tomar el autobús».") },
+            ],
+            vocab: [
+              vocab("como-llego", "¿Cómo llego a…?", "phrase", "come arrivo a…?", { notes: "llegar a + luogo; a + el = al." }),
+              vocab("seguir", "seguir", "verb", "continuare, seguire", { forms: [["yo", "sigo"], ["usted (imperativo)", "siga"]] }),
+              vocab("tomar", "tomar", "verb", "prendere", { forms: [["usted (imperativo)", "tome"]], coll: ["tomar la primera calle", "tomar el metro"] }),
+              vocab("cruzar", "cruzar", "verb", "attraversare", { forms: [["usted (imperativo)", "cruce"]] }),
+              vocab("a-la-derecha", "a la derecha", "phrase", "a destra", { ant: ["a la izquierda"] }),
+              vocab("a-la-izquierda", "a la izquierda", "phrase", "a sinistra", { ant: ["a la derecha"] }),
+              vocab("todo-recto", "todo recto", "phrase", "sempre dritto", { syn: ["derecho"], notes: "Spagna: todo recto; America Latina: derecho." }),
+              vocab("a-pie", "a pie", "phrase", "a piedi", {}),
+            ],
+            generate: ["meaning_choice", "match", "produce"],
+            exercises: [
+              cloze("llego-al", "grammar", ["es.indicaciones"], { text: "Perdone, ¿cómo llego ___ centro?", answers: ["al"], tr: "Scusi, come arrivo in centro?", why: "a + el → al.", errors: [["a el", "spelling", "a + el si contrae sempre: «al»."], ["en el", "grammar", "Con il movimento (llegar) si usa a: «al centro»."]] }),
+              cloze("siga", "grammar", ["es.imperativo.usted"], { text: "___ todo recto hasta la plaza. (seguir, usted)", answers: ["Siga"], tr: "Vada sempre dritto fino alla piazza.", why: "seguir → yo sigo → usted: siga.", errors: [["Sigue", "register", "«Sigue» è l'imperativo con tú. Con usted: «Siga»."], ["Sige", "morphology", "L'imperativo di usted parte da «sigo»: «siga»."]] }),
+              cloze("tome", "grammar", ["es.imperativo.usted"], { text: "___ la primera calle a la izquierda. (tomar, usted)", answers: ["Tome"], tr: "Prenda la prima strada a sinistra.", why: "Verbo in -ar: usted → -e, tome.", errors: [["Toma", "register", "«Toma» è con tú. Con usted: «Tome»."]] }),
+              cloze("cruce", "grammar", ["es.imperativo.usted"], { text: "___ el puente. (cruzar, usted)", answers: ["Cruce"], tr: "Attraversi il ponte.", why: "-ar → -e, e la z diventa c davanti a e: cruce.", errors: [["Cruze", "spelling", "Davanti a e la z si scrive c: «cruce»."]] }),
+              choice("derecho-derecha", "vocabulary", ["es.indicaciones"], { q: "«Siga todo derecho» significa:", native: true, nativeOptions: true, options: ["Vada sempre dritto", "Giri a destra", "Torni indietro"], why: "todo derecho = sempre dritto; a la derecha = a destra.", wrong: { 1: ["lexical", "«derecho» (dritto) non è «derecha» (destra). «Todo derecho» = sempre dritto."] } }),
+              choice("gire-derecha", "vocabulary", ["es.indicaciones"], { q: "«Al semaforo giri a sinistra» si dice:", native: true, options: ["En el semáforo, gire a la izquierda.", "En el semáforo, gire a la derecha.", "En el semáforo, siga a la izquierda recto."], why: "izquierda = sinistra." }),
+              choice("a-pie", "vocabulary", ["es.indicaciones"], { q: "¿Está lejos? — No, está a diez minutos ___.", options: ["a pie", "en pie", "de pie"], why: "a pie = a piedi.", wrong: { 2: ["lexical", "«de pie» significa «in piedi» (non seduto). A piedi: «a pie»."] } }),
+              order("tome-segunda", ["es.imperativo.usted", "es.indicaciones"], { tokens: ["Tome", "la", "segunda", "calle", "a", "la", "derecha."], distractors: ["Toma"], tr: "Prenda la seconda strada a destra.", why: "Imperativo di usted: tome." }),
+              translate("como-llego-estacion", "writing", ["es.indicaciones"], {
+                src: "Scusi, come arrivo alla stazione?",
+                answers: ["Perdone, ¿cómo llego a la estación?", "Disculpe, ¿cómo llego a la estación?", "Perdón, ¿cómo llego a la estación?", "Perdone, ¿cómo voy a la estación?", "Disculpe, ¿cómo voy a la estación?", "Perdone, ¿para ir a la estación?", "Disculpe, ¿para ir a la estación?"],
+                why: "llegar a + la estación (nessuna contrazione con il femminile).",
+                errors: [["Perdone, ¿cómo llego al estación?", "grammar", "estación è femminile: «a la estación». «al» = a + el."]],
+              }),
+              choice("listen-camino", "listening", ["es.indicaciones", "es.imperativo.usted"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Ascolta e rispondi.",
+                audio: "¿El ayuntamiento? Sí, está muy cerca. Siga todo recto por esta calle, cruce la plaza y tome la primera a la izquierda. El ayuntamiento está al final de la calle, enfrente de una iglesia.",
+                q: "🔊 Che cosa c'è di fronte al municipio?",
+                options: ["Una chiesa", "Una piazza", "Un semaforo"],
+                why: "«enfrente de una iglesia».",
+              }),
+              speak("speak-indicaciones", ["es.imperativo.usted", "es.indicaciones"], { text: "Siga todo recto y gire a la derecha.", tr: "Vada sempre dritto e giri a destra.", why: "«derecha»: la r singola è un colpo breve di lingua, [deˈɾet͡ʃa]." }),
+            ],
+          },
+          {
+            id: "test",
+            kind: "unit_test",
+            title: T("Verifica: en la ciudad"),
+            objectives: [T("Dimostrare di saper scegliere tra hay ed estar, usare le preposizioni di luogo e capire indicazioni")],
+            estimatedMinutes: 12,
+            exercises: [
+              cloze("t-hay", "grammar", ["es.hay-estar"], { text: "En esta calle ___ muchos restaurantes.", answers: ["hay"], tr: "In questa via ci sono molti ristoranti.", why: "Esistenza, quantità: hay." }),
+              cloze("t-esta", "grammar", ["es.hay-estar"], { text: "Mi hotel ___ cerca del mar.", answers: ["está"], tr: "Il mio hotel è vicino al mare.", why: "Posizione di una cosa precisa (mi hotel): está." }),
+              cloze("t-del", "grammar", ["es.preposiciones.lugar"], { text: "El metro está enfrente ___ ayuntamiento.", answers: ["del"], tr: "La metro è di fronte al municipio.", why: "de + el → del." }),
+              cloze("t-gire", "grammar", ["es.imperativo.usted"], { text: "En la esquina, ___ a la derecha. (girar, usted)", answers: ["gire"], tr: "All'angolo, giri a destra.", why: "-ar → -e: gire." }),
+              choice("t-vaya", "grammar", ["es.imperativo.usted"], { q: "ir all'imperativo di usted:", native: true, options: ["vaya", "ve", "va"], why: "ir è irregolare: vaya (usted). «ve» è con tú." }),
+              choice("t-no-hay", "grammar", ["es.hay-estar"], { q: "¿Hay un cajero por aquí? — No, aquí no ___ ninguno.", options: ["hay", "está", "es"], why: "Esistenza: no hay." }),
+              choice("t-derecha", "vocabulary", ["es.indicaciones"], { q: "«a la izquierda» significa:", native: true, nativeOptions: true, options: ["a sinistra", "a destra", "sempre dritto"], why: "izquierda = sinistra." }),
+              translate("t-entre", "writing", ["es.hay-estar", "es.preposiciones.lugar"], {
+                src: "La farmacia è tra la banca e il supermercato.",
+                answers: ["La farmacia está entre el banco y el supermercado."],
+                why: "Posizione: está + entre.",
+                errors: [["La farmacia es entre el banco y el supermercado.", "grammar", "La posizione si esprime con estar: «está entre»."], ["Hay la farmacia entre el banco y el supermercado.", "grammar", "Con «la farmacia» (cosa precisa) si usa estar."]],
+              }),
+              choice("t-listen", "listening", ["es.indicaciones"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Ascolta e rispondi.",
+                audio: "Para ir a la universidad, lo mejor es tomar el autobús número cuatro. A pie está un poco lejos, unos cuarenta minutos.",
+                q: "🔊 Quanto ci vuole a piedi?",
+                options: ["Circa 40 minuti", "Circa 4 minuti", "Circa 14 minuti"],
+                why: "«unos cuarenta minutos».",
+              }),
+              speak("t-speak", ["es.indicaciones"], { text: "Perdone, ¿cómo llego al museo? ¿Está lejos?", tr: "Scusi, come arrivo al museo? È lontano?", why: "Nelle domande sì / no l'intonazione sale alla fine." }),
             ],
           },
         ],

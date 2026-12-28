@@ -1,4 +1,4 @@
-/** English course for Italian speakers — A0 foundations + A1 "to be", articles, present simple, family (possessives, 's, have got), time and the present continuous, food and shopping. */
+/** English course for Italian speakers — A0 foundations + A1 "to be", articles, present simple, family (possessives, 's, have got), time and the present continuous, food and shopping, places and directions. */
 import type { CourseDef, ModuleDef } from "../../types";
 import { T, choice, cloze, translate, order, match, dictation, speak, vocab } from "../../dsl";
 import { buildLevels } from "../../cefr";
@@ -302,7 +302,7 @@ const enA1: ModuleDef[] = [
   {
     id: "a1-everyday",
     title: T("Io e il mio mondo"),
-    description: T("Il verbo «to be», articoli e plurali, il present simple per abitudini e routine, la famiglia, l'ora e il present continuous, cibo e acquisti."),
+    description: T("Il verbo «to be», articoli e plurali, il present simple per abitudini e routine, la famiglia, l'ora e il present continuous, cibo e acquisti, luoghi e indicazioni."),
     units: [
       {
         id: "u3-to-be",
@@ -1311,6 +1311,219 @@ const enA1: ModuleDef[] = [
                 why: "«the strawberries are expensive: four pounds fifty a box».",
               }),
               speak("t-speak", ["en.countable", "en.how-much-many"], { text: "How many eggs do we need? And how much milk?", tr: "Quante uova ci servono? E quanto latte?", why: "many con eggs (numerabile), much con milk (non numerabile)." }),
+            ],
+          },
+        ],
+      },
+      {
+        id: "u8-town",
+        title: T("In town: there is, there are e le indicazioni"),
+        goal: T("Dire che cosa c'è con there is / there are, dire dove si trova con le preposizioni di luogo, chiedere la strada e capire le indicazioni all'imperativo."),
+        lessons: [
+          {
+            id: "l1-there-is",
+            title: T("Is there a bank near here? there is, there are e i luoghi"),
+            objectives: [T("Usare there is / there are in frasi, negazioni e domande"), T("Usare next to, between, behind, in front of, near"), T("Scegliere in, on, at con i luoghi")],
+            estimatedMinutes: 18,
+            explanation: [
+              {
+                type: "paragraph",
+                text: T(
+                  "L'italiano «c'è / ci sono» corrisponde a «there is / there are». Il soggetto vero viene dopo, e il verbo concorda con lui: «There's a bank», «There are two banks». Nella negazione e nella domanda si usa any con i plurali, come hai visto per il cibo.",
+                ),
+              },
+              {
+                type: "table",
+                caption: T("there is / there are"),
+                headers: [T("Forma"), T("Singolare"), T("Plurale")],
+                rows: [
+                  ["affermativa", "There's a café.", "There are some shops."],
+                  ["negativa", "There isn't a cinema.", "There aren't any hotels."],
+                  ["domanda", "Is there a bank near here?", "Are there any buses?"],
+                  ["risposta breve", "Yes, there is. / No, there isn't.", "Yes, there are. / No, there aren't."],
+                ],
+                speakColumns: [1, 2],
+              },
+              {
+                type: "rule",
+                title: T("Dove si trova"),
+                text: T(
+                  "next to (accanto a), between (tra due cose), behind (dietro), in front of (davanti a), near (vicino a, senza «to»), on the corner (all'angolo). Attenzione: «near the station», non «near to the station» nell'uso più comune, e «in front of» non significa «di fronte» nel senso di «dall'altra parte della strada»: per quello si dice «opposite».",
+                ),
+              },
+              {
+                type: "rule",
+                title: T("in, on, at con i luoghi"),
+                text: T(
+                  "in per città, quartieri e spazi chiusi: «in London», «in the city centre», «in the park». on per le vie: «on Baker Street» (nell'inglese britannico si sente anche «in Baker Street»). at per un punto preciso, spesso un luogo dove si fa qualcosa: «at the station», «at the bus stop», «at work», «at home».",
+                ),
+              },
+              {
+                type: "examples",
+                items: [
+                  { target: "Is there a cash machine near here? — Yes, there's one next to the bank.", translation: T("C'è un bancomat qui vicino? — Sì, ce n'è uno accanto alla banca.") },
+                  { target: "There aren't any good restaurants in this area, but there's a nice café on the corner.", translation: T("In questa zona non ci sono buoni ristoranti, ma c'è un bel caffè all'angolo.") },
+                  { target: "Meet me at the station, in front of the ticket office.", translation: T("Vediamoci alla stazione, davanti alla biglietteria.") },
+                ],
+              },
+              { type: "tip", text: T("Nel parlato «there is» si contrae quasi sempre in «there's». «There are» non si contrae per iscritto («there're» si sente ma non si scrive).") },
+            ],
+            vocab: [
+              vocab("there-is", "there is", "phrase", "c'è", { notes: "Contratto: there's. Plurale: there are." }),
+              vocab("there-are", "there are", "phrase", "ci sono", { notes: "Domanda: Are there any…?" }),
+              vocab("next-to", "next to", "preposition", "accanto a", {}),
+              vocab("between", "between", "preposition", "tra (due cose)", { notes: "Tra più cose: among." }),
+              vocab("behind", "behind", "preposition", "dietro", { ant: ["in front of"] }),
+              vocab("in-front-of", "in front of", "preposition", "davanti a", { notes: "Non è «di fronte» dall'altro lato della strada: quello è opposite." }),
+              vocab("near", "near", "preposition", "vicino a", { coll: ["near here", "near the station"] }),
+              vocab("station", "station", "noun", "stazione", { coll: ["at the station", "train station", "bus station"] }),
+            ],
+            generate: ["meaning_choice", "match"],
+            exercises: [
+              cloze("theres-a", "grammar", ["en.there-is"], { text: "There ___ a chemist's on the corner.", answers: ["is", "'s"], tr: "C'è una farmacia all'angolo.", why: "Un solo oggetto: there is.", errors: [["are", "grammar", "Con un solo oggetto: «There is»."]] }),
+              cloze("there-are", "grammar", ["en.there-is"], { text: "There ___ two cinemas in my town.", answers: ["are"], tr: "Nella mia città ci sono due cinema.", why: "Plurale: there are." }),
+              cloze("is-there", "grammar", ["en.there-is"], { text: "___ there a bus stop near here?", answers: ["Is"], tr: "C'è una fermata dell'autobus qui vicino?", why: "Domanda: Is there…?", errors: [["Does", "grammar", "Con there is la domanda si fa invertendo: «Is there…?»."]] }),
+              cloze("arent-any", "grammar", ["en.there-is", "en.any"], { text: "There aren't ___ hotels in the village.", answers: ["any"], tr: "Nel paese non ci sono hotel.", why: "Negazione al plurale: any." }),
+              choice("there-it", "grammar", ["en.there-is"], { q: "Quale frase è corretta?", native: true, options: ["There's a park near my house.", "It's a park near my house.", "Is a park near my house."], why: "Per dire che una cosa c'è: There's…", wrong: { 1: ["grammar", "«It's a park» significa «è un parco». Per «c'è»: «There's a park»."], 2: ["grammar", "Manca il soggetto: «There's a park…»."] } }),
+              cloze("next-to", "grammar", ["en.prepositions.place"], { text: "The bank is next ___ the post office.", answers: ["to"], tr: "La banca è accanto all'ufficio postale.", why: "next to." }),
+              cloze("on-street", "grammar", ["en.prepositions.place"], { text: "I live ___ Mill Street.", answers: ["on", "in"], tr: "Abito in Mill Street.", why: "Con le vie: on (britannico anche in)." }),
+              cloze("at-station", "grammar", ["en.prepositions.place"], { text: "I'm waiting for you ___ the station.", answers: ["at"], tr: "Ti aspetto alla stazione.", why: "Punto preciso: at the station.", errors: [["to", "grammar", "«to» indica movimento. Dove ti trovi: «at the station»."]] }),
+              choice("between", "vocabulary", ["en.prepositions.place"], { q: "The café is ___ the bank and the cinema.", options: ["between", "next", "behind of"], why: "Tra due cose: between." }),
+              order("is-there-cash", ["en.there-is"], { tokens: ["Is", "there", "a", "cash", "machine", "near", "here?"], distractors: ["it"], tr: "C'è un bancomat qui vicino?", why: "Is there + a + nome." }),
+              translate("there-are-shops", "writing", ["en.there-is", "en.prepositions.place"], {
+                src: "Ci sono molti negozi in centro.",
+                answers: ["There are lots of shops in the city centre.", "There are a lot of shops in the city centre.", "There are many shops in the city centre.", "There are lots of shops in the town centre.", "There are a lot of shops in the town centre.", "There are many shops in the town centre.", "There are lots of shops in the centre.", "There are a lot of shops in the centre.", "There are many shops in the centre.", "There are lots of shops downtown.", "There are a lot of shops downtown.", "There are many shops downtown.", "There are lots of shops in the city center.", "There are a lot of shops in the city center.", "There are many shops in the city center."],
+                why: "There are + plurale; in the centre (americano center, downtown).",
+                errors: [["There is lots of shops in the city centre.", "grammar", "Con un plurale: «There are»."], ["It has a lot of shops in the city centre.", "grammar", "Per «ci sono»: «There are»."]],
+              }),
+              choice("listen-area", "listening", ["en.there-is", "en.prepositions.place"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Ascolta e rispondi.",
+                audio: "The flat is in a great area. There's a supermarket just behind the building, and there are two bus stops on the main road. There isn't a station, but the city centre is only ten minutes by bus.",
+                q: "🔊 Che cosa manca nella zona?",
+                options: ["Una stazione", "Un supermercato", "Le fermate dell'autobus"],
+                why: "«There isn't a station».",
+              }),
+              speak("speak-there-is", ["en.there-is"], { text: "Excuse me, is there a bank near here?", tr: "Mi scusi, c'è una banca qui vicino?", why: "«there» [ðeə]: la th sonora si fa con la lingua tra i denti, come una d soffiata." }),
+            ],
+          },
+          {
+            id: "l2-directions",
+            title: T("How do I get to the station? Chiedere e dare indicazioni"),
+            objectives: [T("Chiedere la strada: How do I get to…?, Is it far?"), T("Capire le indicazioni all'imperativo: turn, take, go past, cross"), T("Usare take the first / second left / right")],
+            estimatedMinutes: 16,
+            explanation: [
+              {
+                type: "rule",
+                title: T("Chiedere la strada"),
+                text: T(
+                  "«Excuse me, how do I get to the station?», «Excuse me, where's the nearest cash machine?», «Is it far?», «Is it within walking distance?». get to = arrivare a (un luogo): «How do I get to the museum?». Si risponde «It's about ten minutes' walk» o «It's a ten-minute walk».",
+                ),
+              },
+              {
+                type: "rule",
+                title: T("L'imperativo"),
+                text: T(
+                  "L'imperativo inglese è la forma base del verbo, uguale per tu e per Lei: «Turn left», «Take the second right», «Go past the church», «Cross the road». La negazione è don't + verbo: «Don't cross here». È neutro, non scortese: la cortesia sta nel tono e in please.",
+                ),
+              },
+              {
+                type: "table",
+                caption: T("Indicazioni"),
+                headers: [T("Inglese"), T("Italiano")],
+                rows: [
+                  ["Go straight on / straight ahead.", "Vada dritto."],
+                  ["Turn left at the lights.", "Al semaforo giri a sinistra."],
+                  ["Take the second right.", "Prenda la seconda a destra."],
+                  ["Go past the church.", "Superi la chiesa."],
+                  ["It's on your left.", "È sulla sua sinistra."],
+                ],
+                speakColumns: [0],
+              },
+              {
+                type: "rule",
+                title: T("Varianti"),
+                text: T("«Go straight on» è britannico, «go straight ahead» è comune ovunque. «the lights» (BrE) = «the traffic light(s)» (AmE). Negli Stati Uniti le distanze in città si contano spesso in isolati: «It's two blocks from here»."),
+              },
+              {
+                type: "examples",
+                items: [
+                  { target: "Excuse me, how do I get to the museum? — Go straight on, then take the first left. It's on your right.", translation: T("Mi scusi, come arrivo al museo? — Vada dritto, poi prenda la prima a sinistra. È sulla destra.") },
+                  { target: "Is it far? — No, it's about five minutes' walk.", translation: T("È lontano? — No, sono circa cinque minuti a piedi.") },
+                  { target: "Cross the bridge and go past the hospital. The station is opposite the park.", translation: T("Attraversi il ponte e superi l'ospedale. La stazione è di fronte al parco.") },
+                ],
+              },
+              { type: "tip", text: T("«How can I arrive to the station?» è un errore tipico degli italiani: arrive vuole at / in e non si usa per chiedere la strada. Si dice «How do I get to the station?».") },
+            ],
+            vocab: [
+              vocab("get-to", "get to", "phrase", "arrivare a (un luogo)", { coll: ["How do I get to…?"] }),
+              vocab("turn", "turn", "verb", "girare, svoltare", { coll: ["turn left", "turn right"] }),
+              vocab("take-the-first-left", "take the first left", "phrase", "prendere la prima a sinistra", { notes: "Anche: the second right, the third left." }),
+              vocab("go-past", "go past", "phrase", "superare, passare davanti a", {}),
+              vocab("cross", "cross", "verb", "attraversare", { coll: ["cross the road", "cross the bridge"] }),
+              vocab("far", "far", "adjective", "lontano", { coll: ["Is it far?", "not far from here"], ant: ["near"] }),
+              vocab("on-your-left", "on your left", "phrase", "sulla sua / tua sinistra", { notes: "Anche: on your right." }),
+              vocab("walk", "walk", "noun", "camminata, passeggiata", { coll: ["ten minutes' walk", "a ten-minute walk"] }),
+            ],
+            generate: ["meaning_choice", "match", "produce"],
+            exercises: [
+              cloze("get-to", "grammar", ["en.directions"], { text: "Excuse me, how do I ___ to the station?", answers: ["get"], tr: "Mi scusi, come arrivo alla stazione?", why: "get to = arrivare a.", errors: [["arrive", "lexical", "Per chiedere la strada si usa «get to»: «How do I get to…?»."], ["go", "naturalness", "«How do I go to…» si capisce, ma la domanda naturale è «How do I get to…?»."]] }),
+              cloze("turn-right", "vocabulary", ["en.directions"], { text: "___ right at the traffic lights.", answers: ["Turn"], tr: "Al semaforo giri a destra.", why: "Imperativo: Turn right." }),
+              cloze("take-second", "vocabulary", ["en.directions"], { text: "Take the ___ left. (seconda)", answers: ["second"], tr: "Prenda la seconda a sinistra.", why: "Ordinale: second." }),
+              cloze("go-past", "vocabulary", ["en.directions"], { text: "Go ___ the church and turn left.", answers: ["past"], tr: "Superi la chiesa e giri a sinistra.", why: "go past = passare oltre.", errors: [["passed", "spelling", "«passed» è il passato di pass. Qui serve la preposizione «past»."]] }),
+              choice("on-your-left", "vocabulary", ["en.directions"], { q: "«È sulla sua destra» si dice:", native: true, options: ["It's on your right.", "It's at your right.", "It's in your right."], why: "Espressione fissa: on your right." }),
+              choice("dont-cross", "grammar", ["en.directions"], { q: "«Non attraversi qui, è pericoloso.»", native: true, options: ["Don't cross here, it's dangerous.", "Not cross here, it's dangerous.", "No cross here, it's dangerous."], why: "Imperativo negativo: Don't + verbo." }),
+              choice("is-it-far", "vocabulary", ["en.directions"], { q: "Is it far? — No, it's about five ___ walk.", options: ["minutes'", "minute", "minutes of"], why: "five minutes' walk (genitivo plurale) o a five-minute walk." }),
+              order("how-get", ["en.directions"], { tokens: ["How", "do", "I", "get", "to", "the", "museum?"], distractors: ["arrive"], tr: "Come arrivo al museo?", why: "How do I get to…?" }),
+              translate("go-straight", "writing", ["en.directions"], {
+                src: "Vada dritto e prenda la prima a destra.",
+                answers: ["Go straight on and take the first right.", "Go straight ahead and take the first right.", "Go straight on and take the first on the right.", "Go straight ahead and take the first on the right.", "Go straight on, then take the first right.", "Go straight ahead, then take the first right.", "Go straight and take the first right."],
+                why: "Imperativo: Go straight on; take the first right.",
+                errors: [["Go straight on and take the one right.", "lexical", "«la prima» = the first: «take the first right»."]],
+              }),
+              choice("listen-directions", "listening", ["en.directions"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Ascolta e rispondi.",
+                audio: "The library? It's not far. Go straight on until you get to the roundabout, then take the second exit. Go past the supermarket and the library is on your left, next to the police station.",
+                q: "🔊 Che cosa c'è accanto alla biblioteca?",
+                options: ["La stazione di polizia", "Il supermercato", "La rotonda"],
+                why: "«the library is on your left, next to the police station».",
+              }),
+              speak("speak-directions", ["en.directions"], { text: "Excuse me, how do I get to the station? Is it far?", tr: "Mi scusi, come arrivo alla stazione? È lontano?", why: "«far» [fɑː]: nell'inglese britannico la r finale non si pronuncia." }),
+            ],
+          },
+          {
+            id: "test",
+            kind: "unit_test",
+            title: T("Verifica: in town"),
+            objectives: [T("Dimostrare di saper usare there is / there are, le preposizioni di luogo e le indicazioni")],
+            estimatedMinutes: 12,
+            exercises: [
+              cloze("t-there-are", "grammar", ["en.there-is"], { text: "There ___ three parks in the city.", answers: ["are"], tr: "In città ci sono tre parchi.", why: "Plurale: there are." }),
+              cloze("t-is-there", "grammar", ["en.there-is"], { text: "Is ___ a supermarket near here?", answers: ["there"], tr: "C'è un supermercato qui vicino?", why: "Is there…?" }),
+              cloze("t-in-front", "grammar", ["en.prepositions.place"], { text: "I'll wait for you in front ___ the cinema.", answers: ["of"], tr: "Ti aspetto davanti al cinema.", why: "in front of." }),
+              cloze("t-at-home", "grammar", ["en.prepositions.place"], { text: "She isn't ___ home. She's at work.", answers: ["at"], tr: "Non è a casa. È al lavoro.", why: "at home, at work." }),
+              cloze("t-turn", "vocabulary", ["en.directions"], { text: "___ left at the end of the road.", answers: ["Turn"], tr: "Giri a sinistra in fondo alla strada.", why: "Imperativo: Turn left." }),
+              choice("t-arent", "grammar", ["en.there-is", "en.any"], { q: "There ___ any taxis at the moment.", options: ["aren't", "isn't", "don't"], why: "Negazione plurale: there aren't any." }),
+              choice("t-get", "vocabulary", ["en.directions"], { q: "Qual è la domanda naturale?", native: true, options: ["How do I get to the bank?", "How can I arrive to the bank?", "Which is the road of the bank?"], why: "How do I get to…?", wrong: { 1: ["lexical", "arrive non si usa così: «How do I get to the bank?»."] } }),
+              translate("t-next-to", "writing", ["en.there-is", "en.prepositions.place"], {
+                src: "C'è un caffè accanto alla stazione.",
+                answers: ["There's a café next to the station.", "There is a café next to the station.", "There's a cafe next to the station.", "There is a cafe next to the station.", "There's a coffee shop next to the station.", "There is a coffee shop next to the station."],
+                why: "There's + a café; next to the station.",
+                errors: [["It's a café next to the station.", "grammar", "Per «c'è»: «There's a café»."], ["There's a café next the station.", "grammar", "Serve «to»: «next to»."]],
+              }),
+              choice("t-listen", "listening", ["en.directions"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Ascolta e rispondi.",
+                audio: "Is the hospital far? Well, it's about twenty minutes' walk. You can walk, but I'd take the number 9 bus. It stops right outside.",
+                q: "🔊 Che cosa consiglia la persona?",
+                options: ["Prendere l'autobus 9", "Andare a piedi", "Prendere un taxi"],
+                why: "«I'd take the number 9 bus».",
+              }),
+              speak("t-speak", ["en.directions"], { text: "Go straight on and take the second left. It's on your right.", tr: "Vada dritto e prenda la seconda a sinistra. È sulla destra.", why: "«straight» [streɪt]: gh muta." }),
             ],
           },
         ],

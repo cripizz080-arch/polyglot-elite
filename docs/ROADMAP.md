@@ -19,7 +19,7 @@ Fatto:
 - Stima dinamica del livello per competenza da tutte le attività valutate (lezioni, letture, ascolti, scrittura, parlato, esami), basata su qualità, quantità e stabilità nel tempo; il livello del corso sale solo con un profilo affidabile.
 
 Manca:
-- Completamento dell'A1: fatti il presente dei verbi, la famiglia, la giornata con gli orari e cibo e acquisti nelle quattro lingue; manca l'unità su luoghi e indicazioni.
+- A1 completo nelle quattro lingue (presente, famiglia, giornata e orari, cibo e acquisti, città e indicazioni). Prossimo passo: le lezioni dell'A2, a partire dal passato (Perfekt, pretérito perfecto e indefinido, aspetto del passato russo, past simple).
 - Contenuti A2, B1, B2, C1, C2 (priorità assoluta).
 - Esami di fine modulo e di fine livello.
 
