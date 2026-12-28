@@ -1532,6 +1532,229 @@ const enA1: ModuleDef[] = [
   },
 ];
 
+/** English A2 — past simple: was / were, regular -ed (spelling and pronunciation), irregular verbs, did / didn't, ago; past simple vs present perfect with finished time. */
+const enA2: ModuleDef[] = [
+  {
+    id: "a2-telling-stories",
+    title: T("Raccontare il passato"),
+    description: T("Il past simple: il tempo del racconto, con i verbi regolari, gli irregolari e l'ausiliare did."),
+    units: [
+      {
+        id: "u9-past-simple",
+        title: T("Il past simple"),
+        goal: T("Usare was / were, formare il past simple regolare scrivendo e pronunciando bene -ed, usare i verbi irregolari più frequenti e costruire domande e negazioni con did."),
+        lessons: [
+          {
+            id: "l1-past-regular",
+            title: T("I was tired, I worked late: was / were e -ed"),
+            objectives: [T("Usare was e were"), T("Scrivere il past simple regolare: worked, lived, stopped, studied"), T("Pronunciare -ed come /t/, /d/ o /ɪd/")],
+            estimatedMinutes: 20,
+            explanation: [
+              {
+                type: "paragraph",
+                text: T(
+                  "Il past simple racconta azioni e situazioni concluse in un momento del passato: yesterday, last week, in 2019, two days ago. Traduce sia il passato prossimo sia il passato remoto e spesso l'imperfetto italiano: «I worked» = ho lavorato, lavorai, lavoravo.",
+                ),
+              },
+              {
+                type: "table",
+                caption: T("was / were"),
+                headers: [T("Soggetto"), T("Affermativa"), T("Negativa"), T("Domanda")],
+                rows: [
+                  ["I / he / she / it", "was", "wasn't", "Was I…? Was she…?"],
+                  ["you / we / they", "were", "weren't", "Were you…?"],
+                ],
+                speakColumns: [1, 2],
+              },
+              {
+                type: "rule",
+                title: T("Come si scrive -ed"),
+                text: T(
+                  "Di regola si aggiunge -ed: work → worked, play → played. Se il verbo finisce in -e basta -d: live → lived, like → liked. Consonante + y → -ied: study → studied, try → tried (ma play → played, perché prima di y c'è una vocale). Vocale breve accentata + consonante: la consonante raddoppia, come per -ing: stop → stopped, plan → planned.",
+                ),
+              },
+              {
+                type: "rule",
+                title: T("Come si pronuncia -ed"),
+                text: T(
+                  "La e di -ed di solito non si sente. Dopo suoni sordi (p, k, s, sh, ch, f) si pronuncia /t/: worked [wɜːkt], stopped [stɒpt]. Dopo suoni sonori e vocali si pronuncia /d/: lived [lɪvd], played [pleɪd]. Si aggiunge una sillaba, /ɪd/, solo dopo t e d: wanted [ˈwɒntɪd], needed [ˈniːdɪd]. «Worked» ha una sillaba sola, non due.",
+                ),
+              },
+              {
+                type: "examples",
+                items: [
+                  { target: "I was very tired yesterday because I worked until ten.", translation: T("Ieri ero molto stanco perché ho lavorato fino alle dieci.") },
+                  { target: "We lived in Leeds for three years and then we moved to London.", translation: T("Abbiamo vissuto a Leeds per tre anni e poi ci siamo trasferiti a Londra.") },
+                  { target: "Were you at home last night? — No, I wasn't. I was at the cinema.", translation: T("Eri a casa ieri sera? — No. Ero al cinema.") },
+                ],
+              },
+              { type: "tip", text: T("«ago» va dopo l'espressione di tempo: «three days ago» (tre giorni fa), «a long time ago». Con il past simple non si usa «before»: «two years ago», non «two years before».") },
+            ],
+            vocab: [
+              vocab("yesterday", "yesterday", "adverb", "ieri", { coll: ["yesterday morning", "the day before yesterday"] }),
+              vocab("last-week", "last week", "phrase", "la settimana scorsa", { notes: "Senza preposizione: last night, last year, last Monday." }),
+              vocab("ago", "ago", "adverb", "fa", { notes: "Dopo il tempo: «two years ago»." }),
+              vocab("was", "was", "verb", "ero, era (passato di be)", { notes: "I / he / she / it was." }),
+              vocab("were", "were", "verb", "eri, eravamo, erano (passato di be)", { notes: "you / we / they were." }),
+              vocab("move", "move", "verb", "trasferirsi, muoversi", { coll: ["move house", "move to London"] }),
+              vocab("stay", "stay", "verb", "restare, soggiornare", { coll: ["stay at home", "stay in a hotel"] }),
+              vocab("last-night", "last night", "phrase", "ieri sera, stanotte", {}),
+            ],
+            generate: ["meaning_choice", "match"],
+            exercises: [
+              cloze("was", "grammar", ["en.past-simple"], { text: "I ___ at home yesterday evening.", answers: ["was"], tr: "Ieri sera ero a casa.", why: "I → was.", errors: [["were", "grammar", "Con I: «was»."]] }),
+              cloze("were", "grammar", ["en.past-simple"], { text: "Where ___ you last night?", answers: ["were"], tr: "Dov'eri ieri sera?", why: "you → were.", errors: [["was", "grammar", "Con you: «were»."]] }),
+              cloze("werent", "grammar", ["en.past-simple"], { text: "They ___ at the party. They were ill.", answers: ["weren't", "were not"], tr: "Non erano alla festa. Erano malati.", why: "they → weren't." }),
+              cloze("studied", "grammar", ["en.past-simple.spelling"], { text: "She ___ medicine in Edinburgh. (study)", answers: ["studied"], tr: "Ha studiato medicina a Edimburgo.", why: "Consonante + y → -ied.", errors: [["studyed", "spelling", "Dopo una consonante, y diventa i: «studied»."]] }),
+              cloze("stopped", "grammar", ["en.past-simple.spelling"], { text: "The bus ___ in front of the station. (stop)", answers: ["stopped"], tr: "L'autobus si è fermato davanti alla stazione.", why: "Vocale breve + consonante: raddoppio.", errors: [["stoped", "spelling", "In «stop» la p raddoppia: «stopped»."]] }),
+              cloze("lived", "grammar", ["en.past-simple.spelling"], { text: "My grandparents ___ in a small village. (live)", answers: ["lived"], tr: "I miei nonni vivevano in un piccolo paese.", why: "Verbo in -e: basta -d.", errors: [["liveed", "spelling", "Se il verbo finisce in -e, si aggiunge solo -d: «lived»."]] }),
+              choice("played", "grammar", ["en.past-simple.spelling"], { q: "Il past simple di play è:", native: true, options: ["played", "plaied", "playd"], why: "Vocale + y: si aggiunge solo -ed." }),
+              choice("pron-ed", "vocabulary", ["en.past-simple.pronunciation"], { q: "In quale verbo -ed si pronuncia come una sillaba in più, /ɪd/?", native: true, options: ["wanted", "worked", "played"], why: "Solo dopo t e d: wanted [ˈwɒntɪd]. worked [wɜːkt], played [pleɪd].", wrong: { 1: ["pronunciation", "«worked» ha una sillaba sola: [wɜːkt]."] } }),
+              order("ago", ["en.past-simple"], { tokens: ["We", "moved", "here", "two", "years", "ago."], distractors: ["before"], tr: "Ci siamo trasferiti qui due anni fa.", why: "ago dopo l'espressione di tempo." }),
+              translate("tired", "writing", ["en.past-simple"], {
+                src: "Ieri ero stanco perché ho lavorato molto.",
+                answers: ["I was tired yesterday because I worked a lot.", "Yesterday I was tired because I worked a lot.", "I was tired yesterday because I worked hard.", "Yesterday I was tired because I worked hard.", "I was tired yesterday because I had worked a lot.", "Yesterday I was tired because I had worked a lot."],
+                why: "was + worked: past simple per un giorno concluso.",
+                errors: [["I was tired yesterday because I have worked a lot.", "grammar", "Con un tempo concluso (yesterday) si usa il past simple: «I worked»."], ["I were tired yesterday because I worked a lot.", "grammar", "Con I: «was»."]],
+              }),
+              choice("listen-weekend", "listening", ["en.past-simple"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Ascolta e rispondi.",
+                audio: "My weekend was quiet. On Saturday I stayed at home and cleaned the flat. On Sunday it was sunny, so I walked to the park and played tennis with my brother.",
+                q: "🔊 Perché domenica è andato al parco?",
+                options: ["Perché c'era il sole", "Perché aveva pulito casa", "Perché c'era suo fratello"],
+                why: "«On Sunday it was sunny, so I walked to the park».",
+              }),
+              speak("speak-ed", ["en.past-simple.pronunciation"], { text: "I worked, I lived, I wanted.", tr: "Ho lavorato, ho vissuto, ho voluto.", why: "Tre pronunce di -ed: /t/, /d/, /ɪd/." }),
+            ],
+          },
+          {
+            id: "l2-past-irregular",
+            title: T("Did you go? I verbi irregolari e did"),
+            objectives: [T("Usare i past simple irregolari più frequenti"), T("Formare domande e negazioni con did / didn't + forma base"), T("Non usare il present perfect con un tempo concluso")],
+            estimatedMinutes: 22,
+            explanation: [
+              {
+                type: "paragraph",
+                text: T(
+                  "Molti verbi frequenti hanno un past simple irregolare, che si impara a memoria: go → went, have → had, see → saw, get → got, make → made, come → came, take → took, buy → bought, eat → ate, write → wrote. La forma è la stessa per tutte le persone: I went, she went, they went.",
+                ),
+              },
+              {
+                type: "table",
+                caption: T("Domande e negazioni"),
+                headers: [T("Forma"), T("Esempio")],
+                rows: [
+                  ["affermativa", "She went to Paris."],
+                  ["negativa", "She didn't go to Paris."],
+                  ["domanda", "Did she go to Paris?"],
+                  ["domanda con parola interrogativa", "Where did she go?"],
+                  ["risposta breve", "Yes, she did. / No, she didn't."],
+                ],
+                speakColumns: [1],
+              },
+              {
+                type: "rule",
+                title: T("Dopo did, la forma base"),
+                text: T(
+                  "Nelle domande e nelle negazioni il passato lo porta did: il verbo principale torna alla forma base. «Did you go?», non «Did you went?»; «I didn't see him», non «I didn't saw him». È l'errore più comune a questo livello. Con be non si usa did: «Were you there?», «I wasn't tired».",
+                ),
+              },
+              {
+                type: "rule",
+                title: T("Con un tempo concluso, il past simple"),
+                text: T(
+                  "Dove l'italiano dice «l'ho visto ieri», l'inglese non usa il present perfect (I have seen): con yesterday, last week, in 2010, ago e con le domande When…? serve il past simple. «I saw him yesterday», «When did you arrive?». Il present perfect lo studierai più avanti, per le esperienze senza data.",
+                ),
+              },
+              {
+                type: "examples",
+                items: [
+                  { target: "What did you do at the weekend? — I went to the seaside and ate fish and chips.", translation: T("Che cosa hai fatto nel fine settimana? — Sono andato al mare e ho mangiato fish and chips.") },
+                  { target: "I didn't buy anything, the shops were closed.", translation: T("Non ho comprato niente, i negozi erano chiusi.") },
+                  { target: "When did you get home? — I got home at midnight.", translation: T("Quando sei tornato a casa? — Sono tornato a mezzanotte.") },
+                ],
+              },
+              { type: "tip", text: T("«read» al passato si scrive uguale ma si pronuncia diversamente: present [riːd], past [red].") },
+            ],
+            vocab: [
+              vocab("went", "went", "verb", "andai, sono andato (past di go)", {}),
+              vocab("had", "had", "verb", "ebbi, ho avuto (past di have)", { coll: ["had lunch", "had a good time"] }),
+              vocab("saw", "saw", "verb", "vidi, ho visto (past di see)", {}),
+              vocab("got", "got", "verb", "ottenni, sono arrivato (past di get)", { coll: ["got home", "got up"] }),
+              vocab("bought", "bought", "verb", "comprai, ho comprato (past di buy)", { ipa: "/bɔːt/" }),
+              vocab("took", "took", "verb", "presi, ho preso (past di take)", {}),
+              vocab("did", "did", "verb", "ausiliare del passato; feci (past di do)", { notes: "Did you…? / I didn't…" }),
+              vocab("ate", "ate", "verb", "mangiai, ho mangiato (past di eat)", { ipa: "/et/ o /eɪt/" }),
+            ],
+            generate: ["meaning_choice", "match", "produce"],
+            exercises: [
+              cloze("went", "grammar", ["en.past-simple.irregular"], { text: "Last summer we ___ to Scotland. (go)", answers: ["went"], tr: "L'estate scorsa siamo andati in Scozia.", why: "go → went.", errors: [["goed", "morphology", "go è irregolare: «went»."]] }),
+              cloze("bought", "grammar", ["en.past-simple.irregular"], { text: "I ___ a new jacket yesterday. (buy)", answers: ["bought"], tr: "Ieri ho comprato una giacca nuova.", why: "buy → bought.", errors: [["buyed", "morphology", "buy è irregolare: «bought»."], ["brought", "lexical", "«brought» è il passato di bring (portare). Di buy: «bought»."]] }),
+              cloze("did-you-go", "grammar", ["en.past-simple.questions"], { text: "Where did you ___ on holiday? (go)", answers: ["go"], tr: "Dove sei andato in vacanza?", why: "Dopo did: forma base.", errors: [["went", "grammar", "Dopo did il verbo torna alla forma base: «did you go»."]] }),
+              cloze("didnt-see", "grammar", ["en.past-simple.questions"], { text: "Sorry, I didn't ___ your message. (see)", answers: ["see"], tr: "Scusa, non ho visto il tuo messaggio.", why: "didn't + forma base.", errors: [["saw", "grammar", "Dopo didn't: forma base, «see»."]] }),
+              cloze("did", "grammar", ["en.past-simple.questions"], { text: "___ you have a good time?", answers: ["Did"], tr: "Ti sei divertito?", why: "Domanda al passato: Did + soggetto + forma base.", errors: [["Do", "grammar", "Per il passato: «Did you…?»."], ["Were", "grammar", "Con have (verbo principale) la domanda si fa con did: «Did you have…?»."]] }),
+              choice("short-answer", "grammar", ["en.past-simple.questions"], { q: "Did they call you? — No, they ___.", options: ["didn't", "don't", "weren't"], why: "Risposta breve al passato: didn't." }),
+              choice("finished-time", "grammar", ["en.past-simple"], { q: "Quale frase è corretta?", native: true, options: ["I saw Tom yesterday.", "I have seen Tom yesterday.", "I have saw Tom yesterday."], why: "Con yesterday (tempo concluso): past simple.", wrong: { 1: ["grammar", "Con un tempo concluso come yesterday l'inglese usa il past simple: «I saw»."] } }),
+              match("irregulars", ["en.past-simple.irregular"], [["come", "came"], ["make", "made"], ["write", "wrote"], ["take", "took"], ["eat", "ate"]], "Past simple irregolari frequenti."),
+              order("what-did", ["en.past-simple.questions"], { tokens: ["What", "did", "you", "do", "last", "weekend?"], distractors: ["did you did"], tr: "Che cosa hai fatto lo scorso fine settimana?", why: "What + did + soggetto + forma base." }),
+              translate("when-arrive", "writing", ["en.past-simple.questions"], {
+                src: "Quando sei arrivato?",
+                answers: ["When did you arrive?", "When did you get here?", "When did you get in?"],
+                why: "Domanda con When: past simple con did.",
+                errors: [["When have you arrived?", "grammar", "Con When…? si usa il past simple: «When did you arrive?»."], ["When did you arrived?", "grammar", "Dopo did: forma base, «arrive»."]],
+              }),
+              choice("listen-holiday", "listening", ["en.past-simple.irregular", "en.past-simple.questions"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Ascolta e rispondi.",
+                audio: "Did you have a good holiday? — Yes, thanks! We went to Cornwall. We didn't have much sun, but we ate amazing food and I took hundreds of photos.",
+                q: "🔊 Che cosa non hanno avuto in vacanza?",
+                options: ["Molto sole", "Buon cibo", "Occasioni per fotografare"],
+                why: "«We didn't have much sun».",
+              }),
+              speak("speak-did", ["en.past-simple.questions"], { text: "Did you go out last night? No, I didn't. I stayed at home.", tr: "Sei uscito ieri sera? No. Sono rimasto a casa.", why: "«didn't» [ˈdɪdnt]: la seconda d quasi scompare." }),
+            ],
+          },
+          {
+            id: "test",
+            kind: "unit_test",
+            title: T("Verifica: il past simple"),
+            objectives: [T("Dimostrare di saper usare il past simple regolare e irregolare, con domande e negazioni")],
+            estimatedMinutes: 12,
+            exercises: [
+              cloze("t-was", "grammar", ["en.past-simple"], { text: "The film ___ really good.", answers: ["was"], tr: "Il film era davvero bello.", why: "it → was." }),
+              cloze("t-tried", "grammar", ["en.past-simple.spelling"], { text: "I ___ to call you, but you didn't answer. (try)", answers: ["tried"], tr: "Ho provato a chiamarti, ma non hai risposto.", why: "try → tried." }),
+              cloze("t-came", "grammar", ["en.past-simple.irregular"], { text: "My parents ___ to visit me last month. (come)", answers: ["came"], tr: "I miei genitori sono venuti a trovarmi il mese scorso.", why: "come → came." }),
+              cloze("t-didnt-buy", "grammar", ["en.past-simple.questions"], { text: "We didn't ___ the tickets online. (buy)", answers: ["buy"], tr: "Non abbiamo comprato i biglietti online.", why: "didn't + forma base." }),
+              cloze("t-did-she", "grammar", ["en.past-simple.questions"], { text: "What time ___ she get up this morning?", answers: ["did"], tr: "A che ora si è alzata stamattina?", why: "Domanda al passato: did." }),
+              choice("t-were", "grammar", ["en.past-simple"], { q: "___ your parents at the wedding?", options: ["Were", "Did", "Was"], why: "Con be: Were + soggetto plurale." }),
+              choice("t-pron", "vocabulary", ["en.past-simple.pronunciation"], { q: "Quante sillabe ha «stopped»?", native: true, nativeOptions: true, options: ["Una", "Due", "Tre"], why: "stopped [stɒpt]: -ed si pronuncia /t/, nessuna sillaba in più." }),
+              translate("t-ago", "writing", ["en.past-simple", "en.past-simple.irregular"], {
+                src: "Ho visto questo film tre anni fa.",
+                answers: ["I saw this film three years ago.", "I saw this movie three years ago.", "Three years ago I saw this film.", "Three years ago I saw this movie."],
+                why: "ago → past simple; see → saw.",
+                errors: [["I have seen this film three years ago.", "grammar", "Con ago si usa il past simple: «I saw»."], ["I saw this film three years before.", "lexical", "«fa» = ago: «three years ago»."]],
+              }),
+              choice("t-listen", "listening", ["en.past-simple"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Ascolta e rispondi.",
+                audio: "I started my new job on Monday. The first day was difficult because I didn't know anyone, but my colleagues were really friendly and we had lunch together.",
+                q: "🔊 Perché il primo giorno è stato difficile?",
+                options: ["Non conosceva nessuno", "I colleghi erano antipatici", "Non ha pranzato"],
+                why: "«because I didn't know anyone».",
+              }),
+              speak("t-speak", ["en.past-simple.irregular"], { text: "Last summer we went to Scotland and took lots of photos.", tr: "L'estate scorsa siamo andati in Scozia e abbiamo fatto tante foto.", why: "«took» [tʊk], vocale breve." }),
+            ],
+          },
+        ],
+      },
+    ],
+  },
+];
+
 export const english: CourseDef = {
   code: "en",
   name: T("Inglese"),
@@ -1558,7 +1781,7 @@ export const english: CourseDef = {
     registers: [T("formale / informale (lessico, contrazioni)"), T("inglese britannico / americano")],
     resourceLevel: "high",
   },
-  levels: buildLevels({ A0: enA0, A1: enA1 }),
+  levels: buildLevels({ A0: enA0, A1: enA1, A2: enA2 }),
   placement: enPlacement,
   readings: [...enReadings, ...enLibrary],
   listenings: enListenings,

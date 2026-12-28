@@ -3,6 +3,7 @@ import { T } from "../../dsl";
 import { buildLevels } from "../../cefr";
 import { deA0 } from "./a0";
 import { deA1 } from "./a1";
+import { deA2 } from "./a2";
 import { dePlacement } from "./placement";
 import { deTopics } from "./topics";
 import { deReadings } from "./readings";
@@ -40,7 +41,7 @@ export const german: CourseDef = {
     registers: [T("du (informale) / Sie (formale)"), T("ihr (voi informale)"), T("Hochdeutsch e varietà regionali (austriaco, svizzero)")],
     resourceLevel: "high",
   },
-  levels: buildLevels({ A0: deA0, A1: deA1 }),
+  levels: buildLevels({ A0: deA0, A1: deA1, A2: deA2 }),
   placement: dePlacement,
   readings: [...deReadings, ...deLibrary],
   listenings: deListenings,

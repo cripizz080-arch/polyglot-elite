@@ -3,6 +3,7 @@ import { T } from "../../dsl";
 import { buildLevels } from "../../cefr";
 import { ruA0 } from "./a0";
 import { ruA1 } from "./a1";
+import { ruA2 } from "./a2";
 import { ruPlacement } from "./placement";
 import { ruTopics } from "./topics";
 import { ruReadings } from "./readings";
@@ -52,7 +53,7 @@ export const russian: CourseDef = {
       "Il riconoscimento vocale del browser per il russo funziona bene su Chrome/Edge; su altri browser può non essere disponibile. La valutazione della pronuncia si basa sulla trascrizione: misura l'intelligibilità, non l'accuratezza fonetica fine (es. palatalizzazione).",
     ),
   },
-  levels: buildLevels({ A0: ruA0, A1: ruA1 }),
+  levels: buildLevels({ A0: ruA0, A1: ruA1, A2: ruA2 }),
   placement: ruPlacement,
   readings: [...ruReadings, ...ruLibrary],
   listenings: ruListenings,

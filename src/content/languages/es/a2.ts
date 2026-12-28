@@ -1,0 +1,240 @@
+/** Español A2 — pretérito perfecto (haber + participio, participios irregulares) y pretérito indefinido (regular, ser/ir, tener, hacer, estar); contraste España / América. */
+import type { ModuleDef } from "../../types";
+import { T, choice, cloze, translate, order, match, speak, vocab } from "../../dsl";
+
+export const esA2: ModuleDef[] = [
+  {
+    id: "a2-contar",
+    title: T("Raccontare il passato"),
+    description: T("I due passati più usati dello spagnolo: il pretérito perfecto e il pretérito indefinido, e quando scegliere l'uno o l'altro."),
+    units: [
+      {
+        id: "u10-pasado",
+        title: T("He comido o comí? I due passati"),
+        goal: T("Formare il pretérito perfecto e il pretérito indefinido, compresi i participi e i passati irregolari più frequenti, e scegliere tra i due secondo il tempo di riferimento e la varietà di spagnolo."),
+        lessons: [
+          {
+            id: "l1-perfecto",
+            title: T("Hoy he comido paella: il pretérito perfecto"),
+            objectives: [T("Coniugare haber e formare il participio (-ado, -ido)"), T("Usare i participi irregolari: hecho, dicho, visto, escrito, puesto, vuelto, abierto"), T("Usare il perfecto con hoy, esta semana, ya, todavía no, alguna vez")],
+            estimatedMinutes: 20,
+            explanation: [
+              {
+                type: "paragraph",
+                text: T(
+                  "Il pretérito perfecto corrisponde nella forma al passato prossimo: «he comido» = ho mangiato. Ma ha due differenze importanti per un italiano: l'ausiliare è sempre haber, anche con i verbi di movimento («he ido», mai «soy ido»), e il participio non si accorda mai («María ha llegado», non «llegada»).",
+                ),
+              },
+              {
+                type: "table",
+                caption: T("haber + participio"),
+                headers: [T("Persona"), T("haber"), T("Esempio")],
+                rows: [
+                  ["yo", "he", "he hablado"],
+                  ["tú", "has", "has comido"],
+                  ["él / ella / usted", "ha", "ha vivido"],
+                  ["nosotros", "hemos", "hemos viajado"],
+                  ["vosotros", "habéis", "habéis salido"],
+                  ["ellos / ustedes", "han", "han vuelto"],
+                ],
+                speakColumns: [1, 2],
+              },
+              {
+                type: "rule",
+                title: T("Il participio"),
+                text: T(
+                  "-ar → -ado (hablar → hablado); -er e -ir → -ido (comer → comido, vivir → vivido). Irregolari frequenti: hacer → hecho, decir → dicho, ver → visto, escribir → escrito, poner → puesto, volver → vuelto, abrir → abierto, romper → roto, morir → muerto. Attenzione: «visto» e «scritto/escrito» somigliano all'italiano, ma «fatto» è «hecho» e «detto» è «dicho».",
+                ),
+              },
+              {
+                type: "rule",
+                title: T("Quando si usa (in Spagna)"),
+                text: T(
+                  "Nella Spagna centro-settentrionale il perfecto si usa per azioni avvenute in un periodo che non è ancora finito: hoy, esta mañana, esta semana, este año; per esperienze senza data: «¿Has estado alguna vez en México?»; e con ya / todavía no: «Ya he terminado», «Todavía no he comido». Nulla si mette tra haber e participio: «Ya lo he visto», non «he ya visto».",
+                ),
+              },
+              {
+                type: "examples",
+                items: [
+                  { target: "¿Qué has hecho esta mañana? — He ido al banco y he escrito unos correos.", translation: T("Che cosa hai fatto stamattina? — Sono andato in banca e ho scritto delle email.") },
+                  { target: "¿Has estado alguna vez en Argentina? — No, nunca he estado allí.", translation: T("Sei mai stato in Argentina? — No, non ci sono mai stato.") },
+                  { target: "Marta todavía no ha vuelto del trabajo.", translation: T("Marta non è ancora tornata dal lavoro.") },
+                ],
+              },
+              { type: "tip", text: T("«Ha llegado» vale per un uomo e per una donna: con haber il participio resta sempre in -o. L'accordo c'è solo quando il participio fa da aggettivo con estar: «La puerta está abierta».") },
+            ],
+            vocab: [
+              vocab("ya", "ya", "adverb", "già", { ant: ["todavía no"], notes: "Prima di haber: «Ya he comido»." }),
+              vocab("todavia-no", "todavía no", "phrase", "non ancora", { syn: ["aún no"] }),
+              vocab("alguna-vez", "alguna vez", "phrase", "qualche volta, mai (nelle domande)", { coll: ["¿Has … alguna vez?"] }),
+              vocab("nunca", "nunca", "adverb", "mai", { notes: "Prima del verbo senza no: «Nunca he estado». Dopo, con no: «No he estado nunca»." }),
+              vocab("hecho", "hecho", "verb", "fatto (participio di hacer)", {}),
+              vocab("dicho", "dicho", "verb", "detto (participio di decir)", {}),
+              vocab("visto", "visto", "verb", "visto (participio di ver)", {}),
+              vocab("vuelto", "vuelto", "verb", "tornato (participio di volver)", {}),
+            ],
+            generate: ["meaning_choice", "match"],
+            exercises: [
+              cloze("he-comido", "grammar", ["es.perfecto"], { text: "Hoy ___ comido en un restaurante japonés.", answers: ["he"], tr: "Oggi ho mangiato in un ristorante giapponese.", why: "yo → he.", errors: [["ha", "grammar", "Con yo: «he comido». «ha» è la terza persona."]] }),
+              cloze("hemos-ido", "grammar", ["es.perfecto"], { text: "Esta semana ___ ido dos veces al cine.", answers: ["hemos"], tr: "Questa settimana siamo andati due volte al cinema.", why: "Ausiliare sempre haber: hemos ido.", errors: [["somos", "grammar", "In spagnolo l'ausiliare è sempre haber, anche con ir: «hemos ido»."]] }),
+              cloze("hecho", "grammar", ["es.participios"], { text: "¿Qué has ___ hoy? (hacer)", answers: ["hecho"], tr: "Che cosa hai fatto oggi?", why: "Participio irregolare: hecho.", errors: [["hacido", "morphology", "hacer ha un participio irregolare: «hecho»."], ["fecho", "spelling", "Il participio di hacer è «hecho», con h."]] }),
+              cloze("escrito", "grammar", ["es.participios"], { text: "Todavía no he ___ el informe. (escribir)", answers: ["escrito"], tr: "Non ho ancora scritto la relazione.", why: "escribir → escrito.", errors: [["escribido", "morphology", "escribir ha il participio irregolare «escrito»."]] }),
+              cloze("vuelto", "grammar", ["es.participios"], { text: "Pedro ya ha ___ de vacaciones. (volver)", answers: ["vuelto"], tr: "Pedro è già tornato dalle vacanze.", why: "volver → vuelto.", errors: [["volvido", "morphology", "volver ha il participio irregolare «vuelto»."]] }),
+              cloze("ha-llegado", "grammar", ["es.perfecto"], { text: "Mi hermana ha ___ esta mañana. (llegar)", answers: ["llegado"], tr: "Mia sorella è arrivata stamattina.", why: "Con haber il participio non si accorda: llegado.", errors: [["llegada", "grammar", "Con haber il participio resta invariato: «ha llegado»."]] }),
+              choice("ya-posicion", "grammar", ["es.perfecto"], { q: "Quale frase è corretta?", native: true, options: ["Ya lo he visto.", "Lo he ya visto.", "He lo ya visto."], why: "Niente tra haber e participio; il pronome va prima di haber.", wrong: { 1: ["syntax", "Tra haber e participio non si mette nulla: «Ya lo he visto»."], 2: ["syntax", "Il pronome va prima del verbo coniugato: «lo he visto»."] } }),
+              match("participios", ["es.participios"], [["decir", "dicho"], ["poner", "puesto"], ["abrir", "abierto"], ["romper", "roto"], ["ver", "visto"]], "Participi irregolari frequenti: si imparano a memoria."),
+              order("alguna-vez", ["es.perfecto"], { tokens: ["¿Has", "estado", "alguna", "vez", "en", "Cuba?"], distractors: ["eres"], tr: "Sei mai stato a Cuba?", why: "Esperienza senza data: perfecto con alguna vez." }),
+              translate("todavia-no", "writing", ["es.perfecto", "es.participios"], {
+                src: "Non ho ancora fatto i compiti.",
+                answers: ["Todavía no he hecho los deberes.", "Aún no he hecho los deberes.", "No he hecho los deberes todavía.", "No he hecho los deberes aún.", "Todavía no he hecho la tarea.", "Aún no he hecho la tarea.", "No he hecho la tarea todavía."],
+                why: "todavía no + perfecto; hacer → hecho. «los deberes» (Spagna), «la tarea» (America).",
+                errors: [["Todavía no he hacido los deberes.", "morphology", "Il participio di hacer è «hecho»."], ["Todavía no soy hecho los deberes.", "grammar", "L'ausiliare è haber: «he hecho»."]],
+              }),
+              choice("listen-hoy", "listening", ["es.perfecto"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Ascolta e rispondi.",
+                audio: "¡Qué día! Esta mañana me he levantado tarde, he perdido el autobús y he llegado a la oficina a las diez. Y encima he olvidado el móvil en casa.",
+                q: "🔊 Che cosa ha dimenticato?",
+                options: ["Il cellulare", "Le chiavi", "Il portafoglio"],
+                why: "«he olvidado el móvil en casa».",
+              }),
+              speak("speak-perfecto", ["es.perfecto"], { text: "¿Has estado alguna vez en España? Sí, he estado dos veces.", tr: "Sei mai stato in Spagna? Sì, ci sono stato due volte.", why: "La h di «has», «he» non si pronuncia." }),
+            ],
+          },
+          {
+            id: "l2-indefinido",
+            title: T("Ayer fui al cine: il pretérito indefinido"),
+            objectives: [T("Coniugare l'indefinido regolare con gli accenti corretti"), T("Usare gli irregolari ser / ir, tener, estar, hacer"), T("Scegliere tra perfecto e indefinido")],
+            estimatedMinutes: 22,
+            explanation: [
+              {
+                type: "paragraph",
+                text: T(
+                  "L'indefinido racconta azioni concluse in un periodo di tempo finito: ayer, el lunes pasado, en 2019, hace dos años. In italiano corrisponde al passato prossimo del parlato («ieri sono andato») o al passato remoto dello scritto. È il tempo della narrazione.",
+                ),
+              },
+              {
+                type: "table",
+                caption: T("Indefinido regolare"),
+                headers: [T("Persona"), T("hablar"), T("comer / vivir")],
+                rows: [
+                  ["yo", "hablé", "comí / viví"],
+                  ["tú", "hablaste", "comiste / viviste"],
+                  ["él / ella / usted", "habló", "comió / vivió"],
+                  ["nosotros", "hablamos", "comimos / vivimos"],
+                  ["vosotros", "hablasteis", "comisteis / vivisteis"],
+                  ["ellos / ustedes", "hablaron", "comieron / vivieron"],
+                ],
+                speakColumns: [1, 2],
+              },
+              {
+                type: "rule",
+                title: T("L'accento che cambia il tempo"),
+                text: T("La tilde distingue tempi diversi: «hablo» (io parlo, presente) / «habló» (lui parlò, indefinido). Le forme yo ed él dei regolari hanno sempre l'accento sull'ultima sillaba. Con «nosotros» le forme in -ar e -ir sono uguali al presente: «hablamos» si capisce dal contesto (ayer hablamos)."),
+              },
+              {
+                type: "table",
+                caption: T("Irregolari frequenti"),
+                headers: [T("Verbo"), T("yo"), T("él / ella"), T("ellos")],
+                rows: [
+                  ["ser / ir", "fui", "fue", "fueron"],
+                  ["tener", "tuve", "tuvo", "tuvieron"],
+                  ["estar", "estuve", "estuvo", "estuvieron"],
+                  ["hacer", "hice", "hizo", "hicieron"],
+                ],
+                speakColumns: [1, 2, 3],
+              },
+              {
+                type: "rule",
+                title: T("Perfecto o indefinido?"),
+                text: T(
+                  "In Spagna: periodo non finito (hoy, esta semana) → perfecto; periodo finito (ayer, el año pasado) → indefinido. «Hoy he comido paella» / «Ayer comí paella». In gran parte dell'America Latina e in Canarie si usa l'indefinido anche per oggi: «Hoy comí paella», «¿Ya comiste?». Entrambi sono corretti: scegli una varietà e sii coerente.",
+                ),
+              },
+              {
+                type: "examples",
+                items: [
+                  { target: "El verano pasado fuimos a Perú y estuvimos tres semanas allí.", translation: T("L'estate scorsa siamo andati in Perù e ci siamo stati tre settimane.") },
+                  { target: "Ayer tuve un examen y por la noche hice una fiesta con mis amigos.", translation: T("Ieri ho avuto un esame e la sera ho fatto una festa con i miei amici.") },
+                  { target: "Cervantes nació en 1547 y murió en 1616.", translation: T("Cervantes nacque nel 1547 e morì nel 1616.") },
+                ],
+              },
+              { type: "tip", text: T("ser e ir hanno lo stesso indefinido: «fue» può essere «fu / è stato» o «andò / è andato». Il contesto chiarisce: «Fue a Madrid» (andò), «Fue un viaje largo» (fu).") },
+            ],
+            vocab: [
+              vocab("ayer", "ayer", "adverb", "ieri", { coll: ["ayer por la mañana", "ayer por la noche"] }),
+              vocab("anoche", "anoche", "adverb", "ieri sera, stanotte", {}),
+              vocab("el-ano-pasado", "el año pasado", "phrase", "l'anno scorso", { notes: "Anche: el mes pasado, la semana pasada, el lunes pasado." }),
+              vocab("hace-anos", "hace … años", "phrase", "… anni fa", { notes: "hace + quantità di tempo: hace dos días, hace un mes." }),
+              vocab("fui", "fui", "verb", "fui, andai (indefinido di ser e ir)", { forms: [["él", "fue"], ["ellos", "fueron"]] }),
+              vocab("tuve", "tuve", "verb", "ebbi (indefinido di tener)", { forms: [["él", "tuvo"]] }),
+              vocab("hice", "hice", "verb", "feci (indefinido di hacer)", { forms: [["él", "hizo"]] }),
+              vocab("nacer", "nacer", "verb", "nascere", { forms: [["él (indefinido)", "nació"]] }),
+            ],
+            generate: ["meaning_choice", "match", "produce"],
+            exercises: [
+              cloze("hable", "grammar", ["es.preterito-indefinido"], { text: "Ayer ___ con mi madre por teléfono. (hablar, yo)", answers: ["hablé"], tr: "Ieri ho parlato con mia madre al telefono.", why: "Indefinido, yo: hablé con l'accento.", errors: [["hable", "accent", "Senza accento è un'altra forma. Indefinido, yo: «hablé»."], ["hablo", "grammar", "«hablo» è il presente. Con ayer: «hablé»."]] }),
+              cloze("comio", "grammar", ["es.preterito-indefinido"], { text: "Anoche Luis ___ demasiado. (comer)", answers: ["comió"], tr: "Ieri sera Luis ha mangiato troppo.", why: "-er, él: comió.", errors: [["comio", "accent", "Indefinido, él: «comió», con l'accento."]] }),
+              cloze("fuimos", "grammar", ["es.indefinido.irregulares"], { text: "El año pasado ___ a Chile. (ir, nosotros)", answers: ["fuimos"], tr: "L'anno scorso siamo andati in Cile.", why: "ir → fuimos.", errors: [["íbamos", "grammar", "«íbamos» è l'imperfetto. Un viaggio concluso l'anno scorso: «fuimos»."]] }),
+              cloze("tuve", "grammar", ["es.indefinido.irregulares"], { text: "El lunes ___ un examen muy difícil. (tener, yo)", answers: ["tuve"], tr: "Lunedì ho avuto un esame molto difficile.", why: "tener → tuve.", errors: [["tení", "morphology", "tener è irregolare: «tuve»."]] }),
+              cloze("hizo", "grammar", ["es.indefinido.irregulares"], { text: "¿Qué ___ tu hermano el fin de semana? (hacer)", answers: ["hizo"], tr: "Che cosa ha fatto tuo fratello nel fine settimana?", why: "hacer, él: hizo (la c diventa z).", errors: [["hició", "morphology", "hacer è irregolare: «hizo»."], ["hico", "spelling", "Davanti a o la c diventa z: «hizo»."]] }),
+              choice("perf-indef-1", "grammar", ["es.perfecto", "es.preterito-indefinido"], { q: "(Spagna) Esta mañana ___ un café con Ana.", options: ["he tomado", "tomé", "tomaba"], why: "Periodo non finito (esta mañana): perfecto in Spagna." }),
+              choice("perf-indef-2", "grammar", ["es.perfecto", "es.preterito-indefinido"], { q: "En 2020 ___ a vivir a Sevilla.", options: ["me mudé", "me he mudado", "me mudo"], why: "Data precisa nel passato: indefinido.", wrong: { 1: ["grammar", "Con una data finita (en 2020) si usa l'indefinido: «me mudé»."] } }),
+              choice("hace", "vocabulary", ["es.preterito-indefinido"], { q: "«Due anni fa» si dice:", native: true, options: ["hace dos años", "dos años hace", "dos años fa"], why: "hace + quantità di tempo." }),
+              order("nacio", ["es.preterito-indefinido"], { tokens: ["Frida", "Kahlo", "nació", "en", "1907."], distractors: ["nacía"], tr: "Frida Kahlo nacque nel 1907.", why: "Fatto concluso con una data: indefinido." }),
+              translate("ayer-fui", "writing", ["es.preterito-indefinido", "es.indefinido.irregulares"], {
+                src: "Ieri sono andato al cinema con Laura.",
+                answers: ["Ayer fui al cine con Laura.", "Fui al cine con Laura ayer."],
+                why: "ayer → indefinido; ir → fui; a + el → al.",
+                errors: [["Ayer he ido al cine con Laura.", "grammar", "Con ayer (periodo finito) lo spagnolo usa l'indefinido: «fui»."], ["Ayer fue al cine con Laura.", "grammar", "«fue» è la terza persona. Io: «fui»."]],
+              }),
+              choice("listen-viaje", "listening", ["es.preterito-indefinido"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Ascolta e rispondi.",
+                audio: "En marzo fui a México por trabajo. Estuve una semana en la capital y el último día visité las pirámides de Teotihuacán. Hizo un calor increíble.",
+                q: "🔊 Quando ha visitato le piramidi?",
+                options: ["L'ultimo giorno", "Il primo giorno", "A metà settimana"],
+                why: "«el último día visité las pirámides».",
+              }),
+              speak("speak-indefinido", ["es.indefinido.irregulares"], { text: "El verano pasado fuimos a Perú y estuvimos tres semanas allí.", tr: "L'estate scorsa siamo andati in Perù e ci siamo stati tre settimane.", why: "«estuvimos»: accento su -vi-, es-tu-VI-mos." }),
+            ],
+          },
+          {
+            id: "test",
+            kind: "unit_test",
+            title: T("Verifica: i passati"),
+            objectives: [T("Dimostrare di saper formare e scegliere pretérito perfecto e indefinido")],
+            estimatedMinutes: 12,
+            exercises: [
+              cloze("t-has", "grammar", ["es.perfecto"], { text: "¿___ visto la última película de Almodóvar?", answers: ["Has"], tr: "Hai visto l'ultimo film di Almodóvar?", why: "tú → has." }),
+              cloze("t-dicho", "grammar", ["es.participios"], { text: "¿Qué te ha ___ el médico? (decir)", answers: ["dicho"], tr: "Che cosa ti ha detto il medico?", why: "decir → dicho." }),
+              cloze("t-abierto", "grammar", ["es.participios"], { text: "¿Quién ha ___ la ventana? (abrir)", answers: ["abierto"], tr: "Chi ha aperto la finestra?", why: "abrir → abierto." }),
+              cloze("t-vivieron", "grammar", ["es.preterito-indefinido"], { text: "Mis abuelos ___ en Cuba hasta 1960. (vivir)", answers: ["vivieron"], tr: "I miei nonni vissero a Cuba fino al 1960.", why: "-ir, ellos: vivieron." }),
+              cloze("t-estuve", "grammar", ["es.indefinido.irregulares"], { text: "Ayer ___ en casa todo el día. (estar, yo)", answers: ["estuve"], tr: "Ieri sono stato a casa tutto il giorno.", why: "estar → estuve." }),
+              choice("t-elegir", "grammar", ["es.perfecto", "es.preterito-indefinido"], { q: "(Spagna) El sábado pasado ___ una paella.", options: ["hicimos", "hemos hecho", "hacemos"], why: "Periodo finito: indefinido." }),
+              choice("t-fue", "grammar", ["es.indefinido.irregulares"], { q: "«Fue un viaje muy bonito.» Qui «fue» viene da:", native: true, nativeOptions: true, options: ["ser", "ir", "hacer"], why: "«Fue un viaje» = fu un viaggio: ser." }),
+              translate("t-nunca", "writing", ["es.perfecto"], {
+                src: "Non sono mai stato a Madrid.",
+                answers: ["Nunca he estado en Madrid.", "No he estado nunca en Madrid.", "No he estado en Madrid nunca.", "Nunca he ido a Madrid.", "No he ido nunca a Madrid."],
+                why: "Esperienza: perfecto; nunca prima del verbo, oppure no … nunca.",
+                errors: [["Nunca soy estado en Madrid.", "grammar", "L'ausiliare è haber: «he estado»."], ["No nunca he estado en Madrid.", "syntax", "Con nunca prima del verbo non serve no: «Nunca he estado»."]],
+              }),
+              choice("t-listen", "listening", ["es.preterito-indefinido"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Ascolta e rispondi.",
+                audio: "Conocí a mi mujer hace quince años en una fiesta en Valencia. Nos casamos tres años después y ahora tenemos dos hijas.",
+                q: "🔊 Quando si sono sposati?",
+                options: ["Dodici anni fa", "Quindici anni fa", "Tre anni fa"],
+                why: "Si sono conosciuti quindici anni fa e sposati tre anni dopo: dodici anni fa.",
+              }),
+              speak("t-speak", ["es.perfecto", "es.preterito-indefinido"], { text: "Hoy he trabajado mucho, pero ayer no hice nada.", tr: "Oggi ho lavorato molto, ma ieri non ho fatto niente.", why: "Due passati nella stessa frase: hoy → perfecto, ayer → indefinido." }),
+            ],
+          },
+        ],
+      },
+    ],
+  },
+];

@@ -3,6 +3,7 @@ import { T } from "../../dsl";
 import { buildLevels } from "../../cefr";
 import { esA0 } from "./a0";
 import { esA1 } from "./a1";
+import { esA2 } from "./a2";
 import { esPlacement } from "./placement";
 import { esTopics } from "./topics";
 import { esReadings } from "./readings";
@@ -37,7 +38,7 @@ export const spanish: CourseDef = {
     registers: [T("tú (informale) / usted (formale)"), T("vosotros (Spagna) / ustedes (America Latina)"), T("voseo rioplatense")],
     resourceLevel: "high",
   },
-  levels: buildLevels({ A0: esA0, A1: esA1 }),
+  levels: buildLevels({ A0: esA0, A1: esA1, A2: esA2 }),
   placement: esPlacement,
   readings: [...esReadings, ...esLibrary],
   listenings: esListenings,
