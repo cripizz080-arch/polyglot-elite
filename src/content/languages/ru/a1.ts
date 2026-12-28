@@ -1,6 +1,6 @@
-/** Русский A1 — кто/что, это, отрицание, род существительных; настоящее время (I и II спряжение, жить, любить), языки. */
+/** Русский A1 — кто/что, это, отрицание, род существительных; настоящее время (I и II спряжение, жить, любить), языки; притяжательные местоимения, множественное число, у меня есть / нет. */
 import type { ModuleDef } from "../../types";
-import { T, choice, cloze, translate, order, dictation, speak, vocab } from "../../dsl";
+import { T, choice, cloze, translate, order, match, dictation, speak, vocab } from "../../dsl";
 
 export const ruA1: ModuleDef[] = [
   {
@@ -379,6 +379,231 @@ export const ruA1: ModuleDef[] = [
                 why: "«Вечером смотрит футбол»: guarda il calcio (смотреть = guardare).",
               }),
               speak("t-speak", ["ru.yazyki", "ru.intonaciya.ik3"], { text: "Ты говоришь по-русски? Да, немного.", reading: "Ты говори́шь по-ру́сски? Да, немно́го.", tr: "Parli russo? Sì, un po'.", why: "Nella domanda la voce sale su «по-ру́сски»." }),
+            ],
+          },
+        ],
+      },
+      {
+        id: "u5-semya",
+        title: T("La mia famiglia: possessivi e «у меня есть»"),
+        goal: T("Presentare la famiglia con мой, твой, наш, ваш, его, её, их; formare il plurale dei nomi; dire che cosa si ha con «у меня есть» e che cosa non si ha con «у меня нет»."),
+        lessons: [
+          {
+            id: "l1-moy",
+            title: T("Мой брат, моя сестра: i possessivi e il plurale"),
+            objectives: [T("Accordare мой, твой, наш, ваш con il genere e il numero"), T("Usare его, её, их, che non cambiano"), T("Formare il plurale in -ы / -и e conoscere i plurali irregolari della famiglia")],
+            estimatedMinutes: 18,
+            explanation: [
+              {
+                type: "paragraph",
+                text: T(
+                  "In russo il possessivo concorda con la cosa posseduta, come in italiano, ma senza articolo: «мой брат» (mio fratello), «моя́ сестра́» (mia sorella). Il genere del nome si riconosce dalla desinenza, come hai visto nell'unità sul genere.",
+                ),
+              },
+              {
+                type: "table",
+                caption: T("Possessivi al nominativo"),
+                headers: [T("Possessore"), T("maschile"), T("femminile"), T("neutro"), T("plurale")],
+                rows: [
+                  ["я", "мой", "моя́", "моё", "мои́"],
+                  ["ты", "твой", "твоя́", "твоё", "твои́"],
+                  ["мы", "наш", "на́ша", "на́ше", "на́ши"],
+                  ["вы", "ваш", "ва́ша", "ва́ше", "ва́ши"],
+                ],
+                speakColumns: [1, 2, 3, 4],
+              },
+              {
+                type: "rule",
+                title: T("его, её, их non cambiano mai"),
+                text: T(
+                  "Per «di lui», «di lei» e «di loro» si usano его́, её, их, che restano sempre uguali: «его́ брат, его́ сестра́, его́ де́ти». Distinguono chi possiede, non che cosa: «её брат» = il fratello di lei. Attenzione alla lettura: его́ si pronuncia [jɪˈvo], con la г letta [v].",
+                ),
+              },
+              {
+                type: "rule",
+                title: T("Il plurale: -ы o -и"),
+                text: T(
+                  "Maschili in consonante dura e femminili in -а prendono -ы: студе́нт → студе́нты, ма́ма → ма́мы. Si scrive invece -и dopo г, к, х, ж, ш, щ, ч (regola ortografica) e al posto di -ь, -я, -й: кни́га → кни́ги, врач → врачи́, неде́ля → неде́ли. I neutri prendono -а / -я: окно́ → о́кна, мо́ре → моря́.",
+                ),
+              },
+              {
+                type: "table",
+                caption: T("Plurali irregolari da memorizzare"),
+                headers: [T("Singolare"), T("Plurale"), T("Italiano")],
+                rows: [
+                  ["брат", "бра́тья", "fratelli"],
+                  ["друг", "друзья́", "amici"],
+                  ["сестра́", "сёстры", "sorelle"],
+                  ["ребёнок", "де́ти", "bambini, figli"],
+                  ["сын", "сыновья́", "figli maschi"],
+                ],
+                speakColumns: [0, 1],
+              },
+              {
+                type: "examples",
+                items: [
+                  { target: "Э́то моя́ семья́: мои́ роди́тели, мой брат и моя́ сестра́.", translation: T("Questa è la mia famiglia: i miei genitori, mio fratello e mia sorella.") },
+                  { target: "Ле́на и её муж живу́т в Каза́ни. Их де́ти у́чатся в шко́ле.", translation: T("Lena e suo marito abitano a Kazan'. I loro figli vanno a scuola.") },
+                  { target: "Как зову́т ва́шу дочь? — На́шу дочь зову́т Ка́тя.", translation: T("Come si chiama vostra figlia? — Nostra figlia si chiama Katja.") },
+                ],
+              },
+              { type: "tip", text: T("Nell'ultimo esempio «ва́шу», «на́шу» hanno un'altra desinenza: con «как зову́т» la persona sta all'accusativo, come in «меня́ зову́т». Per ora impara la frase come un blocco.") },
+            ],
+            vocab: [
+              vocab("semya", "семья", "noun", "famiglia", { reading: "семья́", gender: "f" }),
+              vocab("brat", "брат", "noun", "fratello", { gender: "m", forms: [["plurale", "бра́тья"]] }),
+              vocab("roditeli", "родители", "noun", "genitori", { reading: "роди́тели", notes: "Si usa al plurale." }),
+              vocab("syn", "сын", "noun", "figlio", { gender: "m", forms: [["plurale", "сыновья́"]] }),
+              vocab("doch", "дочь", "noun", "figlia", { gender: "f", notes: "Femminile in -ь. Diminutivo affettuoso: до́чка." }),
+              vocab("deti", "дети", "noun", "bambini, figli", { reading: "де́ти", notes: "Plurale di ребёнок." }),
+              vocab("muzh", "муж", "noun", "marito", { gender: "m", forms: [["plurale", "мужья́"]] }),
+              vocab("zhena", "жена", "noun", "moglie", { reading: "жена́", gender: "f", forms: [["plurale", "жёны"]] }),
+              vocab("moy", "мой", "pronoun", "mio", { forms: [["f", "моя́"], ["n", "моё"], ["pl", "мои́"]] }),
+            ],
+            generate: ["meaning_choice", "match"],
+            exercises: [
+              cloze("moya-sestra", "grammar", ["ru.mestoimeniya.prityazhatelnye"], { text: "Это ___ сестра.", answers: ["моя"], tr: "Questa è mia sorella.", why: "сестра́ è femminile: моя́.", errors: [["мой", "grammar", "сестра è femminile (-а): «моя сестра»."], ["моё", "grammar", "«моё» è la forma neutra. Con un femminile: «моя»."]] }),
+              cloze("moyo-mesto", "grammar", ["ru.mestoimeniya.prityazhatelnye"], { text: "Где ___ место? — Вот твоё место.", answers: ["моё"], tr: "Dov'è il mio posto? — Ecco il tuo posto.", why: "ме́сто è neutro (-о): моё.", errors: [["мой", "grammar", "место è neutro: «моё»."]] }),
+              cloze("nashi-roditeli", "grammar", ["ru.mestoimeniya.prityazhatelnye"], { text: "___ родители живут в Москве. (мы)", answers: ["Наши"], tr: "I nostri genitori abitano a Mosca.", why: "родители è plurale: наши.", errors: [["Наш", "grammar", "Con un plurale il possessivo è «наши»."]] }),
+              cloze("eyo-brat", "grammar", ["ru.mestoimeniya.ego-eyo-ikh"], { text: "Это Ира и ___ брат.", answers: ["её", "ее"], tr: "Questa è Ira e suo fratello.", why: "Il possessore è Ira (lei): её, invariabile.", errors: [["его", "grammar", "«его» significa «di lui». Il possessore è Ira: «её»."], ["свой", "grammar", "Il riflessivo «свой» non si usa nel soggetto o dopo «это»: qui «её»."]] }),
+              choice("ikh-deti", "grammar", ["ru.mestoimeniya.ego-eyo-ikh"], { q: "Антон и Маша — муж и жена. ___ дети — Петя и Оля.", options: ["Их", "Ихи", "Ихние"], why: "их è invariabile: «их де́ти».", wrong: { 2: ["register", "«и́хние» esiste solo nel parlato popolare ed è considerato scorretto nella lingua standard: «их»."] } }),
+              cloze("knigi", "grammar", ["ru.mnozhestvennoe"], { text: "Это не мои ___. (книга)", answers: ["книги"], tr: "Questi non sono i miei libri.", why: "Dopo к si scrive -и: кни́ги.", errors: [["книгы", "spelling", "Dopo г, к, х, ж, ш, щ, ч non si scrive ы: «книги»."]] }),
+              cloze("studenty", "grammar", ["ru.mnozhestvennoe"], { text: "Мы ___. (студент)", answers: ["студенты"], tr: "Siamo studenti.", why: "Consonante dura: + -ы." }),
+              choice("bratya", "vocabulary", ["ru.mnozhestvennoe"], { q: "Il plurale di «брат» è:", native: true, options: ["братья", "браты", "брати"], why: "Plurale irregolare: бра́тья.", wrong: { 1: ["morphology", "«брат» ha un plurale irregolare: «братья»."] } }),
+              match("semya-match", ["ru.semya"], [["семья", "famiglia"], ["родители", "genitori"], ["сын", "figlio"], ["дочь", "figlia"], ["муж", "marito"], ["жена", "moglie"]], "I nomi della famiglia: дочь è femminile pur finendo in -ь."),
+              translate("eto-moi-deti", "writing", ["ru.mestoimeniya.prityazhatelnye", "ru.mnozhestvennoe"], {
+                src: "Questi sono i miei figli.",
+                answers: ["Это мои дети.", "Это мои дети"],
+                why: "дети è plurale: мои; «Это» resta invariato anche con un plurale.",
+                errors: [["Это мой дети.", "grammar", "дети è plurale: «мои дети»."], ["Эти мои дети.", "syntax", "Per presentare si usa «Это» invariabile: «Это мои дети»."]],
+              }),
+              choice("read-oleg", "reading", ["ru.mestoimeniya.ego-eyo-ikh", "ru.semya"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Leggi e rispondi.",
+                passage: "Меня зовут Олег. Это моя жена Наташа. Её сестра Света живёт в Новосибирске. Наши дети, Ваня и Аня, ещё в школе.",
+                q: "Chi è Sveta?",
+                options: ["La sorella di Nataša", "La figlia di Oleg", "La sorella di Oleg"],
+                why: "«Её сестра Света»: её rimanda a Nataša.",
+              }),
+              speak("speak-ego", ["ru.mestoimeniya.ego-eyo-ikh", "ru.fonetika.redukciya"], { text: "Это его брат, а это её сестра.", reading: "Э́то его́ брат, а э́то её сестра́.", tr: "Questo è suo fratello (di lui), e questa è sua sorella (di lei).", why: "его́ si legge [jɪˈvo]: la г suona [v] e la е si riduce." }),
+            ],
+          },
+          {
+            id: "l2-u-menya-est",
+            title: T("У меня есть брат, у меня нет сестры"),
+            objectives: [T("Esprimere il possesso con «у + pronome + есть»"), T("Negare il possesso con «нет» e il genitivo singolare"), T("Chiedere e rispondere sulla famiglia")],
+            estimatedMinutes: 18,
+            explanation: [
+              {
+                type: "paragraph",
+                text: T(
+                  "Il russo parlato non dice «io ho un fratello» con un verbo «avere»: dice letteralmente «presso di me c'è un fratello»: «У меня́ есть брат». La cosa posseduta è il soggetto della frase e sta al nominativo; il possessore sta dopo «у» in una forma speciale (il genitivo).",
+                ),
+              },
+              {
+                type: "table",
+                caption: T("у + pronome"),
+                headers: [T("Pronome"), T("«ho / hai…»"), T("Italiano")],
+                rows: [
+                  ["я", "у меня́ есть", "ho"],
+                  ["ты", "у тебя́ есть", "hai"],
+                  ["он", "у него́ есть", "ha (lui)"],
+                  ["она́", "у неё есть", "ha (lei)"],
+                  ["мы", "у нас есть", "abbiamo"],
+                  ["вы", "у вас есть", "avete / Lei ha"],
+                  ["они́", "у них есть", "hanno"],
+                ],
+                speakColumns: [1],
+              },
+              {
+                type: "rule",
+                title: T("Domanda e risposta"),
+                text: T("«У тебя́ есть брат?» — «Да, есть.» La domanda si fa solo con l'intonazione (IK-3, la voce sale su «есть»). Nella risposta breve basta «Да, есть». Dopo «у» i pronomi di terza persona prendono una н-: у него́, у неё, у них."),
+              },
+              {
+                type: "rule",
+                title: T("Non avere: нет + genitivo"),
+                text: T(
+                  "Per dire che non si ha qualcosa «есть» diventa «нет» e la cosa passa al genitivo: «У меня́ нет бра́та». Al singolare: maschili in consonante + -а (брат → бра́та, кот → кота́); femminili in -а → -ы (сестра́ → сестры́), ma -и dopo г, к, х, ж, ш, щ, ч (соба́ка → соба́ки); in -я e -ь → -и (дочь → до́чери è irregolare: impara «нет до́чери» come blocco).",
+                ),
+              },
+              {
+                type: "examples",
+                items: [
+                  { target: "У меня́ есть брат, но нет сестры́.", translation: T("Ho un fratello, ma non ho sorelle.") },
+                  { target: "У вас есть де́ти? — Да, у нас два сы́на.", translation: T("Avete figli? — Sì, abbiamo due figli.") },
+                  { target: "У неё нет соба́ки, у неё есть кот.", translation: T("Lei non ha un cane, ha un gatto.") },
+                ],
+              },
+              { type: "tip", text: T("Quando interessa una caratteristica e non l'esistenza, «есть» si omette: «У меня́ больша́я семья́» (ho una famiglia numerosa), «У него́ хоро́шая рабо́та».") },
+            ],
+            vocab: [
+              vocab("u-menya-est", "у меня есть", "phrase", "ho", { reading: "у меня́ есть", notes: "Letteralmente «presso di me c'è». Negativo: у меня́ нет + genitivo." }),
+              vocab("sobaka", "собака", "noun", "cane", { reading: "соба́ка", gender: "f", notes: "Femminile anche per il cane maschio." }),
+              vocab("babushka", "бабушка", "noun", "nonna", { reading: "ба́бушка", gender: "f" }),
+              vocab("dedushka", "дедушка", "noun", "nonno", { reading: "де́душка", gender: "m", notes: "Finisce in -а ma è maschile: «мой де́душка»." }),
+              vocab("no", "но", "conjunction", "ma", { notes: "Contrasto netto: «есть брат, но нет сестры́». Per un semplice confronto si usa «а»." }),
+              vocab("bolshoy", "большой", "adjective", "grande", { reading: "большо́й", forms: [["f", "больша́я"], ["n", "большо́е"], ["pl", "больши́е"]] }),
+            ],
+            generate: ["meaning_choice", "match", "produce"],
+            exercises: [
+              cloze("u-tebya", "grammar", ["ru.u-menya-est"], { text: "У ___ есть брат? (ты)", answers: ["тебя"], tr: "Hai un fratello?", why: "у + ты → у тебя́.", errors: [["ты", "grammar", "Dopo «у» il pronome cambia forma: «у тебя»."]] }),
+              cloze("u-nego", "grammar", ["ru.u-menya-est"], { text: "У ___ есть машина. (он)", answers: ["него"], tr: "Lui ha una macchina.", why: "Dopo «у» il pronome di terza persona prende н-: у него́.", errors: [["его", "grammar", "Dopo una preposizione si aggiunge н-: «у него»."]] }),
+              cloze("u-nas", "grammar", ["ru.u-menya-est"], { text: "У ___ большая семья. (мы)", answers: ["нас"], tr: "Abbiamo una famiglia numerosa.", why: "у + мы → у нас; «есть» si omette perché si descrive la famiglia." }),
+              cloze("net-brata", "grammar", ["ru.padezhi.roditelnyy.net"], { text: "У меня нет ___. (брат)", answers: ["брата"], tr: "Non ho fratelli.", why: "нет + genitivo: maschile in consonante + -а.", errors: [["брат", "grammar", "Dopo «нет» il nome va al genitivo: «брата»."]] }),
+              cloze("net-sestry", "grammar", ["ru.padezhi.roditelnyy.net"], { text: "У Ани нет ___. (сестра)", answers: ["сестры"], tr: "Anja non ha sorelle.", why: "Femminile in -а: genitivo -ы.", errors: [["сестра", "grammar", "Dopo «нет» serve il genitivo: «сестры»."], ["сестри", "spelling", "Dopo т (consonante dura) si scrive -ы: «сестры»."]] }),
+              cloze("net-sobaki", "grammar", ["ru.padezhi.roditelnyy.net", "ru.mnozhestvennoe"], { text: "У нас нет ___. (собака)", answers: ["собаки"], tr: "Non abbiamo un cane.", why: "Genitivo -ы, ma dopo к si scrive -и: соба́ки.", errors: [["собакы", "spelling", "Dopo к si scrive -и: «собаки»."]] }),
+              choice("da-est", "grammar", ["ru.u-menya-est"], { q: "У вас есть дети? — Да, ___.", options: ["есть", "имею", "у вас"], why: "La risposta breve ripete «есть».", wrong: { 1: ["naturalness", "«иметь» esiste, ma per il possesso nella lingua di tutti i giorni si usa «у меня есть»: risposta breve «Да, есть»."] } }),
+              order("est-no-net", ["ru.u-menya-est", "ru.padezhi.roditelnyy.net"], { tokens: ["У", "меня", "есть", "брат,", "но", "нет", "сестры."], distractors: ["сестра."], tr: "Ho un fratello, ma non ho sorelle.", why: "есть + nominativo (брат); нет + genitivo (сестры́)." }),
+              translate("u-neyo-kot", "writing", ["ru.u-menya-est"], {
+                src: "Lei ha un gatto.",
+                answers: ["У неё есть кот.", "У нее есть кот.", "У неё есть кошка.", "У нее есть кошка."],
+                why: "у + она → у неё; il gatto è il soggetto, al nominativo.",
+                errors: [["Она есть кот.", "grammar", "Il possesso si esprime con «у неё есть»."], ["У её есть кот.", "grammar", "Dopo «у» si aggiunge н-: «у неё»."]],
+              }),
+              choice("listen-dima", "listening", ["ru.u-menya-est", "ru.semya"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Ascolta e rispondi.",
+                audio: "Привет! Я Дима. У меня есть старший брат, но нет сестры. А ещё у нас есть собака, её зовут Лайма.",
+                q: "🔊 Che cosa non ha Dima?",
+                options: ["Una sorella", "Un fratello", "Un cane"],
+                why: "«У меня есть старший брат, но нет сестры.»",
+              }),
+              speak("speak-u-vas", ["ru.u-menya-est", "ru.intonaciya.ik3"], { text: "У вас есть дети? Да, у нас есть сын.", reading: "У вас есть де́ти? Да, у нас есть сын.", tr: "Avete figli? Sì, abbiamo un figlio.", why: "Nella domanda la voce sale su «есть» (IK-3)." }),
+            ],
+          },
+          {
+            id: "test",
+            kind: "unit_test",
+            title: T("Verifica: la famiglia"),
+            objectives: [T("Dimostrare di saper usare possessivi, plurale, «у меня есть» e «у меня нет» parlando della famiglia")],
+            estimatedMinutes: 12,
+            exercises: [
+              cloze("t-moi", "grammar", ["ru.mestoimeniya.prityazhatelnye"], { text: "Это ___ друзья. (я)", answers: ["мои"], tr: "Questi sono i miei amici.", why: "друзья́ è plurale: мои́." }),
+              cloze("t-vasha", "grammar", ["ru.mestoimeniya.prityazhatelnye"], { text: "Это ___ дочь? (вы)", answers: ["ваша"], tr: "È vostra figlia?", why: "дочь è femminile: ва́ша.", errors: [["ваш", "grammar", "дочь è femminile, anche se finisce in -ь: «ваша»."]] }),
+              cloze("t-ego", "grammar", ["ru.mestoimeniya.ego-eyo-ikh"], { text: "Это Пётр и ___ жена.", answers: ["его"], tr: "Questo è Pëtr e sua moglie.", why: "Possessore maschile: его́, invariabile." }),
+              cloze("t-vrachi", "grammar", ["ru.mnozhestvennoe"], { text: "Мои родители — ___. (врач)", answers: ["врачи"], tr: "I miei genitori sono medici.", why: "Dopo ч si scrive -и: врачи́." }),
+              cloze("t-u-nikh", "grammar", ["ru.u-menya-est"], { text: "У ___ есть дача. (они)", answers: ["них"], tr: "Hanno una dacia.", why: "у + они → у них." }),
+              cloze("t-net-kota", "grammar", ["ru.padezhi.roditelnyy.net"], { text: "У меня нет ___. (кот)", answers: ["кота"], tr: "Non ho un gatto.", why: "нет + genitivo: кот → кота́." }),
+              choice("t-dedushka", "grammar", ["ru.rod.isklyucheniya", "ru.mestoimeniya.prityazhatelnye"], { q: "___ дедушка живёт в деревне.", options: ["Мой", "Моя", "Моё"], why: "де́душка finisce in -а ma è maschile: мой.", wrong: { 1: ["grammar", "Il genere dei nomi di persona segue il sesso: дедушка è maschile, «мой»."] } }),
+              translate("t-est-sestra", "writing", ["ru.u-menya-est"], {
+                src: "Hai una sorella?",
+                answers: ["У тебя есть сестра?", "У вас есть сестра?"],
+                why: "Possesso: у тебя́ есть + nominativo; domanda con la sola intonazione.",
+                errors: [["Ты есть сестра?", "grammar", "Il possesso si esprime con «у тебя есть»."]],
+              }),
+              choice("t-listen", "listening", ["ru.semya"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Ascolta e rispondi.",
+                audio: "Это фотография моей семьи. Вот мои родители, а это мой брат и его жена. Их сын — мой племянник Саша.",
+                q: "🔊 Chi è Saša?",
+                options: ["Il figlio del fratello", "Il fratello", "Il padre"],
+                why: "«Их сын — мой племянник Саша»: il figlio di suo fratello e di sua moglie.",
+              }),
+              speak("t-speak", ["ru.u-menya-est", "ru.padezhi.roditelnyy.net"], { text: "У меня есть сестра, но нет брата.", reading: "У меня́ есть сестра́, но нет бра́та.", tr: "Ho una sorella, ma non ho fratelli.", why: "сестра́ al nominativo dopo есть, бра́та al genitivo dopo нет." }),
             ],
           },
         ],

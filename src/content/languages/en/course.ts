@@ -1,4 +1,4 @@
-/** English course for Italian speakers — A0 foundations + A1 "to be", articles, present simple. */
+/** English course for Italian speakers — A0 foundations + A1 "to be", articles, present simple, family (possessives, 's, have got). */
 import type { CourseDef, ModuleDef } from "../../types";
 import { T, choice, cloze, translate, order, match, dictation, speak, vocab } from "../../dsl";
 import { buildLevels } from "../../cefr";
@@ -302,7 +302,7 @@ const enA1: ModuleDef[] = [
   {
     id: "a1-everyday",
     title: T("Io e il mio mondo"),
-    description: T("Il verbo «to be», articoli e plurali, il present simple per abitudini e routine."),
+    description: T("Il verbo «to be», articoli e plurali, il present simple per abitudini e routine, la famiglia."),
     units: [
       {
         id: "u3-to-be",
@@ -680,6 +680,217 @@ const enA1: ModuleDef[] = [
                 why: "«My mum teaches music». In albergo lavora il padre.",
               }),
               speak("t-speak", ["en.present-simple.questions"], { text: "Where does she live? She lives in Glasgow.", tr: "Dove abita? Abita a Glasgow.", why: "lives [lɪvz]: dopo un suono sonoro la -s si pronuncia [z]." }),
+            ],
+          },
+        ],
+      },
+      {
+        id: "u5-family",
+        title: T("La famiglia: possessivi, 's e have got"),
+        goal: T("Parlare della propria famiglia con gli aggettivi possessivi e il genitivo sassone; dire che cosa si ha con have got e have."),
+        lessons: [
+          {
+            id: "l1-possessives",
+            title: T("My, your, his, her… e il genitivo sassone"),
+            objectives: [T("Usare gli aggettivi possessivi senza articolo"), T("Scegliere tra his e her secondo il possessore"), T("Esprimere il possesso con 's e s'")],
+            estimatedMinutes: 16,
+            explanation: [
+              {
+                type: "table",
+                caption: T("Pronomi soggetto e aggettivi possessivi"),
+                headers: [T("Soggetto"), T("Possessivo"), T("Esempio")],
+                rows: [
+                  ["I", "my", "my brother"],
+                  ["you", "your", "your sister"],
+                  ["he", "his", "his wife"],
+                  ["she", "her", "her husband"],
+                  ["it", "its", "its name"],
+                  ["we", "our", "our parents"],
+                  ["they", "their", "their children"],
+                ],
+                speakColumns: [1, 2],
+              },
+              {
+                type: "rule",
+                title: T("Niente articolo, nessun accordo"),
+                text: T(
+                  "In italiano si dice «la mia casa», «i miei genitori». In inglese il possessivo sostituisce l'articolo e non cambia mai: «my house», «my parents», non «the my house» né «mys parents».",
+                ),
+              },
+              {
+                type: "rule",
+                title: T("his o her? Conta chi possiede"),
+                text: T(
+                  "«Suo» italiano concorda con la cosa posseduta; l'inglese guarda al possessore: «Marco and his sister» (la sorella di lui), «Anna and her brother» (il fratello di lei). Per animali e cose: its. Attenzione a its (possessivo) e it's (= it is).",
+                ),
+              },
+              {
+                type: "rule",
+                title: T("Il genitivo sassone: 's"),
+                text: T(
+                  "Per dire «di» con persone e animali si mette 's dopo il possessore e si toglie l'articolo davanti alla cosa: «Anna's brother» (il fratello di Anna), «my mother's car». Con un plurale in -s basta l'apostrofo: «my parents' house» (la casa dei miei genitori). Con i plurali irregolari si torna a 's: «the children's room».",
+                ),
+              },
+              {
+                type: "examples",
+                items: [
+                  { target: "This is my family: my parents, my brother Luke and his wife.", translation: T("Questa è la mia famiglia: i miei genitori, mio fratello Luke e sua moglie.") },
+                  { target: "Emma's husband is Irish. Their children speak English and Italian.", translation: T("Il marito di Emma è irlandese. I loro figli parlano inglese e italiano.") },
+                  { target: "We usually spend Christmas at my grandparents' house.", translation: T("Di solito passiamo il Natale a casa dei miei nonni.") },
+                ],
+              },
+              { type: "tip", text: T("In «Anna's» la 's si pronuncia [z]; dopo un suono sibilante (James, Alice) diventa [ɪz]: «James's» [ˈdʒeɪmzɪz], come la -es di watches.") },
+            ],
+            vocab: [
+              vocab("family", "family", "noun", "famiglia", { forms: [["plurale", "families"]] }),
+              vocab("parents", "parents", "noun", "genitori", { notes: "Falso amico: «parents» non sono i parenti, che sono «relatives»." }),
+              vocab("brother", "brother", "noun", "fratello", { ipa: "/ˈbrʌðə/" }),
+              vocab("sister", "sister", "noun", "sorella", {}),
+              vocab("husband", "husband", "noun", "marito", { ant: ["wife"] }),
+              vocab("wife", "wife", "noun", "moglie", { forms: [["plurale", "wives"]] }),
+              vocab("children", "children", "noun", "bambini, figli", { ipa: "/ˈtʃɪldrən/", notes: "Plurale irregolare di child." }),
+              vocab("grandparents", "grandparents", "noun", "nonni", { notes: "grandfather / grandmother; nel parlato grandad / grandma." }),
+            ],
+            generate: ["meaning_choice", "match"],
+            exercises: [
+              cloze("her-brother", "grammar", ["en.possessives"], { text: "Anna lives with ___ brother. (she)", answers: ["her"], tr: "Anna abita con suo fratello.", why: "Il possessore è Anna: her.", errors: [["his", "grammar", "«his» vale per un possessore maschile. Anna → «her brother»."], ["she", "grammar", "Serve l'aggettivo possessivo, non il pronome soggetto: «her»."]] }),
+              cloze("his-wife", "grammar", ["en.possessives"], { text: "Mr Brown and ___ wife are on holiday.", answers: ["his"], tr: "Il signor Brown e sua moglie sono in vacanza.", why: "Possessore maschile: his.", errors: [["her", "grammar", "Il possessore è Mr Brown: «his wife». L'inglese guarda chi possiede, non la cosa posseduta."]] }),
+              cloze("their-children", "grammar", ["en.possessives"], { text: "Tom and Sue love ___ children.", answers: ["their"], tr: "Tom e Sue adorano i loro figli.", why: "Possessore plurale: their.", errors: [["there", "spelling", "«there» significa «là». Il possessivo è «their»."], ["they're", "spelling", "«they're» = they are. Il possessivo è «their»."]] }),
+              cloze("its-name", "grammar", ["en.possessives"], { text: "We've got a dog. ___ name is Max.", answers: ["Its"], tr: "Abbiamo un cane. Si chiama Max.", why: "Possessivo per animali e cose: its, senza apostrofo.", errors: [["It's", "spelling", "«It's» = it is. Il possessivo non ha apostrofo: «Its name»."]] }),
+              choice("no-article", "grammar", ["en.possessives"], { q: "Quale frase è corretta?", native: true, options: ["My parents live in York.", "The my parents live in York.", "Mys parents live in York."], why: "Il possessivo sostituisce l'articolo e non si accorda.", wrong: { 1: ["grammar", "In inglese non si mette l'articolo davanti al possessivo: «My parents»."], 2: ["morphology", "Il possessivo è invariabile: «my parents»."] } }),
+              cloze("annas-car", "grammar", ["en.possessive-s"], { text: "This is ___ car. (Anna)", answers: ["Anna's"], tr: "Questa è la macchina di Anna.", why: "Possessore + 's, senza articolo davanti a car.", errors: [["Annas", "punctuation", "Il genitivo sassone vuole l'apostrofo: «Anna's»."]] }),
+              choice("parents-apostrophe", "grammar", ["en.possessive-s"], { q: "«La casa dei miei genitori» si scrive:", native: true, options: ["my parents' house", "my parent's house", "the house of my parents's"], why: "parents è un plurale in -s: basta l'apostrofo dopo la s.", wrong: { 1: ["punctuation", "«my parent's house» è la casa di un solo genitore. Per i genitori: «my parents' house»."] } }),
+              order("sisters-husband", ["en.possessive-s"], { tokens: ["My", "sister's", "husband", "is", "a", "doctor."], distractors: ["the"], tr: "Il marito di mia sorella è medico.", why: "Possessore + 's + cosa posseduta, senza «the»; con le professioni si usa «a»." }),
+              translate("brothers-name", "writing", ["en.possessive-s"], {
+                src: "Il nome di mio fratello è Paul.",
+                answers: ["My brother's name is Paul.", "My brother's name's Paul."],
+                why: "Genitivo sassone: my brother's name.",
+                errors: [["The name of my brother is Paul.", "naturalness", "È comprensibile, ma con le persone si usa il genitivo sassone: «My brother's name is Paul»."], ["My brother name is Paul.", "grammar", "Manca la 's: «My brother's name»."]],
+              }),
+              choice("read-family", "reading", ["en.possessives", "en.possessive-s"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Leggi e rispondi.",
+                passage: "My name's Chloe. My mum is a teacher and my dad works in a bank. My brother Sam is married. His wife's name is Priya, and their daughter is two.",
+                q: "Chi è Priya?",
+                options: ["La moglie di Sam", "La figlia di Sam", "La madre di Chloe"],
+                why: "«My brother Sam… His wife's name is Priya»: his rimanda a Sam.",
+              }),
+              speak("speak-family", ["en.possessives"], { text: "This is my sister and her husband.", tr: "Questa è mia sorella e suo marito.", why: "In «her husband» la h di her si sente appena nel parlato veloce: [ər ˈhʌzbənd]." }),
+            ],
+          },
+          {
+            id: "l2-have-got",
+            title: T("Have got e have: che cosa hai?"),
+            objectives: [T("Usare have got / has got in frasi affermative, negative e domande"), T("Confrontare have got (britannico, colloquiale) e have con do"), T("Chiedere quanti fratelli e figli ha una persona")],
+            estimatedMinutes: 16,
+            explanation: [
+              {
+                type: "paragraph",
+                text: T(
+                  "Per il possesso, le relazioni familiari e le caratteristiche fisiche l'inglese britannico parlato usa spesso have got: «I've got two sisters», «She's got blue eyes». Significa semplicemente «avere» al presente; «got» non indica il passato.",
+                ),
+              },
+              {
+                type: "table",
+                caption: T("have got — presente"),
+                headers: [T("Forma"), T("I / you / we / they"), T("he / she / it")],
+                rows: [
+                  ["affermativa", "I've got a brother.", "She's got a brother."],
+                  ["negativa", "I haven't got a car.", "He hasn't got a car."],
+                  ["domanda", "Have you got any children?", "Has she got any children?"],
+                  ["risposta breve", "Yes, I have. / No, I haven't.", "Yes, she has. / No, she hasn't."],
+                ],
+                speakColumns: [1, 2],
+              },
+              {
+                type: "rule",
+                title: T("have got o have?"),
+                text: T(
+                  "Lo stesso significato si esprime con have come verbo normale, con do / does per negazioni e domande: «Do you have any children? — Yes, I do.» È la forma usuale in inglese americano e va bene ovunque. Non mescolare le due costruzioni: «Have you got…?» oppure «Do you have…?», mai «Do you have got…?».",
+                ),
+              },
+              {
+                type: "rule",
+                title: T("any nelle domande e nelle negazioni"),
+                text: T("Con i plurali e i non numerabili, nelle domande e nelle negazioni si usa any: «Have you got any brothers or sisters?», «We haven't got any pets». Nella risposta affermativa si dice il numero: «Yes, I've got two brothers»."),
+              },
+              {
+                type: "examples",
+                items: [
+                  { target: "Have you got any brothers or sisters? — Yes, I've got one sister.", translation: T("Hai fratelli o sorelle? — Sì, ho una sorella.") },
+                  { target: "My grandad has got a garden, but he hasn't got a car.", translation: T("Mio nonno ha un giardino, ma non ha la macchina.") },
+                  { target: "Do they have any children? — No, they don't.", translation: T("Hanno figli? — No.") },
+                ],
+              },
+              { type: "tip", text: T("«She's got» = she has got; «She's» può anche significare she is. Il contesto lo chiarisce: «She's got a dog» / «She's a doctor».") },
+            ],
+            vocab: [
+              vocab("have-got", "have got", "verb", "avere (possesso, famiglia, aspetto)", { forms: [["he/she/it", "has got"], ["negativo", "haven't got / hasn't got"]], notes: "Soprattutto inglese britannico parlato." }),
+              vocab("any", "any", "pronoun", "qualche, nessuno (in domande e negazioni)", { notes: "«Have you got any children?» / «I haven't got any pets»." }),
+              vocab("pet", "pet", "noun", "animale domestico", {}),
+              vocab("only-child", "only child", "phrase", "figlio unico", { notes: "«I'm an only child.»" }),
+              vocab("married", "married", "adjective", "sposato", { ant: ["single"], coll: ["get married", "be married to someone"] }),
+              vocab("cousin", "cousin", "noun", "cugino, cugina", { ipa: "/ˈkʌzn/", notes: "Stessa parola per maschile e femminile." }),
+            ],
+            generate: ["meaning_choice", "match", "produce"],
+            exercises: [
+              cloze("ive-got", "grammar", ["en.have-got"], { text: "I ___ got two sisters.", answers: ["'ve", "have"], tr: "Ho due sorelle.", why: "I + have got (contratto: I've got).", errors: [["has", "grammar", "«has got» va con he / she / it. Con I: «I've got»."]] }),
+              cloze("hasnt-got", "grammar", ["en.have-got"], { text: "She ___ got a car.", answers: ["hasn't", "has not"], tr: "Non ha la macchina.", why: "she → hasn't got.", errors: [["haven't", "grammar", "Con she la negazione è «hasn't got»."], ["doesn't", "grammar", "Con «got» non si usa do: «She hasn't got a car» (oppure «She doesn't have a car»)."]] }),
+              cloze("has-he-got", "grammar", ["en.have-got"], { text: "___ he got any children?", answers: ["Has"], tr: "Ha figli?", why: "Domanda con have got: Has + he + got.", errors: [["Does", "grammar", "Con «got» la domanda si fa invertendo has: «Has he got…?». Con do: «Does he have…?»."], ["Have", "grammar", "Con he: «Has»."]] }),
+              cloze("do-you-have", "grammar", ["en.have-got", "en.present-simple.questions"], { text: "___ you have any pets?", answers: ["Do"], tr: "Hai animali domestici?", why: "have come verbo normale: domanda con Do.", errors: [["Have", "grammar", "Senza «got» la domanda vuole l'ausiliare: «Do you have…?»."]] }),
+              choice("short-answer", "grammar", ["en.have-got"], { q: "Have you got a garden? — Yes, I ___.", options: ["have", "got", "do"], why: "Risposta breve a «Have you got…?»: Yes, I have.", wrong: { 1: ["grammar", "Nella risposta breve si ripete l'ausiliare «have», non «got»."], 2: ["grammar", "«do» risponde a «Do you have…?». Qui: «Yes, I have»."] } }),
+              choice("no-mix", "grammar", ["en.have-got"], { q: "Quale domanda è sbagliata?", native: true, options: ["Do you have got a brother?", "Have you got a brother?", "Do you have a brother?"], answer: 0, why: "Non si mescolano «do» e «got»." }),
+              cloze("any", "grammar", ["en.any"], { text: "We haven't got ___ pets.", answers: ["any"], tr: "Non abbiamo animali domestici.", why: "Negazione con un plurale: any.", errors: [["some", "grammar", "Nelle frasi negative si usa «any»."], ["no", "grammar", "«haven't got» è già negativo: con «no» la frase avrebbe due negazioni. «We haven't got any pets» oppure «We've got no pets»."]] }),
+              order("any-brothers", ["en.have-got", "en.any"], { tokens: ["Have", "you", "got", "any", "brothers", "or", "sisters?"], distractors: ["Do"], tr: "Hai fratelli o sorelle?", why: "Domanda: Have + soggetto + got; any con il plurale." }),
+              translate("only-child", "writing", ["en.have-got", "en.any"], {
+                src: "Non ho fratelli: sono figlio unico.",
+                answers: ["I haven't got any brothers or sisters. I'm an only child.", "I don't have any brothers or sisters. I'm an only child.", "I haven't got any brothers or sisters: I'm an only child.", "I don't have any brothers or sisters: I'm an only child."],
+                why: "haven't got any / don't have any + plurale; «an only child».",
+                errors: [["I haven't got brothers or sisters. I'm only child.", "grammar", "Serve «any» nella negazione e l'articolo: «an only child»."]],
+              }),
+              choice("listen-uncle", "listening", ["en.have-got", "en.family"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Ascolta e rispondi.",
+                audio: "My uncle Dave has got three children, so I've got lots of cousins. But my aunt Rose hasn't got any children. She's got two cats.",
+                q: "🔊 Quale frase è vera?",
+                options: ["La zia Rose non ha figli", "Lo zio Dave non ha figli", "Chi parla non ha cugini"],
+                why: "«My aunt Rose hasn't got any children. She's got two cats.»",
+              }),
+              speak("speak-have-got", ["en.have-got"], { text: "Have you got any brothers or sisters? Yes, I've got one brother.", tr: "Hai fratelli o sorelle? Sì, ho un fratello.", why: "«I've got» [aɪv ɡɒt]: la v della contrazione si sente." }),
+            ],
+          },
+          {
+            id: "test",
+            kind: "unit_test",
+            title: T("Verifica: la famiglia"),
+            objectives: [T("Dimostrare di saper usare possessivi, genitivo sassone e have got parlando della famiglia")],
+            estimatedMinutes: 12,
+            exercises: [
+              cloze("t-our", "grammar", ["en.possessives"], { text: "We love ___ new flat. (we)", answers: ["our"], tr: "Adoriamo il nostro nuovo appartamento.", why: "we → our." }),
+              cloze("t-his", "grammar", ["en.possessives"], { text: "David is with ___ mother.", answers: ["his"], tr: "David è con sua madre.", why: "Possessore maschile → his, anche se la madre è una donna.", errors: [["her", "grammar", "Il possessore è David: «his mother»."]] }),
+              cloze("t-their", "grammar", ["en.possessives"], { text: "The Smiths live next door. ___ son is my friend.", answers: ["Their"], tr: "Gli Smith abitano nella casa accanto. Il loro figlio è mio amico.", why: "Possessore plurale: their." }),
+              cloze("t-childrens", "grammar", ["en.possessive-s"], { text: "The ___ room is upstairs. (children)", answers: ["children's"], tr: "La stanza dei bambini è di sopra.", why: "Plurale irregolare senza -s: si aggiunge 's.", errors: [["childrens'", "punctuation", "children non finisce in -s: si aggiunge 's, «children's»."]] }),
+              cloze("t-has-got", "grammar", ["en.have-got"], { text: "My sister ___ got two children.", answers: ["has", "'s"], tr: "Mia sorella ha due figli.", why: "she → has got." }),
+              choice("t-short", "grammar", ["en.have-got"], { q: "Has your brother got a car? — No, he ___.", options: ["hasn't", "doesn't", "haven't"], why: "Risposta breve a «Has… got?»: No, he hasn't." }),
+              choice("t-its", "grammar", ["en.possessives"], { q: "The cat is hungry. Where is ___ food?", options: ["its", "it's", "his"], why: "Possessivo per animali e cose: its.", wrong: { 1: ["spelling", "«it's» = it is. Il possessivo è «its»."] } }),
+              translate("t-wife", "writing", ["en.possessive-s", "en.have-got"], {
+                src: "La moglie di Mark ha un fratello.",
+                answers: ["Mark's wife has got a brother.", "Mark's wife has a brother.", "Mark's wife's got a brother."],
+                why: "Genitivo sassone (Mark's wife) e has got / has.",
+                errors: [["The wife of Mark has got a brother.", "naturalness", "Con le persone si usa il genitivo sassone: «Mark's wife»."], ["Mark's wife have got a brother.", "grammar", "Il soggetto è terza persona singolare: «has got»."]],
+              }),
+              choice("t-listen", "listening", ["en.family"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Ascolta e rispondi.",
+                audio: "I'm Ben. I live with my mum and my stepdad. My dad lives in Canada with his new wife. I've got a half-sister there. Her name's Lily.",
+                q: "🔊 Dove vive Lily?",
+                options: ["In Canada", "Con Ben e sua madre", "Non si dice"],
+                why: "«My dad lives in Canada… I've got a half-sister there.»",
+              }),
+              speak("t-speak", ["en.possessives", "en.have-got"], { text: "My brother's got two children. Their names are Mia and Leo.", tr: "Mio fratello ha due figli. Si chiamano Mia e Leo.", why: "«brother's got» = brother has got; «their» [ðeə]." }),
             ],
           },
         ],

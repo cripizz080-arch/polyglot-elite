@@ -1,4 +1,4 @@
-/** Spanish — A1: identity (ser, nationalities, articles & gender), family (tener, possessives), present tense (regular, stem-changing, irregular yo), questions. */
+/** Spanish — A1: identity (ser, nationalities, articles & gender), family (tener, possessives), present tense (regular, stem-changing, irregular yo), questions; gustar, quantities, prices and shopping. */
 import type { ModuleDef } from "../../types";
 import { T, choice, cloze, translate, order, dictation, speak, match, vocab } from "../../dsl";
 
@@ -692,6 +692,219 @@ export const esA1: ModuleDef[] = [
                 why: "«Trabaja en una librería»: libreria. Falso amico: «biblioteca» in spagnolo è la biblioteca, «librería» la libreria.",
               }),
               speak("t-speak", ["es.presente.diptongo"], { text: "¿Puedes venir mañana? No, mañana no puedo, trabajo todo el día.", tr: "Puoi venire domani? No, domani non posso, lavoro tutto il giorno.", why: "puedes / puedo: il dittongo ue si pronuncia come una sola sillaba." }),
+            ],
+          },
+        ],
+      },
+      {
+        id: "u7-comida",
+        title: T("Cibo e acquisti: gustar, quantità e prezzi"),
+        goal: T("Dire che cosa piace e che cosa no con gustar; fare la spesa al mercato chiedendo quantità e prezzi con le formule di cortesia."),
+        lessons: [
+          {
+            id: "l1-gustar",
+            title: T("Me gusta, me gustan: parlare dei gusti"),
+            objectives: [T("Costruire gustar con i pronomi me, te, le, nos, os, les"), T("Scegliere gusta o gustan secondo la cosa che piace"), T("Reagire con también e tampoco")],
+            estimatedMinutes: 16,
+            explanation: [
+              {
+                type: "paragraph",
+                text: T(
+                  "Gustar funziona come l'italiano «piacere»: ciò che piace è il soggetto e decide il verbo. «Me gusta el café» (mi piace il caffè), «Me gustan las fresas» (mi piacciono le fragole). Il pronome dice a chi piace. Per un italiano la struttura è naturale; le trappole sono altre: l'articolo, il raddoppio con «a mí» e la risposta con también / tampoco.",
+                ),
+              },
+              {
+                type: "table",
+                caption: T("gustar"),
+                headers: [T("A chi piace"), T("+ singolare / verbo"), T("+ plurale")],
+                rows: [
+                  ["(a mí)", "me gusta", "me gustan"],
+                  ["(a ti)", "te gusta", "te gustan"],
+                  ["(a él / a ella / a usted)", "le gusta", "le gustan"],
+                  ["(a nosotros/as)", "nos gusta", "nos gustan"],
+                  ["(a vosotros/as)", "os gusta", "os gustan"],
+                  ["(a ellos / a ellas / a ustedes)", "les gusta", "les gustan"],
+                ],
+                speakColumns: [1, 2],
+              },
+              {
+                type: "rule",
+                title: T("Con un verbo: sempre gusta"),
+                text: T("Se ciò che piace è un'azione (infinito), il verbo resta al singolare, anche con più azioni: «Me gusta cocinar», «Nos gusta leer y viajar»."),
+              },
+              {
+                type: "rule",
+                title: T("L'articolo e il raddoppio"),
+                text: T(
+                  "Parlando di gusti in generale si mette l'articolo, come in italiano: «Me gusta el pescado», non «Me gusta pescado». «A mí», «a ti», «a Juan» si aggiungono per dare enfasi o per chiarire «le / les»: «A Juan le gusta el fútbol, a su mujer no». Il pronome però resta: «A Juan le gusta…», mai «A Juan gusta…».",
+                ),
+              },
+              {
+                type: "rule",
+                title: T("También e tampoco"),
+                text: T(
+                  "Per essere d'accordo: con una frase affermativa «a mí también» (anche a me), con una negativa «a mí tampoco» (neanche a me). Per dissentire: «a mí no» / «a mí sí». «No me gusta nada» = non mi piace per niente.",
+                ),
+              },
+              {
+                type: "examples",
+                items: [
+                  { target: "—Me encanta la paella. —¡A mí también!", translation: T("—Adoro la paella. —Anche io!") },
+                  { target: "—No me gustan las aceitunas. —A mí tampoco.", translation: T("—Non mi piacciono le olive. —Neanche a me.") },
+                  { target: "A mis hijos les gusta mucho la pasta, pero no les gusta nada la verdura.", translation: T("Ai miei figli piace molto la pasta, ma la verdura non piace per niente.") },
+                ],
+              },
+            ],
+            vocab: [
+              vocab("gustar", "gustar", "verb", "piacere", { forms: [["singolare", "me gusta"], ["plurale", "me gustan"]], notes: "Si costruisce come «piacere»: ciò che piace è il soggetto." }),
+              vocab("a-mi-tambien", "a mí también", "phrase", "anche a me", { notes: "Dopo una frase affermativa." }),
+              vocab("a-mi-tampoco", "a mí tampoco", "phrase", "neanche a me", { notes: "Dopo una frase negativa." }),
+              vocab("pescado", "el pescado", "noun", "il pesce (da mangiare)", { gender: "m", notes: "Il pesce vivo, nell'acqua, è «el pez»." }),
+              vocab("carne", "la carne", "noun", "la carne", { gender: "f" }),
+              vocab("verdura", "la verdura", "noun", "la verdura", { gender: "f" }),
+              vocab("fruta", "la fruta", "noun", "la frutta", { gender: "f" }),
+              vocab("cocinar", "cocinar", "verb", "cucinare", {}),
+            ],
+            generate: ["meaning_choice", "match"],
+            exercises: [
+              cloze("me-gusta", "grammar", ["es.gustar"], { text: "Me ___ el chocolate.", answers: ["gusta"], tr: "Mi piace il cioccolato.", why: "Ciò che piace è singolare (el chocolate): gusta.", errors: [["gusto", "grammar", "«gusto» significa «io piaccio». Ciò che piace è il chocolate: «me gusta»."], ["gustan", "grammar", "el chocolate è singolare: «gusta»."]] }),
+              cloze("me-gustan", "grammar", ["es.gustar"], { text: "No me ___ las aceitunas.", answers: ["gustan"], tr: "Non mi piacciono le olive.", why: "Ciò che piace è plurale: gustan.", errors: [["gusta", "grammar", "las aceitunas è plurale: «gustan»."]] }),
+              cloze("le-gusta", "grammar", ["es.gustar"], { text: "A mi padre ___ gusta el fútbol.", answers: ["le"], tr: "A mio padre piace il calcio.", why: "A una terza persona singolare: le. Il pronome resta anche con «a mi padre».", errors: [["lo", "grammar", "Con gustar si usa il pronome indiretto: «le gusta»."], ["se", "grammar", "«se» non va con gustar qui. A lui/lei: «le»."]] }),
+              cloze("nos-gusta", "grammar", ["es.gustar"], { text: "___ gusta viajar. (a nosotros)", answers: ["Nos"], tr: "Ci piace viaggiare.", why: "A nosotros → nos; con un infinito il verbo è al singolare." }),
+              choice("gusta-infinitivo", "grammar", ["es.gustar"], { q: "Me ___ leer y escuchar música.", options: ["gusta", "gustan", "gusto"], why: "Con uno o più infiniti gustar resta al singolare.", wrong: { 1: ["grammar", "Con gli infiniti si usa sempre il singolare: «me gusta leer y escuchar música»."] } }),
+              choice("tampoco", "vocabulary", ["es.gustar.tambien-tampoco"], { q: "—No me gusta el café. —A mí ___. (sono d'accordo)", options: ["tampoco", "también", "sí"], why: "Accordo con una frase negativa: tampoco.", wrong: { 1: ["lexical", "«también» conferma una frase affermativa. Dopo «No me gusta…» si dice «A mí tampoco»."], 2: ["lexical", "«A mí sí» esprime disaccordo (a me invece piace)."] } }),
+              choice("articulo", "grammar", ["es.gustar", "es.articulos"], { q: "Quale frase è corretta?", native: true, options: ["Me gusta el pescado.", "Me gusta pescado.", "Yo gusto el pescado."], why: "Gusti in generale: con l'articolo, come in italiano.", wrong: { 1: ["grammar", "Manca l'articolo: «Me gusta el pescado»."], 2: ["grammar", "Ciò che piace è il soggetto: «Me gusta el pescado»."] } }),
+              order("a-juan", ["es.gustar"], { tokens: ["A", "Juan", "le", "gustan", "los", "perros."], distractors: ["gusta"], tr: "A Juan piacciono i cani.", why: "«A Juan» + pronome «le» + verbo plurale (los perros)." }),
+              translate("no-gusta-nada", "writing", ["es.gustar"], {
+                src: "Non mi piace per niente la carne.",
+                answers: ["No me gusta nada la carne.", "La carne no me gusta nada.", "A mí no me gusta nada la carne."],
+                why: "no + me gusta + nada; la carne con l'articolo.",
+                errors: [["No me gusta la carne nada.", "syntax", "«nada» va subito dopo il verbo: «No me gusta nada la carne»."], ["No me gusta nada carne.", "grammar", "Serve l'articolo: «la carne»."]],
+              }),
+              choice("read-gustos", "reading", ["es.gustar"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Leggi e rispondi.",
+                passage: "En mi casa somos muy diferentes. A mí me encanta el pescado, pero a mi marido no le gusta nada. A nuestros hijos les gusta la pasta y la pizza, y a todos nos gusta la fruta.",
+                q: "Che cosa piace a tutta la famiglia?",
+                options: ["La frutta", "Il pesce", "La pizza"],
+                why: "«a todos nos gusta la fruta». Il pesce non piace al marito; la pizza piace ai figli.",
+              }),
+              speak("speak-gustar", ["es.gustar.tambien-tampoco"], { text: "Me gusta mucho la fruta. ¿Y a ti? A mí también.", tr: "Mi piace molto la frutta. E a te? Anche a me.", why: "«A mí también»: l'accento cade su mí e su -bién." }),
+            ],
+          },
+          {
+            id: "l2-mercado",
+            title: T("Al mercado: quantità, prezzi e cortesia"),
+            objectives: [T("Chiedere quantità con un kilo de, medio kilo de, un litro de"), T("Chiedere il prezzo con cuánto cuesta / cuestan"), T("Usare le formule di cortesia: quería, ¿algo más?, nada más")],
+            estimatedMinutes: 18,
+            explanation: [
+              {
+                type: "paragraph",
+                text: T(
+                  "Al mercato o in un negozio la conversazione segue uno schema fisso. Chi vende chiede «¿Qué le pongo?» o «¿Qué desea?», chi compra dice che cosa vuole e in che quantità, poi arriva «¿Algo más?» e infine il prezzo.",
+                ),
+              },
+              {
+                type: "rule",
+                title: T("Le quantità: sempre con de"),
+                text: T("Dopo una quantità il nome segue con «de» e senza articolo: «un kilo de naranjas», «medio kilo de queso», «un litro de leche», «una barra de pan», «un paquete de café». Attenzione: «medio» non vuole «un» davanti («medio kilo», non «un medio kilo»)."),
+              },
+              {
+                type: "rule",
+                title: T("Quería: la richiesta gentile"),
+                text: T(
+                  "Per chiedere qualcosa in un negozio si usa spesso «quería» (imperfetto di querer) con valore di cortesia, come l'italiano «volevo»: «Quería un kilo de tomates». «Quiero» è corretto ma più diretto. Anche «¿Me pone…?» (mi dà…?) è molto comune in Spagna.",
+                ),
+              },
+              {
+                type: "table",
+                caption: T("Chiedere il prezzo"),
+                headers: [T("Domanda"), T("Quando"), T("Risposta")],
+                rows: [
+                  ["¿Cuánto cuesta el melón?", "una cosa", "Cuesta tres euros."],
+                  ["¿Cuánto cuestan las fresas?", "più cose", "Cuestan cuatro euros el kilo."],
+                  ["¿Cuánto es?", "il totale", "Son ocho euros con cincuenta."],
+                ],
+                speakColumns: [0, 2],
+              },
+              {
+                type: "examples",
+                items: [
+                  { target: "—Buenos días, ¿qué le pongo? —Quería medio kilo de fresas, por favor.", translation: T("—Buongiorno, che cosa le do? —Vorrei mezzo chilo di fragole, per favore.") },
+                  { target: "—¿Algo más? —Sí, una barra de pan. ¿Cuánto es?", translation: T("—Altro? —Sì, una baguette. Quant'è?") },
+                  { target: "—Son cinco euros con veinte. —Aquí tiene. Gracias.", translation: T("—Sono cinque euro e venti. —Ecco a lei. Grazie.") },
+                ],
+              },
+              { type: "tip", text: T("I prezzi: «tres euros con cincuenta» o, più breve, «tres cincuenta». Nel resto del mondo ispanofono cambiano moneta e formule (in Messico: «¿Cuánto cuesta?» uguale, ma «¿Qué le doy?» e i pesos).") },
+            ],
+            vocab: [
+              vocab("queria", "quería", "verb", "volevo, vorrei (richiesta gentile)", { notes: "Imperfetto di querer usato per cortesia nei negozi." }),
+              vocab("cuanto-cuesta", "¿cuánto cuesta?", "phrase", "quanto costa?", { forms: [["plurale", "¿cuánto cuestan?"]], notes: "Il totale: «¿Cuánto es?»." }),
+              vocab("algo-mas", "¿algo más?", "phrase", "altro?", { notes: "Risposta: «Nada más, gracias» / «No, nada más»." }),
+              vocab("kilo", "el kilo", "noun", "il chilo", { gender: "m", coll: ["un kilo de", "medio kilo de"] }),
+              vocab("pan", "el pan", "noun", "il pane", { gender: "m", coll: ["una barra de pan"] }),
+              vocab("naranja", "la naranja", "noun", "l'arancia", { gender: "f" }),
+              vocab("aqui-tiene", "aquí tiene", "phrase", "ecco a lei", { notes: "Si dice porgendo qualcosa (con usted). Con tú: «aquí tienes»." }),
+              vocab("caro", "caro", "adjective", "caro, costoso", { ant: ["barato"] }),
+            ],
+            generate: ["meaning_choice", "match", "produce"],
+            exercises: [
+              cloze("kilo-de", "grammar", ["es.cantidades"], { text: "Quería un kilo ___ naranjas.", answers: ["de"], tr: "Vorrei un chilo di arance.", why: "Quantità + de + nome senza articolo.", errors: [["de las", "grammar", "Dopo una quantità non si mette l'articolo: «un kilo de naranjas»."]] }),
+              cloze("medio-kilo", "grammar", ["es.cantidades"], { text: "Póngame ___ kilo de queso.", answers: ["medio"], tr: "Mi dia mezzo chilo di formaggio.", why: "«medio kilo», senza «un».", errors: [["un medio", "grammar", "«medio» non vuole l'articolo: «medio kilo»."], ["media", "grammar", "kilo è maschile: «medio kilo»."]] }),
+              cloze("cuestan", "grammar", ["es.precios"], { text: "¿Cuánto ___ los tomates?", answers: ["cuestan"], tr: "Quanto costano i pomodori?", why: "Plurale: cuestan (costar, o → ue).", errors: [["cuesta", "grammar", "los tomates è plurale: «cuestan»."], ["costan", "morphology", "costar dittonga: o → ue, «cuestan»."]] }),
+              cloze("cuanto-es", "vocabulary", ["es.precios"], { text: "Nada más, gracias. ¿Cuánto ___?", answers: ["es"], tr: "Nient'altro, grazie. Quant'è?", why: "Il totale: «¿Cuánto es?»." }),
+              choice("queria", "vocabulary", ["es.cortesia", "es.precios"], { q: "Al mercato, la richiesta più cortese è:", native: true, options: ["Quería un litro de leche, por favor.", "Dame leche.", "Quiero leche."], why: "«Quería» + quantità + por favor è la formula gentile.", wrong: { 1: ["register", "«Dame» (dammi) a uno sconosciuto in un negozio suona brusco: meglio «¿Me pone…?» o «Quería…»."], 2: ["register", "«Quiero» è corretto ma diretto; manca anche la quantità. Più cortese: «Quería un litro de leche, por favor»."] } }),
+              choice("algo-mas", "vocabulary", ["es.precios"], { q: "—¿Algo más? —No, ___, gracias.", options: ["nada más", "algo más", "más nada"], why: "Risposta standard: «No, nada más, gracias».", wrong: { 2: ["naturalness", "«más nada» si sente in alcune zone dell'America, ma la forma generale è «nada más»."] } }),
+              order("barra-pan", ["es.cantidades"], { tokens: ["¿Me", "pone", "una", "barra", "de", "pan?"], distractors: ["el"], tr: "Mi dà una baguette?", why: "¿Me pone + quantità + de + nome?" }),
+              translate("cuanto-melon", "writing", ["es.precios"], {
+                src: "Quanto costa il melone?",
+                answers: ["¿Cuánto cuesta el melón?", "¿Cuánto vale el melón?"],
+                why: "Una cosa: cuesta; ricorda ¿…? e la tilde su cuánto e melón.",
+                errors: [["¿Cuanto cuesta el melón?", "accent", "Cuánto interrogativo porta la tilde: «¿Cuánto…?»."], ["¿Cuánto costa el melón?", "morphology", "costar dittonga: «cuesta»."]],
+              }),
+              choice("listen-fruteria", "listening", ["es.cantidades", "es.precios"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Ascolta e rispondi.",
+                audio: "—Buenos días. ¿Qué le pongo? —Quería un kilo de naranjas y medio kilo de fresas. —Muy bien. ¿Algo más? —No, nada más. ¿Cuánto es? —Son seis euros con cuarenta.",
+                q: "🔊 Quanto paga il cliente?",
+                options: ["6,40 €", "4,60 €", "6,14 €"],
+                why: "«Son seis euros con cuarenta».",
+              }),
+              speak("speak-mercado", ["es.cortesia", "es.cantidades"], { text: "Buenos días. Quería medio kilo de queso, por favor. ¿Cuánto es?", tr: "Buongiorno. Vorrei mezzo chilo di formaggio, per favore. Quant'è?", why: "In «quería» l'accento cade sulla í: que-RÍ-a, tre sillabe." }),
+            ],
+          },
+          {
+            id: "test",
+            kind: "unit_test",
+            title: T("Verifica: gusti e acquisti"),
+            objectives: [T("Dimostrare di saper usare gustar, le quantità e le formule per fare la spesa")],
+            estimatedMinutes: 12,
+            exercises: [
+              cloze("t-te-gustan", "grammar", ["es.gustar"], { text: "¿Te ___ las películas de miedo?", answers: ["gustan"], tr: "Ti piacciono i film dell'orrore?", why: "Plurale: gustan." }),
+              cloze("t-les", "grammar", ["es.gustar"], { text: "A mis abuelos ___ gusta pasear.", answers: ["les"], tr: "Ai miei nonni piace passeggiare.", why: "A loro: les; con un infinito, gusta.", errors: [["le", "grammar", "mis abuelos è plurale: «les gusta»."]] }),
+              cloze("t-gusta-verbo", "grammar", ["es.gustar"], { text: "Nos ___ cocinar y comer bien.", answers: ["gusta"], tr: "Ci piace cucinare e mangiare bene.", why: "Infiniti: sempre gusta." }),
+              choice("t-tambien", "vocabulary", ["es.gustar.tambien-tampoco"], { q: "—Me gusta mucho Sevilla. —A mí ___. (sono d'accordo)", options: ["también", "tampoco", "no"], why: "Accordo con una frase affermativa: también." }),
+              cloze("t-litro", "grammar", ["es.cantidades"], { text: "Quería un litro ___ aceite.", answers: ["de"], tr: "Vorrei un litro d'olio.", why: "Quantità + de, senza articolo." }),
+              cloze("t-cuesta", "grammar", ["es.precios"], { text: "¿Cuánto ___ este libro?", answers: ["cuesta"], tr: "Quanto costa questo libro?", why: "Singolare: cuesta." }),
+              choice("t-gusto", "grammar", ["es.gustar"], { q: "Quale frase è corretta?", native: true, options: ["A Ana le gusta el té.", "Ana gusta el té.", "A Ana gusta el té."], why: "A + persona + pronome le + gusta.", wrong: { 1: ["grammar", "Ciò che piace è il soggetto: «A Ana le gusta el té»."], 2: ["grammar", "Il pronome non si omette: «A Ana le gusta»."] } }),
+              translate("t-fresas", "writing", ["es.cantidades", "es.cortesia"], {
+                src: "Vorrei mezzo chilo di fragole, per favore.",
+                answers: ["Quería medio kilo de fresas, por favor.", "Quiero medio kilo de fresas, por favor.", "¿Me pone medio kilo de fresas, por favor?", "Póngame medio kilo de fresas, por favor."],
+                why: "Quería (cortesia) + medio kilo de + nome.",
+                errors: [["Quería un medio kilo de fresas, por favor.", "grammar", "«medio» non vuole l'articolo: «medio kilo»."], ["Quería medio kilo de las fresas, por favor.", "grammar", "Dopo una quantità niente articolo: «de fresas»."]],
+              }),
+              choice("t-listen", "listening", ["es.gustar", "es.precios"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Ascolta e rispondi.",
+                audio: "—¿Te gustan estas manzanas? —Sí, pero son un poco caras. —Bueno, las naranjas cuestan menos: un euro el kilo. —Entonces compramos naranjas.",
+                q: "🔊 Che cosa comprano alla fine?",
+                options: ["Arance", "Mele", "Mele e arance"],
+                why: "Le mele sono care; «Entonces compramos naranjas».",
+              }),
+              speak("t-speak", ["es.gustar.tambien-tampoco"], { text: "No me gusta nada el café. ¿Y a ti? A mí tampoco.", tr: "Il caffè non mi piace per niente. E a te? Neanche a me.", why: "Accordo con una negazione: «a mí tampoco»." }),
             ],
           },
         ],
