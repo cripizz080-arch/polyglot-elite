@@ -1,4 +1,4 @@
-/** English course for Italian speakers — A0 foundations + A1 "to be", articles, present simple, family (possessives, 's, have got), time and the present continuous. */
+/** English course for Italian speakers — A0 foundations + A1 "to be", articles, present simple, family (possessives, 's, have got), time and the present continuous, food and shopping. */
 import type { CourseDef, ModuleDef } from "../../types";
 import { T, choice, cloze, translate, order, match, dictation, speak, vocab } from "../../dsl";
 import { buildLevels } from "../../cefr";
@@ -302,7 +302,7 @@ const enA1: ModuleDef[] = [
   {
     id: "a1-everyday",
     title: T("Io e il mio mondo"),
-    description: T("Il verbo «to be», articoli e plurali, il present simple per abitudini e routine, la famiglia, l'ora e il present continuous."),
+    description: T("Il verbo «to be», articoli e plurali, il present simple per abitudini e routine, la famiglia, l'ora e il present continuous, cibo e acquisti."),
     units: [
       {
         id: "u3-to-be",
@@ -1108,6 +1108,209 @@ const enA1: ModuleDef[] = [
                 why: "«my brother is doing his homework».",
               }),
               speak("t-speak", ["en.present-continuous", "en.present-simple"], { text: "I usually cook, but today my husband is cooking.", tr: "Di solito cucino io, ma oggi cucina mio marito.", why: "usually → simple; today → continuous." }),
+            ],
+          },
+        ],
+      },
+      {
+        id: "u7-food-shopping",
+        title: T("Cibo e acquisti: some, any, how much"),
+        goal: T("Distinguere nomi numerabili e non numerabili, usare a / some / any, chiedere quantità con how much e how many, e fare acquisti con le formule di cortesia."),
+        lessons: [
+          {
+            id: "l1-countable",
+            title: T("Numerabili e non numerabili: a, some, any"),
+            objectives: [T("Riconoscere i nomi non numerabili (bread, water, rice, information)"), T("Usare a / an, some e any"), T("Chiedere quantità con how much e how many")],
+            estimatedMinutes: 18,
+            explanation: [
+              {
+                type: "paragraph",
+                text: T(
+                  "In inglese i nomi si dividono in numerabili (an apple, two apples) e non numerabili (bread, water, rice, milk), che non hanno plurale e non vogliono a / an. Molti coincidono con l'italiano, ma non tutti: «information», «advice», «news», «furniture» sono non numerabili in inglese («some information», non «an information»).",
+                ),
+              },
+              {
+                type: "table",
+                caption: T("a, some, any"),
+                headers: [T("Frase"), T("Numerabile singolare"), T("Numerabile plurale"), T("Non numerabile")],
+                rows: [
+                  ["affermativa", "an egg", "some eggs", "some bread"],
+                  ["negativa", "not an egg", "not any eggs", "not any bread"],
+                  ["domanda", "an egg?", "any eggs?", "any bread?"],
+                ],
+                speakColumns: [1, 2, 3],
+              },
+              {
+                type: "rule",
+                title: T("some nelle offerte e nelle richieste"),
+                text: T("Nelle domande che sono offerte o richieste si usa some, perché ci si aspetta un sì: «Would you like some tea?», «Can I have some water, please?». any resta per le domande vere e per le negazioni: «Is there any milk?», «We haven't got any rice»."),
+              },
+              {
+                type: "rule",
+                title: T("how much o how many?"),
+                text: T(
+                  "how many con i numerabili plurali: «How many eggs do we need?». how much con i non numerabili e con i prezzi: «How much milk is there?», «How much is it?». Per dare una quantità ai non numerabili si usano i contenitori: a bottle of water, a loaf of bread, a cup of tea, a kilo of rice. Diversamente dal tedesco, qui of è obbligatorio.",
+                ),
+              },
+              {
+                type: "examples",
+                items: [
+                  { target: "We need some eggs, some milk and a loaf of bread.", translation: T("Ci servono delle uova, del latte e una pagnotta.") },
+                  { target: "Is there any cheese in the fridge? — No, there isn't any.", translation: T("C'è del formaggio in frigo? — No, non ce n'è.") },
+                  { target: "How many people are coming? — About ten. How much pasta do we need?", translation: T("Quante persone vengono? — Circa dieci. Quanta pasta ci serve?") },
+                ],
+              },
+              { type: "tip", text: T("«fruit» è di solito non numerabile («I eat a lot of fruit»), mentre i frutti singoli sono numerabili: «an apple», «two bananas». Lo stesso per «food».") },
+            ],
+            vocab: [
+              vocab("some", "some", "pronoun", "del, della, dei; un po' di", { notes: "Nelle frasi affermative, nelle offerte e nelle richieste." }),
+              vocab("bread", "bread", "noun", "pane", { notes: "Non numerabile: «some bread», «a loaf of bread»." }),
+              vocab("water", "water", "noun", "acqua", { ipa: "/ˈwɔːtə/", notes: "Non numerabile: «a bottle of water»." }),
+              vocab("cheese", "cheese", "noun", "formaggio", { notes: "Non numerabile: «some cheese», «a piece of cheese»." }),
+              vocab("egg", "egg", "noun", "uovo", { forms: [["plurale", "eggs"]] }),
+              vocab("information", "information", "noun", "informazioni", { notes: "Non numerabile in inglese: «some information», «a piece of information»." }),
+              vocab("how-much", "how much", "phrase", "quanto (non numerabili, prezzi)", { coll: ["How much is it?", "How much milk…?"] }),
+              vocab("how-many", "how many", "phrase", "quanti (numerabili)", { coll: ["How many eggs…?"] }),
+            ],
+            generate: ["meaning_choice", "match"],
+            exercises: [
+              cloze("some-bread", "grammar", ["en.countable"], { text: "Can I have ___ bread, please?", answers: ["some"], tr: "Posso avere del pane, per favore?", why: "Richiesta con un non numerabile: some.", errors: [["a", "grammar", "bread è non numerabile: non vuole «a». Si dice «some bread»."], ["any", "grammar", "In una richiesta ci si aspetta un sì: «some bread»."]] }),
+              cloze("any-milk", "grammar", ["en.countable", "en.any"], { text: "Is there ___ milk in the fridge?", answers: ["any"], tr: "C'è del latte in frigo?", why: "Domanda vera con un non numerabile: any." }),
+              cloze("an-egg", "grammar", ["en.countable", "en.articles.a-an"], { text: "I'd like ___ egg for breakfast.", answers: ["an"], tr: "Vorrei un uovo a colazione.", why: "Numerabile singolare che comincia con un suono vocalico: an." }),
+              cloze("how-many", "grammar", ["en.how-much-many"], { text: "How ___ eggs do we need?", answers: ["many"], tr: "Quante uova ci servono?", why: "eggs è numerabile plurale: how many.", errors: [["much", "grammar", "«much» va con i non numerabili. Con «eggs»: «how many»."]] }),
+              cloze("how-much", "grammar", ["en.how-much-many"], { text: "How ___ water do you drink every day?", answers: ["much"], tr: "Quanta acqua bevi ogni giorno?", why: "water è non numerabile: how much." }),
+              choice("information", "grammar", ["en.countable"], { q: "Quale frase è corretta?", native: true, options: ["I need some information.", "I need an information.", "I need some informations."], why: "information è non numerabile: niente «an», niente plurale.", wrong: { 1: ["grammar", "information è non numerabile in inglese: «some information»."], 2: ["morphology", "information non ha plurale: «some information»."] } }),
+              choice("bottle-of", "grammar", ["en.countable"], { q: "«Una bottiglia d'acqua» si dice:", native: true, options: ["a bottle of water", "a bottle water", "a water bottle of"], why: "Contenitore + of + nome.", wrong: { 1: ["grammar", "In inglese serve «of»: «a bottle of water». (Non come il tedesco «eine Flasche Wasser».)"] } }),
+              order("any-cheese", ["en.countable", "en.any"], { tokens: ["We", "haven't", "got", "any", "cheese."], distractors: ["some"], tr: "Non abbiamo formaggio.", why: "Negazione: any." }),
+              match("containers", ["en.countable"], [["a loaf of", "bread"], ["a cup of", "tea"], ["a bottle of", "water"], ["a kilo of", "rice"], ["a piece of", "cake"]], "I non numerabili si contano con un contenitore o un'unità + of."),
+              translate("would-you-like", "writing", ["en.countable"], {
+                src: "Vuoi un po' di tè?",
+                answers: ["Would you like some tea?", "Do you want some tea?", "Would you like a cup of tea?", "Do you want a cup of tea?", "Would you like any tea?"],
+                why: "Offerta: Would you like some…?",
+                errors: [["Would you like a tea?", "grammar", "Nell'inglese standard tea è non numerabile: «some tea» o «a cup of tea». (Al bar si sente anche «a tea».)"]],
+              }),
+              choice("listen-list", "listening", ["en.countable", "en.how-much-many"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Ascolta e rispondi.",
+                audio: "Can you get some things from the shop? We need a loaf of bread, six eggs and some milk. We've got lots of cheese, so don't buy any.",
+                q: "🔊 Che cosa non bisogna comprare?",
+                options: ["Il formaggio", "Il latte", "Le uova"],
+                why: "«We've got lots of cheese, so don't buy any.»",
+              }),
+              speak("speak-some", ["en.countable"], { text: "Is there any milk? No, but there's some juice.", tr: "C'è del latte? No, ma c'è del succo.", why: "«some» non accentato si riduce a [səm]." }),
+            ],
+          },
+          {
+            id: "l2-shop",
+            title: T("At the shop: I'd like…, How much is it?"),
+            objectives: [T("Chiedere con cortesia: I'd like…, Can I have…?"), T("Chiedere e capire i prezzi in sterline e dollari"), T("Gestire lo scambio alla cassa")],
+            estimatedMinutes: 16,
+            explanation: [
+              {
+                type: "rule",
+                title: T("Chiedere con cortesia"),
+                text: T(
+                  "«I'd like» (= I would like) è la richiesta gentile per eccellenza: «I'd like a coffee, please». Al bar e nei negozi si sente moltissimo anche «Can I have…?» / «Could I have…?». «I want…» detto a un commesso suona infantile o brusco. Please va sempre aggiunto, di solito alla fine.",
+                ),
+              },
+              {
+                type: "table",
+                caption: T("Chiedere il prezzo"),
+                headers: [T("Domanda"), T("Quando"), T("Risposta")],
+                rows: [
+                  ["How much is this jumper?", "una cosa", "It's twenty-five pounds."],
+                  ["How much are these apples?", "più cose", "They're two pounds a kilo."],
+                  ["How much is that altogether?", "il totale", "That's eight pounds fifty."],
+                ],
+                speakColumns: [0, 2],
+              },
+              {
+                type: "rule",
+                title: T("Leggere i prezzi"),
+                text: T("£4.50 si legge «four pounds fifty» o semplicemente «four fifty»; $3.99 «three dollars ninety-nine» o «three ninety-nine». Il punto separa i decimali (non la virgola come in italiano). pound e dollar prendono il plurale: «ten pounds», «a pound» (una sterlina)."),
+              },
+              {
+                type: "rule",
+                title: T("Alla cassa"),
+                text: T("Chi vende: «Anything else?» (altro?), «Do you need a bag?», «Cash or card?». Chi compra: «No, that's all, thanks», «Card, please», «Here you are» (ecco a lei, porgendo il denaro)."),
+              },
+              {
+                type: "examples",
+                items: [
+                  { target: "Hi, I'd like two croissants and a large latte, please.", translation: T("Salve, vorrei due cornetti e un latte macchiato grande, per favore.") },
+                  { target: "How much are these strawberries? — They're three pounds a box.", translation: T("Quanto costano queste fragole? — Tre sterline la vaschetta.") },
+                  { target: "Anything else? — No, that's all, thanks. Can I pay by card?", translation: T("Altro? — No, è tutto, grazie. Posso pagare con la carta?") },
+                ],
+              },
+              { type: "tip", text: T("In inglese britannico «Cheers!» si usa spesso per ringraziare in modo informale, anche alla cassa. Non vuol dire solo «salute!».") },
+            ],
+            vocab: [
+              vocab("id-like", "I'd like", "phrase", "vorrei", { notes: "= I would like. «I'd like a coffee, please.»" }),
+              vocab("can-i-have", "Can I have…?", "phrase", "posso avere…?", { notes: "Più formale: «Could I have…?»." }),
+              vocab("pound", "pound", "noun", "sterlina; libbra", { forms: [["plurale", "pounds"]], notes: "Simbolo £." }),
+              vocab("anything-else", "anything else?", "phrase", "altro?", { notes: "Risposta: «No, that's all, thanks»." }),
+              vocab("cheap", "cheap", "adjective", "economico, a buon mercato", {}),
+              vocab("bag", "bag", "noun", "borsa, sacchetto", { coll: ["a plastic bag", "Do you need a bag?"] }),
+              vocab("pay-by-card", "pay by card", "phrase", "pagare con la carta", { notes: "In contanti: «pay in cash» / «pay cash»." }),
+            ],
+            generate: ["meaning_choice", "match", "produce"],
+            exercises: [
+              cloze("id-like", "grammar", ["en.requests"], { text: "I'd ___ a cup of tea, please.", answers: ["like"], tr: "Vorrei una tazza di tè, per favore.", why: "I'd like = vorrei." }),
+              cloze("how-much-is", "grammar", ["en.how-much-many", "en.shopping"], { text: "How much ___ this T-shirt?", answers: ["is"], tr: "Quanto costa questa maglietta?", why: "Una cosa: How much is…?", errors: [["are", "grammar", "this T-shirt è singolare: «is»."], ["costs", "syntax", "Con «cost» serve do: «How much does it cost?». Con be: «How much is…?»."]] }),
+              cloze("how-much-are", "grammar", ["en.how-much-many", "en.shopping"], { text: "How much ___ these shoes?", answers: ["are"], tr: "Quanto costano queste scarpe?", why: "Più cose: are." }),
+              choice("polite", "vocabulary", ["en.requests"], { q: "In un bar, la richiesta più naturale è:", native: true, options: ["Can I have a coffee, please?", "I want a coffee.", "Give me a coffee."], why: "Can I have…, please? è cortese e naturale.", wrong: { 1: ["register", "«I want…» detto al barista suona brusco: «Can I have…?» o «I'd like…»."], 2: ["register", "L'imperativo senza please è scortese: «Can I have a coffee, please?»."] } }),
+              choice("price-read", "listening", ["en.shopping"], { q: "🔊 Quanto costa?", native: true, nativeOptions: true, audio: "That's twelve pounds forty, please.", options: ["£12.40", "£14.20", "£12.14"], why: "«twelve pounds forty» = £12.40." }),
+              choice("thats-all", "vocabulary", ["en.shopping"], { q: "Anything else? — No, ___, thanks.", options: ["that's all", "it's everything", "nothing else more"], why: "Formula fissa: «No, that's all, thanks»." }),
+              order("pay-card", ["en.shopping"], { tokens: ["Can", "I", "pay", "by", "card?"], distractors: ["with"], tr: "Posso pagare con la carta?", why: "pay by card (non «with card»)." }),
+              translate("id-like-two", "writing", ["en.requests", "en.countable"], {
+                src: "Vorrei due bottiglie d'acqua, per favore.",
+                answers: ["I'd like two bottles of water, please.", "I would like two bottles of water, please.", "Can I have two bottles of water, please?", "Could I have two bottles of water, please?"],
+                why: "I'd like + two bottles of water; please alla fine.",
+                errors: [["I'd like two bottles water, please.", "grammar", "Serve «of»: «two bottles of water»."], ["I'd like two bottle of water, please.", "morphology", "bottle prende il plurale: «two bottles»."]],
+              }),
+              choice("listen-cafe", "listening", ["en.shopping", "en.requests"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Ascolta e rispondi.",
+                audio: "Hi, what can I get you? — Can I have a small cappuccino and a cheese sandwich, please? — Sure. Eat in or take away? — Take away, please. — That's six pounds twenty. — Can I pay by card? — Of course.",
+                q: "🔊 Come paga il cliente?",
+                options: ["Con la carta", "In contanti", "Non paga"],
+                why: "«Can I pay by card? — Of course.»",
+              }),
+              speak("speak-shop", ["en.requests", "en.shopping"], { text: "I'd like a large coffee, please. How much is it?", tr: "Vorrei un caffè grande, per favore. Quanto costa?", why: "«I'd» si pronuncia [aɪd]: la d della contrazione si sente appena." }),
+            ],
+          },
+          {
+            id: "test",
+            kind: "unit_test",
+            title: T("Verifica: cibo e acquisti"),
+            objectives: [T("Dimostrare di saper usare a / some / any, how much / how many e le formule per fare acquisti")],
+            estimatedMinutes: 12,
+            exercises: [
+              cloze("t-some", "grammar", ["en.countable"], { text: "There are ___ apples on the table.", answers: ["some"], tr: "Ci sono delle mele sul tavolo.", why: "Affermativa, plurale: some." }),
+              cloze("t-any", "grammar", ["en.countable", "en.any"], { text: "There isn't ___ rice.", answers: ["any"], tr: "Non c'è riso.", why: "Negativa: any." }),
+              cloze("t-much", "grammar", ["en.how-much-many"], { text: "How ___ sugar do you take?", answers: ["much"], tr: "Quanto zucchero prendi?", why: "sugar è non numerabile: much." }),
+              cloze("t-many", "grammar", ["en.how-much-many"], { text: "How ___ children have they got?", answers: ["many"], tr: "Quanti figli hanno?", why: "children è numerabile plurale: many." }),
+              choice("t-advice", "grammar", ["en.countable"], { q: "Can you give me ___ advice?", options: ["some", "an", "many"], why: "advice è non numerabile: some." }),
+              choice("t-are", "grammar", ["en.shopping"], { q: "How much ___ the tickets?", options: ["are", "is", "do"], why: "the tickets è plurale: are." }),
+              choice("t-polite", "vocabulary", ["en.requests"], { q: "La forma più cortese è:", native: true, options: ["Could I have the bill, please?", "Give me the bill.", "I want the bill."], why: "Could I have…, please? è la richiesta più gentile." }),
+              translate("t-loaf", "writing", ["en.countable", "en.requests"], {
+                src: "Posso avere una pagnotta e del formaggio, per favore?",
+                answers: ["Can I have a loaf of bread and some cheese, please?", "Could I have a loaf of bread and some cheese, please?", "I'd like a loaf of bread and some cheese, please."],
+                why: "a loaf of bread; some cheese (non numerabile, in una richiesta).",
+                errors: [["Can I have a bread and a cheese, please?", "grammar", "bread e cheese sono non numerabili: «a loaf of bread», «some cheese»."]],
+              }),
+              choice("t-listen", "listening", ["en.shopping"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Ascolta e rispondi.",
+                audio: "These oranges are really cheap today, only one pound for six. But the strawberries are expensive: four pounds fifty a box.",
+                q: "🔊 Quanto costano le fragole?",
+                options: ["£4.50 la vaschetta", "£1 per sei", "£5.40 la vaschetta"],
+                why: "«the strawberries are expensive: four pounds fifty a box».",
+              }),
+              speak("t-speak", ["en.countable", "en.how-much-many"], { text: "How many eggs do we need? And how much milk?", tr: "Quante uova ci servono? E quanto latte?", why: "many con eggs (numerabile), much con milk (non numerabile)." }),
             ],
           },
         ],
