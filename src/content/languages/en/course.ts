@@ -1,4 +1,4 @@
-/** English course for Italian speakers — A0 foundations + A1 "to be", articles, present simple, family (possessives, 's, have got). */
+/** English course for Italian speakers — A0 foundations + A1 "to be", articles, present simple, family (possessives, 's, have got), time and the present continuous. */
 import type { CourseDef, ModuleDef } from "../../types";
 import { T, choice, cloze, translate, order, match, dictation, speak, vocab } from "../../dsl";
 import { buildLevels } from "../../cefr";
@@ -302,7 +302,7 @@ const enA1: ModuleDef[] = [
   {
     id: "a1-everyday",
     title: T("Io e il mio mondo"),
-    description: T("Il verbo «to be», articoli e plurali, il present simple per abitudini e routine, la famiglia."),
+    description: T("Il verbo «to be», articoli e plurali, il present simple per abitudini e routine, la famiglia, l'ora e il present continuous."),
     units: [
       {
         id: "u3-to-be",
@@ -891,6 +891,223 @@ const enA1: ModuleDef[] = [
                 why: "«My dad lives in Canada… I've got a half-sister there.»",
               }),
               speak("t-speak", ["en.possessives", "en.have-got"], { text: "My brother's got two children. Their names are Mia and Leo.", tr: "Mio fratello ha due figli. Si chiamano Mia e Leo.", why: "«brother's got» = brother has got; «their» [ðeə]." }),
+            ],
+          },
+        ],
+      },
+      {
+        id: "u6-time-now",
+        title: T("L'ora, i giorni e il present continuous"),
+        goal: T("Dire e chiedere l'ora, collocare le azioni nel tempo con at, on, in, e descrivere che cosa succede adesso con il present continuous, distinguendolo dal present simple."),
+        lessons: [
+          {
+            id: "l1-time",
+            title: T("What time is it? L'ora e le preposizioni di tempo"),
+            objectives: [T("Dire l'ora con past, to, half, quarter e o'clock"), T("Usare at con l'ora, on con i giorni, in con le parti del giorno"), T("Capire a.m. e p.m.")],
+            estimatedMinutes: 16,
+            explanation: [
+              {
+                type: "paragraph",
+                text: T(
+                  "Per chiedere l'ora si dice «What time is it?» o, più cortese, «Have you got the time?». Nel parlato britannico l'ora si dice con past (dopo) e to (prima); in alternativa, ovunque, basta leggere le cifre: «seven fifteen», «eight forty-five».",
+                ),
+              },
+              {
+                type: "table",
+                caption: T("Che ora è?"),
+                headers: [T("Ora"), T("Con past / to"), T("Con le cifre")],
+                rows: [
+                  ["7:00", "seven o'clock", "seven o'clock"],
+                  ["7:10", "ten past seven", "seven ten"],
+                  ["7:15", "quarter past seven", "seven fifteen"],
+                  ["7:30", "half past seven", "seven thirty"],
+                  ["7:45", "quarter to eight", "seven forty-five"],
+                  ["7:50", "ten to eight", "seven fifty"],
+                ],
+                speakColumns: [1, 2],
+              },
+              {
+                type: "rule",
+                title: T("half past guarda indietro"),
+                text: T(
+                  "«half past seven» è 7:30, come l'italiano «le sette e mezza». Attenzione invece al tedesco «halb acht» e al russo «половина восьмого», che contano verso l'ora successiva: se studi più lingue, è il punto dove si fa confusione. Nel parlato britannico informale si sente anche «half seven» = 7:30.",
+                ),
+              },
+              {
+                type: "rule",
+                title: T("at, on, in"),
+                text: T(
+                  "at con l'ora e i momenti precisi: «at six», «at noon», «at night», «at the weekend» (britannico; americano «on the weekend»). on con i giorni e le date: «on Monday», «on Friday evening», «on 3 May». in con le parti del giorno e periodi più lunghi: «in the morning», «in the afternoon», «in the evening», «in July». I giorni si scrivono con la maiuscola.",
+                ),
+              },
+              { type: "rule", title: T("a.m. e p.m."), text: T("Negli orari scritti l'inglese usa spesso il formato a 12 ore: a.m. dalla mezzanotte a mezzogiorno, p.m. da mezzogiorno a mezzanotte. «The shop opens at 9 a.m. and closes at 6 p.m.» Gli orari dei treni e degli aerei usano anche le 24 ore.") },
+              {
+                type: "examples",
+                items: [
+                  { target: "What time is it? — It's quarter to ten.", translation: T("Che ore sono? — Sono le dieci meno un quarto.") },
+                  { target: "I've got a meeting at half past two on Thursday.", translation: T("Giovedì ho una riunione alle due e mezza.") },
+                  { target: "We usually go for a walk in the evening.", translation: T("Di solito la sera facciamo una passeggiata.") },
+                ],
+              },
+            ],
+            vocab: [
+              vocab("oclock", "o'clock", "adverb", "in punto (con le ore)", { notes: "Solo con le ore intere: «six o'clock», non «six thirty o'clock»." }),
+              vocab("half-past", "half past", "phrase", "e mezza", { notes: "half past seven = 7:30." }),
+              vocab("quarter", "quarter", "noun", "quarto", { coll: ["quarter past", "quarter to"] }),
+              vocab("monday", "Monday", "noun", "lunedì", { notes: "Maiuscola. «on Monday», «on Mondays» (ogni lunedì)." }),
+              vocab("morning", "morning", "noun", "mattina", { coll: ["in the morning", "on Monday morning"] }),
+              vocab("afternoon", "afternoon", "noun", "pomeriggio", { coll: ["in the afternoon"] }),
+              vocab("evening", "evening", "noun", "sera", { coll: ["in the evening"], notes: "«at night» per la notte." }),
+            ],
+            generate: ["meaning_choice", "match"],
+            exercises: [
+              choice("half-past", "vocabulary", ["en.time"], { q: "«It's half past eight.» Che ore sono?", native: true, nativeOptions: true, options: ["8:30", "7:30", "8:15"], why: "half past eight = le otto e mezza.", wrong: { 1: ["comprehension", "Non è come il tedesco «halb acht»: in inglese half past eight è 8:30."] } }),
+              choice("quarter-to", "vocabulary", ["en.time"], { q: "Le 11:45 si dicono:", native: true, options: ["quarter to twelve", "quarter past eleven", "quarter to eleven"], why: "Un quarto prima di mezzogiorno: quarter to twelve." }),
+              cloze("ten-past", "vocabulary", ["en.time"], { text: "It's ten ___ four. (4:10)", answers: ["past"], tr: "Sono le quattro e dieci.", why: "Minuti dopo l'ora: past.", errors: [["to", "comprehension", "«ten to four» è 3:50. Le 4:10: «ten past four»."]] }),
+              cloze("at-six", "grammar", ["en.prepositions.time"], { text: "The film starts ___ six o'clock.", answers: ["at"], tr: "Il film comincia alle sei.", why: "Con l'ora: at.", errors: [["on", "grammar", "«on» si usa con i giorni. Con l'ora: «at six»."], ["in", "grammar", "Con un'ora precisa: «at»."]] }),
+              cloze("on-monday", "grammar", ["en.prepositions.time"], { text: "I go swimming ___ Mondays.", answers: ["on"], tr: "Vado a nuotare il lunedì.", why: "Con i giorni: on." }),
+              cloze("in-the-morning", "grammar", ["en.prepositions.time"], { text: "I study ___ the morning.", answers: ["in"], tr: "Studio la mattina.", why: "Parti del giorno: in the morning.", errors: [["at", "grammar", "«at» va con l'ora e con «night». La mattina: «in the morning»."]] }),
+              choice("at-night", "grammar", ["en.prepositions.time"], { q: "Quale frase è corretta?", native: true, options: ["I can't sleep at night.", "I can't sleep in the night.", "I can't sleep on night."], why: "Espressione fissa: at night.", wrong: { 1: ["naturalness", "«in the night» si usa per un momento preciso di una notte («I woke up in the night»). In generale: «at night»."] } }),
+              match("days-en", ["en.time"], [["Tuesday", "martedì"], ["Wednesday", "mercoledì"], ["Thursday", "giovedì"], ["Saturday", "sabato"], ["Sunday", "domenica"]], "Wednesday si pronuncia [ˈwenzdeɪ]: la prima d è muta."),
+              translate("meeting-friday", "writing", ["en.prepositions.time", "en.time"], {
+                src: "Venerdì ho lezione alle nove.",
+                answers: ["I've got a lesson at nine on Friday.", "I have a lesson at nine on Friday.", "On Friday I've got a lesson at nine.", "On Friday I have a lesson at nine.", "I've got a class at nine on Friday.", "I have a class at nine on Friday.", "On Friday I've got a class at nine.", "On Friday I have a class at nine.", "I've got a lesson on Friday at nine.", "I have a lesson on Friday at nine."],
+                why: "on Friday, at nine; il pronome e «have (got)» sono obbligatori.",
+                errors: [["I have a lesson at nine in Friday.", "grammar", "Con i giorni: «on Friday»."]],
+              }),
+              choice("listen-opening", "listening", ["en.time", "en.prepositions.time"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Ascolta e rispondi.",
+                audio: "Thank you for calling Riverside Library. We're open from nine a.m. to seven p.m. on weekdays, and from ten to four on Saturdays. We're closed on Sundays.",
+                q: "🔊 A che ora chiude la biblioteca nei giorni feriali?",
+                options: ["Alle 19", "Alle 16", "Alle 21"],
+                why: "«from nine a.m. to seven p.m. on weekdays»: 7 p.m. = 19:00.",
+              }),
+              speak("speak-time", ["en.time"], { text: "What time is it? It's quarter past three.", tr: "Che ore sono? Sono le tre e un quarto.", why: "«quarter» [ˈkwɔːtə]: in britannico la r finale non si pronuncia." }),
+            ],
+          },
+          {
+            id: "l2-continuous",
+            title: T("What are you doing? Il present continuous"),
+            objectives: [T("Formare il present continuous con am / is / are + -ing"), T("Scrivere correttamente le forme in -ing"), T("Scegliere tra present simple (abitudini) e present continuous (adesso)")],
+            estimatedMinutes: 18,
+            explanation: [
+              {
+                type: "paragraph",
+                text: T(
+                  "Il present continuous descrive ciò che succede adesso o in questo periodo: «I'm reading», «She's working from home this week». Corrisponde all'italiano «sto leggendo», ma l'inglese lo usa molto di più: dove l'italiano dice «Che fai?» per «che stai facendo adesso», l'inglese dice «What are you doing?».",
+                ),
+              },
+              {
+                type: "table",
+                caption: T("Present continuous"),
+                headers: [T("Forma"), T("Esempio")],
+                rows: [
+                  ["affermativa", "I'm working. / She's working. / They're working."],
+                  ["negativa", "I'm not working. / He isn't working. / We aren't working."],
+                  ["domanda", "Are you working? / Is she working?"],
+                  ["risposta breve", "Yes, I am. / No, she isn't."],
+                ],
+                speakColumns: [1],
+              },
+              {
+                type: "rule",
+                title: T("Come si scrive -ing"),
+                text: T(
+                  "Di regola si aggiunge -ing: work → working, read → reading. La -e muta cade: make → making, write → writing (ma see → seeing). Con una vocale breve accentata seguita da una consonante, la consonante si raddoppia: run → running, sit → sitting, swim → swimming. -ie diventa -y: lie → lying.",
+                ),
+              },
+              {
+                type: "rule",
+                title: T("Simple o continuous?"),
+                text: T(
+                  "Present simple per abitudini, routine e fatti stabili: «I work in a bank», «He usually cooks». Present continuous per ciò che succede ora o in questo periodo: «I'm working at home today», «He's cooking right now». Parole spia: always, usually, every day → simple; now, at the moment, today, this week → continuous.",
+                ),
+              },
+              {
+                type: "rule",
+                title: T("Verbi che non vanno al continuous"),
+                text: T("I verbi di stato (like, love, want, know, understand, need, believe) restano al present simple anche quando si parla di adesso: «I want a coffee now», non «I'm wanting». «I understand», non «I'm understanding»."),
+              },
+              {
+                type: "examples",
+                items: [
+                  { target: "Where's Tom? — He's in the garden. He's playing football with the kids.", translation: T("Dov'è Tom? — È in giardino. Sta giocando a calcio con i bambini.") },
+                  { target: "I usually walk to work, but today I'm taking the bus because it's raining.", translation: T("Di solito vado al lavoro a piedi, ma oggi prendo l'autobus perché piove.") },
+                  { target: "Sorry, I can't talk now. I'm driving.", translation: T("Scusa, non posso parlare ora. Sto guidando.") },
+                ],
+              },
+              { type: "tip", text: T("«It's raining» (piove, adesso) usa il continuous; «It rains a lot in Manchester» (in generale) il simple.") },
+            ],
+            vocab: [
+              vocab("now", "now", "adverb", "adesso", { syn: ["at the moment", "right now"] }),
+              vocab("at-the-moment", "at the moment", "phrase", "in questo momento", {}),
+              vocab("today", "today", "adverb", "oggi", {}),
+              vocab("wait", "wait", "verb", "aspettare", { coll: ["wait for someone", "wait a minute"], notes: "«aspettare qualcuno» = wait for someone." }),
+              vocab("rain", "rain", "verb", "piovere", { coll: ["It's raining."], notes: "Anche nome: the rain." }),
+              vocab("busy", "busy", "adjective", "occupato, impegnato", { ipa: "/ˈbɪzi/", notes: "Si pronuncia [ˈbɪzi], con la u letta come una i breve." }),
+              vocab("drive", "drive", "verb", "guidare", { forms: [["-ing", "driving"]] }),
+            ],
+            generate: ["meaning_choice", "match", "produce"],
+            exercises: [
+              cloze("im-reading", "grammar", ["en.present-continuous"], { text: "Shh! I ___ reading. (be)", answers: ["'m", "am"], tr: "Shh! Sto leggendo.", why: "I + am + -ing.", errors: [["is", "grammar", "Con I: «am» («I'm reading»)."]] }),
+              cloze("is-raining", "grammar", ["en.present-continuous"], { text: "Take an umbrella. It's ___. (rain)", answers: ["raining"], tr: "Prendi un ombrello. Sta piovendo.", why: "Adesso: be + -ing, raining." }),
+              cloze("running", "grammar", ["en.present-continuous.spelling"], { text: "Look! The dog is ___ in the park. (run)", answers: ["running"], tr: "Guarda! Il cane corre nel parco.", why: "Vocale breve + consonante: si raddoppia, running.", errors: [["runing", "spelling", "In «run» la consonante finale si raddoppia: «running»."]] }),
+              cloze("making", "grammar", ["en.present-continuous.spelling"], { text: "Dad is ___ dinner. (make)", answers: ["making"], tr: "Papà sta preparando la cena.", why: "La -e muta cade: making.", errors: [["makeing", "spelling", "La -e finale cade davanti a -ing: «making»."]] }),
+              cloze("are-you-waiting", "grammar", ["en.present-continuous"], { text: "___ you waiting for the bus?", answers: ["Are"], tr: "Stai aspettando l'autobus?", why: "Domanda: Are + you + -ing.", errors: [["Do", "grammar", "Con il present continuous la domanda si fa con be: «Are you waiting…?»."]] }),
+              choice("simple-or-cont", "grammar", ["en.present-continuous", "en.present-simple"], { q: "I usually ___ to work, but today I'm taking the bus.", options: ["walk", "am walking", "walking"], why: "«usually» indica un'abitudine: present simple.", wrong: { 1: ["grammar", "Con «usually» (abitudine) si usa il present simple: «I usually walk»."] } }),
+              choice("now-continuous", "grammar", ["en.present-continuous", "en.present-simple"], { q: "Can you call later? I ___ a shower now.", options: ["'m having", "have", "having"], why: "Azione in corso adesso: present continuous.", wrong: { 1: ["grammar", "«now» indica un'azione in corso: «I'm having a shower»."], 2: ["grammar", "Manca l'ausiliare be: «I'm having»."] } }),
+              choice("stative", "grammar", ["en.present-continuous"], { q: "Quale frase è corretta?", native: true, options: ["I want a glass of water.", "I'm wanting a glass of water.", "I wanting a glass of water."], why: "want è un verbo di stato: resta al present simple.", wrong: { 1: ["grammar", "«want» non si usa al continuous: «I want a glass of water»."] } }),
+              order("what-doing", ["en.present-continuous"], { tokens: ["What", "are", "you", "doing", "at", "the", "moment?"], distractors: ["do"], tr: "Che cosa stai facendo in questo momento?", why: "Parola interrogativa + are + soggetto + -ing." }),
+              translate("im-busy", "writing", ["en.present-continuous"], {
+                src: "Non posso uscire, sto lavorando.",
+                answers: ["I can't go out, I'm working.", "I can't go out. I'm working.", "I can't go out because I'm working.", "I cannot go out, I am working.", "I can't go out, I am working."],
+                why: "Azione in corso: I'm working.",
+                errors: [["I can't go out, I work.", "grammar", "«I work» descrive un'abitudine. Adesso: «I'm working»."], ["I can't go out, I working.", "grammar", "Manca l'ausiliare: «I'm working»."]],
+              }),
+              choice("listen-phone", "listening", ["en.present-continuous"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Ascolta e rispondi.",
+                audio: "Hi Mum, it's me. I'm on the train. No, I'm not going home yet, I'm meeting Jess in town first. We're having dinner at that Thai place. I'll call you later!",
+                q: "🔊 Che cosa sta facendo chi parla?",
+                options: ["È sul treno per incontrare un'amica", "Sta tornando a casa", "Sta cenando in un ristorante thailandese"],
+                why: "«I'm on the train… I'm not going home yet, I'm meeting Jess in town first.»",
+              }),
+              speak("speak-continuous", ["en.present-continuous"], { text: "Sorry, I can't talk now. I'm driving.", tr: "Scusa, non posso parlare ora. Sto guidando.", why: "«can't» in britannico [kɑːnt], in americano [kænt]." }),
+            ],
+          },
+          {
+            id: "test",
+            kind: "unit_test",
+            title: T("Verifica: l'ora e il present continuous"),
+            objectives: [T("Dimostrare di saper dire l'ora, usare at / on / in e scegliere tra present simple e continuous")],
+            estimatedMinutes: 12,
+            exercises: [
+              choice("t-to", "vocabulary", ["en.time"], { q: "«It's twenty to five.» Che ore sono?", native: true, nativeOptions: true, options: ["4:40", "5:20", "4:20"], why: "Venti minuti alle cinque: 4:40." }),
+              cloze("t-on", "grammar", ["en.prepositions.time"], { text: "See you ___ Saturday!", answers: ["on"], tr: "Ci vediamo sabato!", why: "Con i giorni: on." }),
+              cloze("t-in", "grammar", ["en.prepositions.time"], { text: "She works ___ the afternoon.", answers: ["in"], tr: "Lavora il pomeriggio.", why: "in the afternoon." }),
+              cloze("t-at", "grammar", ["en.prepositions.time"], { text: "The shop closes ___ 6 p.m.", answers: ["at"], tr: "Il negozio chiude alle 18.", why: "Con l'ora: at." }),
+              cloze("t-swimming", "grammar", ["en.present-continuous.spelling"], { text: "The children are ___ in the lake. (swim)", answers: ["swimming"], tr: "I bambini stanno nuotando nel lago.", why: "swim → swimming (raddoppio)." }),
+              choice("t-isnt", "grammar", ["en.present-continuous"], { q: "Mark ___ working today. He's ill.", options: ["isn't", "doesn't", "aren't"], why: "Negazione del continuous: isn't + -ing." }),
+              choice("t-choose", "grammar", ["en.present-continuous", "en.present-simple"], { q: "My sister ___ in Berlin. She moved there in 2019.", options: ["lives", "is living", "living"], why: "Situazione stabile: present simple.", wrong: { 1: ["grammar", "Per una situazione stabile si usa il present simple: «lives». Il continuous indicherebbe una sistemazione temporanea."] } }),
+              translate("t-what-doing", "writing", ["en.present-continuous"], {
+                src: "Che cosa stai facendo?",
+                answers: ["What are you doing?", "What're you doing?"],
+                why: "What + are + you + doing.",
+                errors: [["What do you do?", "semantic", "«What do you do?» significa «che lavoro fai?». Per adesso: «What are you doing?»."], ["What you are doing?", "syntax", "Nella domanda be va prima del soggetto: «What are you doing?»."]],
+              }),
+              choice("t-listen", "listening", ["en.present-continuous", "en.time"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Ascolta e rispondi.",
+                audio: "It's half past seven on Sunday evening. My dad is watching the news, my brother is doing his homework, and I'm writing this message to you.",
+                q: "🔊 Che cosa sta facendo il fratello?",
+                options: ["I compiti", "Guarda il telegiornale", "Scrive un messaggio"],
+                why: "«my brother is doing his homework».",
+              }),
+              speak("t-speak", ["en.present-continuous", "en.present-simple"], { text: "I usually cook, but today my husband is cooking.", tr: "Di solito cucino io, ma oggi cucina mio marito.", why: "usually → simple; today → continuous." }),
             ],
           },
         ],

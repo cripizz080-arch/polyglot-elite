@@ -19,6 +19,8 @@ export const deTopics: Record<string, string> = {
   "de.possessiv.sein-ihr": "Possessivi: sein o ihr",
   "de.negation.kein": "Negazione con kein",
   "de.familie": "La famiglia",
+  "de.zeitangaben": "Indicazioni di tempo (um, am, von … bis)",
+  "de.verben.trennbar": "Verbi separabili",
   "de.kasus.dativ": "Dativo",
   "de.konjunktiv1": "Konjunktiv I",
   "de.konjunktiv2": "Konjunktiv II",

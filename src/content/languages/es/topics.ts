@@ -17,6 +17,8 @@ export const esTopics: Record<string, string> = {
   "es.gustar.tambien-tampoco": "También e tampoco",
   "es.cantidades": "Quantità (un kilo de…)",
   "es.precios": "Prezzi e acquisti",
+  "es.dias": "I giorni della settimana",
+  "es.reflexivos": "Verbi riflessivi",
   "es.horas": "L'ora",
   "es.infinitivo.condicional": "Infinito con valore condizionale (de + infinito)",
   "es.ir-a": "Futuro con ir a + infinito",
