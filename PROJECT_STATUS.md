@@ -36,10 +36,10 @@ Il percorso completo, con lettura, ascolto, scrittura, l'avvio di un compito ora
 
 | Lingua | Lezioni | Esercizi (scritti a mano) | Parole (lezioni + glossari) | Item del test d'ingresso | Testi del Reading Studio |
 |---|---|---|---|---|---|
-| Inglese | 8 | 91 (62) | 139 | 31 | 10: 2 A1, 2 A2, 1 B1, 2 B2, 2 C1 (Austen), 1 C2 (Mill) |
-| Spagnolo | 13 | 156 (103) | 178 | 32 | 10: 2 A1, 2 A2, 2 B1, 1 B2, 2 C1 (Cervantes), 1 C2 (Unamuno) |
-| Tedesco | 10 | 122 (78) | 162 | 30 | 10: 2 A1, 2 A2, 2 B1, 1 B2, 2 C1 (Kafka), 1 C2 (Kant) |
-| Russo | 9 | 115 (75) | 166 | 30 | 10: 2 A1, 2 A2, 2 B1, 1 B2, 2 C1 (Tolstoj), 1 C2 (Dostoevskij) |
+| Inglese | 11 | 131 (92) | 183 | 31 | 10: 2 A1, 2 A2, 1 B1, 2 B2, 2 C1 (Austen), 1 C2 (Mill) |
+| Spagnolo | 16 | 198 (135) | 221 | 32 | 10: 2 A1, 2 A2, 2 B1, 1 B2, 2 C1 (Cervantes), 1 C2 (Unamuno) |
+| Tedesco | 13 | 163 (109) | 206 | 30 | 10: 2 A1, 2 A2, 2 B1, 1 B2, 2 C1 (Kafka), 1 C2 (Kant) |
+| Russo | 12 | 155 (105) | 207 | 30 | 10: 2 A1, 2 A2, 2 B1, 1 B2, 2 C1 (Tolstoj), 1 C2 (Dostoevskij) |
 
 Listening Lab: sei ascolti per lingua, uno per livello dall'A1 al C2 (24 in tutto). Due sono testi autentici letti da una voce sintetica: l'inizio e la fine di *Vor dem Gesetz* di Kafka (1915) e l'inizio di *Дама с собачкой* di Čechov (1899).
 
@@ -50,7 +50,7 @@ Listening Lab: sei ascolti per lingua, uno per livello dall'A1 al C2 (24 in tutt
 | Tedesco | Beim Bäcker (A1), Eine Nachricht von Paul (A2), Von Berlin aufs Land (B1), Handyverbot an Schulen? (B2), Warum hat das Deutsche so lange Wörter? (C1), Vor dem Gesetz (C2) | 2 voci: tedesco standard (m, f) |
 | Russo | Как пройти к метро? (A1), Сообщение от Игоря (A2), На велосипеде до Байкала (B1), Нужно ли учить детей писать от руки? (B2), Зачем русскому глаголу два вида? (C1), Дама с собачкой (C2) | 2 voci: russo standard (m, f) |
 
-Le lezioni coprono **A0 e A1**. I livelli A2–C2 hanno obiettivi «can do» definiti e compaiono nel percorso come «in preparazione». Il test d'ingresso contiene item fino al C2, quindi stima correttamente anche studenti avanzati. Uno studente intermedio o avanzato oggi trova, oltre al tutor e al ripasso, i testi del Reading Studio fino al C2 (dieci per lingua, tra cui due testi autentici di pubblico dominio), ma nessuna lezione sopra l'A1. Questo resta il limite principale del prodotto.
+Le lezioni coprono **A0 e A1**. Ogni lingua ha ora anche un'unità A1 sul presente dei verbi, scritta secondo la propria grammatica: in tedesco il Präsens regolare, haben e i verbi con cambio vocalico, con il verbo in seconda posizione; in spagnolo il presente regolare, i verbi con dittongo e quelli irregolari alla prima persona; in russo la prima e la seconda coniugazione, жить e любить; in inglese il present simple con la -s della terza persona, do / does e gli avverbi di frequenza. L'A1 non è ancora completo: mancano famiglia, vita quotidiana, cibo e acquisti, luoghi e indicazioni. I livelli A2–C2 hanno obiettivi «can do» definiti e compaiono nel percorso come «in preparazione». Il test d'ingresso contiene item fino al C2, quindi stima correttamente anche studenti avanzati. Uno studente intermedio o avanzato oggi trova, oltre al tutor e al ripasso, i testi del Reading Studio fino al C2 (dieci per lingua, tra cui due testi autentici di pubblico dominio), ma nessuna lezione sopra l'A1. Questo resta il limite principale del prodotto.
 
 ## Funzionalità completate e verificate
 

@@ -16,7 +16,7 @@ export const spanish: CourseDef = {
   name: T("Spagnolo"),
   nativeName: "Español",
   status: "available",
-  contentVersion: 2,
+  contentVersion: 3,
   config: {
     script: { code: "Latn", name: T("Alfabeto latino (con ñ)"), direction: "ltr", usesSpaces: true, hasLetterCase: true },
     speech: {

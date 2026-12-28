@@ -1,4 +1,4 @@
-/** Spanish — A1: identity (ser, nationalities, articles & gender), family (tener, possessives). */
+/** Spanish — A1: identity (ser, nationalities, articles & gender), family (tener, possessives), present tense (regular, stem-changing, irregular yo), questions. */
 import type { ModuleDef } from "../../types";
 import { T, choice, cloze, translate, order, dictation, speak, match, vocab } from "../../dsl";
 
@@ -460,6 +460,238 @@ export const esA1: ModuleDef[] = [
               }),
               dictation("t-dict", ["es.familia"], { audio: "Tengo dos hermanas.", tr: "Ho due sorelle.", why: "«hermanas» con la h muta." }),
               speak("t-speak", ["es.posesivos.articulo"], { text: "Mi madre se llama Carmen.", tr: "Mia madre si chiama Carmen.", why: "Niente articolo davanti a «mi»." }),
+            ],
+          },
+        ],
+      },
+      /* ─────────────── Unit 6 — present tense ─────────────── */
+      {
+        id: "u6-mi-dia",
+        title: T("La mia giornata: il presente"),
+        goal: T("Coniugare al presente i verbi regolari in -ar, -er, -ir, i verbi con dittongo (e → ie, o → ue, e → i) e i verbi irregolari alla prima persona; fare domande con qué, dónde, cuándo, cómo, quién."),
+        lessons: [
+          {
+            id: "l1-presente-regular",
+            title: T("Il presente dei verbi regolari"),
+            objectives: [T("Coniugare hablar, comer e vivir e tutti i verbi regolari"), T("Omettere il pronome soggetto come in italiano"), T("Distinguere le desinenze di -er e -ir con nosotros e vosotros")],
+            estimatedMinutes: 18,
+            explanation: [
+              {
+                type: "paragraph",
+                text: T(
+                  "In spagnolo i verbi si dividono in tre gruppi secondo la fine dell'infinito: -ar (hablar), -er (comer), -ir (vivir). Il presente si forma come in italiano: radice + desinenza. Anche il pronome soggetto si omette come in italiano («hablo español», non «yo hablo español»): si usa solo per contrasto o enfasi («yo trabajo, tú no»).",
+                ),
+              },
+              {
+                type: "table",
+                caption: T("Presente dei verbi regolari"),
+                headers: [T("Persona"), T("hablar"), T("comer"), T("vivir")],
+                rows: [
+                  ["yo", "hablo", "como", "vivo"],
+                  ["tú", "hablas", "comes", "vives"],
+                  ["él / ella / usted", "habla", "come", "vive"],
+                  ["nosotros/as", "hablamos", "comemos", "vivimos"],
+                  ["vosotros/as", "habláis", "coméis", "vivís"],
+                  ["ellos / ellas / ustedes", "hablan", "comen", "viven"],
+                ],
+                speakColumns: [1, 2, 3],
+              },
+              {
+                type: "rule",
+                title: T("-er e -ir si separano solo con nosotros e vosotros"),
+                text: T(
+                  "Comer e vivir hanno le stesse desinenze tranne due: comemos / vivimos, coméis / vivís. Le forme di vosotros portano sempre l'accento grafico (habláis, coméis, vivís). Con «usted» e «ustedes» si usa la 3ª persona, come il «Lei» italiano: «¿Usted habla inglés?».",
+                ),
+              },
+              {
+                type: "rule",
+                title: T("Attenzione all'italiano"),
+                text: T(
+                  "«Vivo en Roma», «trabajo en un banco»: per lo stato in luogo con le città lo spagnolo usa «en», non «a». La 3ª plurale finisce in -an / -en (hablan, comen), non in -ano / -ono come in italiano.",
+                ),
+              },
+              {
+                type: "examples",
+                items: [
+                  { target: "Vivo en Sevilla y trabajo en una escuela.", translation: T("Abito a Siviglia e lavoro in una scuola.") },
+                  { target: "¿Coméis en casa? — No, comemos en la oficina.", translation: T("Mangiate a casa? — No, mangiamo in ufficio.") },
+                  { target: "Mis padres hablan tres idiomas.", translation: T("I miei genitori parlano tre lingue.") },
+                ],
+              },
+              { type: "tip", text: T("Il presente spagnolo, come quello italiano, si usa anche per abitudini («todos los días estudio una hora») e per il futuro vicino («mañana trabajo»).") },
+            ],
+            vocab: [
+              vocab("hablar", "hablar", "verb", "parlare", { forms: [["yo", "hablo"], ["tú", "hablas"], ["vosotros", "habláis"]], coll: ["hablar español", "hablar con alguien", "hablar por teléfono"], freq: 1 }),
+              vocab("trabajar", "trabajar", "verb", "lavorare", { forms: [["yo", "trabajo"], ["ellos", "trabajan"]], coll: ["trabajar en una empresa", "trabajar desde casa"] }),
+              vocab("estudiar", "estudiar", "verb", "studiare", { forms: [["yo", "estudio"], ["nosotros", "estudiamos"]] }),
+              vocab("comer", "comer", "verb", "mangiare; pranzare", { forms: [["yo", "como"], ["nosotros", "comemos"], ["vosotros", "coméis"]], notes: "In Spagna «comer» indica anche il pasto di mezzogiorno: «¿A qué hora comes?»." }),
+              vocab("vivir", "vivir", "verb", "vivere, abitare", { forms: [["yo", "vivo"], ["nosotros", "vivimos"], ["vosotros", "vivís"]], coll: ["vivir en Madrid", "vivir solo"] }),
+              vocab("escribir", "escribir", "verb", "scrivere", { forms: [["yo", "escribo"], ["nosotros", "escribimos"]] }),
+              vocab("todos-los-dias", "todos los días", "phrase", "tutti i giorni, ogni giorno"),
+              vocab("idioma", "el idioma", "noun", "la lingua (parlata)", { gender: "m", notes: "Maschile anche se finisce in -a, come «el problema»." }),
+            ],
+            generate: ["meaning_choice", "match"],
+            exercises: [
+              cloze("hablo", "grammar", ["es.presente.regular"], { text: "___ un poco de alemán.", answers: ["Hablo"], tr: "Parlo un po' di tedesco.", why: "yo → -o: hablo. Il pronome si omette.", errors: [["Habla", "grammar", "«habla» è la 3ª persona (él, ella, usted). Per «io»: «hablo»."]] }),
+              cloze("vivimos", "grammar", ["es.presente.regular"], { text: "Nosotros ___ en Valencia.", answers: ["vivimos"], tr: "Abitiamo a Valencia.", why: "Verbo in -ir: nosotros → -imos.", errors: [["vivemos", "morphology", "«-emos» è dei verbi in -er (comemos). Vivir è in -ir: «vivimos»."]] }),
+              cloze("comeis", "grammar", ["es.presente.regular"], { text: "¿Vosotros ___ en casa hoy?", answers: ["coméis"], tr: "Voi mangiate a casa oggi?", why: "vosotros, verbo in -er: -éis, con accento.", errors: [["comeis", "accent", "Le forme di vosotros portano l'accento: «coméis»."], ["comís", "morphology", "«-ís» è dei verbi in -ir (vivís). Comer è in -er: «coméis»."]] }),
+              cloze("trabajan", "grammar", ["es.presente.regular"], { text: "Mis hermanos ___ en un hotel.", answers: ["trabajan"], tr: "I miei fratelli lavorano in un albergo.", why: "ellos → -an.", errors: [["trabajano", "morphology", "Interferenza dall'italiano: la 3ª plurale spagnola finisce in -an, «trabajan»."]] }),
+              choice("en-roma", "grammar", ["es.presente.regular", "es.contraste.preposiciones"], {
+                q: "Come si dice «Abito a Roma»?",
+                native: true,
+                options: ["Vivo en Roma.", "Vivo a Roma.", "Yo vivo a Roma."],
+                why: "Lo stato in luogo con le città vuole «en».",
+                wrong: { 1: ["lexical", "Calco dall'italiano: in spagnolo «a» indica movimento (voy a Roma). Per dove abiti: «en»."], 2: ["lexical", "Il pronome si può omettere, ma l'errore è «a»: serve «en Roma»."] },
+              }),
+              order("todos-los-dias", ["es.presente.regular"], { tokens: ["Todos", "los", "días", "estudio", "español."], distractors: ["estudia"], tr: "Ogni giorno studio spagnolo.", why: "Il presente esprime l'abitudine; con «yo» la desinenza è -o.", alt: [] }),
+              translate("escribimos", "writing", ["es.presente.regular"], {
+                src: "Scriviamo un'email a Marta.",
+                answers: ["Escribimos un correo a Marta.", "Escribimos un email a Marta.", "Escribimos un e-mail a Marta.", "Escribimos un mensaje a Marta."],
+                why: "escribir (-ir): nosotros escribimos. «Email» si dice anche «correo (electrónico)».",
+                errors: [["Escrivimos un correo a Marta.", "spelling", "In spagnolo «escribir» si scrive con la b."]],
+              }),
+              choice("read-carlos", "reading", ["es.presente.regular"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Leggi e rispondi.",
+                passage: "Carlos vive en Bilbao con su novia. Trabaja en un banco por la mañana y por la tarde estudia inglés. Los sábados comen con los padres de ella.",
+                q: "Che cosa fa Carlos il pomeriggio?",
+                options: ["Studia inglese", "Lavora in banca", "Pranza con i genitori della ragazza"],
+                why: "«Por la tarde estudia inglés». In banca lavora la mattina; con i genitori pranzano il sabato.",
+              }),
+              dictation("dict-viven", ["es.presente.regular"], { audio: "Ellos viven en Málaga.", tr: "Loro abitano a Malaga.", why: "Málaga porta l'accento grafico sulla prima a (parola sdrucciola)." }),
+              speak("speak-hablo", ["es.presente.regular"], { text: "Vivo en Roma, trabajo en una oficina y estudio español.", tr: "Abito a Roma, lavoro in un ufficio e studio spagnolo.", why: "La b e la v si pronunciano allo stesso modo: «vivo» [ˈbiβo]." }),
+            ],
+          },
+          {
+            id: "l2-irregulares",
+            title: T("Verbi con dittongo, «yo» irregolare e domande"),
+            objectives: [T("Coniugare i verbi con dittongo e → ie, o → ue e il cambio e → i"), T("Usare hacer, salir, poner, conocer alla prima persona"), T("Fare domande con qué, dónde, cuándo, cómo, quién e scrivere la tilde sugli interrogativi")],
+            estimatedMinutes: 20,
+            explanation: [
+              {
+                type: "rule",
+                title: T("Il dittongo cade dove cade l'accento"),
+                text: T(
+                  "In molti verbi frequenti la vocale della radice si trasforma quando porta l'accento: e → ie (querer: quiero), o → ue (poder: puedo), e → i (pedir: pido). Succede con yo, tú, él e ellos; NON con nosotros e vosotros, perché lì l'accento cade sulla desinenza: queremos, podéis. È la «forma a scarpa»: le quattro persone che cambiano disegnano una scarpa nella tabella.",
+                ),
+              },
+              {
+                type: "table",
+                caption: T("Tre modelli di cambio vocalico"),
+                headers: [T("Persona"), T("querer (e → ie)"), T("poder (o → ue)"), T("pedir (e → i)")],
+                rows: [
+                  ["yo", "quiero", "puedo", "pido"],
+                  ["tú", "quieres", "puedes", "pides"],
+                  ["él / ella / usted", "quiere", "puede", "pide"],
+                  ["nosotros/as", "queremos", "podemos", "pedimos"],
+                  ["vosotros/as", "queréis", "podéis", "pedís"],
+                  ["ellos / ellas / ustedes", "quieren", "pueden", "piden"],
+                ],
+                speakColumns: [1, 2, 3],
+              },
+              {
+                type: "paragraph",
+                text: T(
+                  "Altri verbi dello stesso tipo: e → ie empezar (empiezo), pensar (pienso), preferir (prefiero); o → ue dormir (duermo), volver (vuelvo), costar (cuesta); e → i repetir (repito), servir (sirve). Il cambio non si vede dall'infinito: va imparato con il verbo, come il genere dei nomi.",
+                ),
+              },
+              {
+                type: "rule",
+                title: T("Irregolari solo alla prima persona"),
+                text: T("Alcuni verbi sono irregolari solo con «yo» e regolari nel resto: hacer → hago, salir → salgo, poner → pongo, conocer → conozco, saber → sé, ver → veo. Esempio: hago, haces, hace, hacemos, hacéis, hacen."),
+              },
+              {
+                type: "rule",
+                title: T("Le parole interrogative portano la tilde"),
+                text: T(
+                  "qué (che cosa), quién (chi), dónde (dove), cuándo (quando), cómo (come), cuánto (quanto), por qué (perché). Nelle domande, anche indirette, si scrivono con l'accento: «¿Dónde vives?», «No sé dónde vive». Senza accento sono altre parole: «donde vivo» (dove abito, relativo), «porque» (perché, nella risposta). E la domanda si apre con «¿».",
+                ),
+              },
+              {
+                type: "examples",
+                items: [
+                  { target: "¿Qué haces los domingos? — Duermo mucho y salgo con amigos.", translation: T("Che cosa fai la domenica? — Dormo molto ed esco con gli amici.") },
+                  { target: "¿Cuándo empieza la clase? — Empieza a las nueve.", translation: T("Quando comincia la lezione? — Comincia alle nove.") },
+                  { target: "¿Puedes repetir, por favor?", translation: T("Puoi ripetere, per favore?") },
+                ],
+              },
+            ],
+            vocab: [
+              vocab("querer", "querer", "verb", "volere; voler bene", { forms: [["yo", "quiero"], ["nosotros", "queremos"]], notes: "e → ie. «Te quiero» = ti voglio bene.", freq: 1 }),
+              vocab("poder", "poder", "verb", "potere", { forms: [["yo", "puedo"], ["nosotros", "podemos"]], notes: "o → ue." }),
+              vocab("dormir", "dormir", "verb", "dormire", { forms: [["yo", "duermo"], ["nosotros", "dormimos"]], notes: "o → ue." }),
+              vocab("volver", "volver", "verb", "tornare", { forms: [["yo", "vuelvo"], ["nosotros", "volvemos"]], notes: "o → ue.", coll: ["volver a casa", "volver tarde"] }),
+              vocab("empezar", "empezar", "verb", "cominciare", { forms: [["yo", "empiezo"], ["nosotros", "empezamos"]], notes: "e → ie." }),
+              vocab("hacer", "hacer", "verb", "fare", { forms: [["yo", "hago"], ["tú", "haces"]], notes: "Irregolare solo con «yo»: hago.", coll: ["hacer deporte", "hacer la compra", "hacer los deberes"] }),
+              vocab("salir", "salir", "verb", "uscire; partire", { forms: [["yo", "salgo"], ["tú", "sales"]], notes: "Irregolare con «yo»: salgo.", coll: ["salir con amigos", "salir de casa"] }),
+              vocab("donde-interr", "¿dónde?", "adverb", "dove? (nelle domande)", { notes: "Con la tilde nelle domande; «donde» senza tilde è il relativo." }),
+            ],
+            generate: ["meaning_choice", "match", "produce"],
+            exercises: [
+              cloze("quiero", "grammar", ["es.presente.diptongo"], { text: "___ un café con leche, por favor.", answers: ["Quiero"], tr: "Vorrei un caffellatte, per favore.", why: "querer: e → ie con yo, «quiero».", errors: [["Quero", "morphology", "Manca il dittongo: con l'accento sulla radice e → ie, «quiero»."]] }),
+              cloze("podemos", "grammar", ["es.presente.diptongo"], { text: "Hoy no ___ salir.", answers: ["podemos", "puedo", "puedes", "puede", "pueden", "podéis"], tr: "Oggi non possiamo uscire.", why: "Senza soggetto vanno bene tutte le persone; nota che con nosotros e vosotros non c'è dittongo: podemos, podéis.", errors: [["puedemos", "morphology", "Con nosotros l'accento cade sulla desinenza e il dittongo non c'è: «podemos»."]] }),
+              cloze("duerme", "grammar", ["es.presente.diptongo"], { text: "El bebé ___ toda la noche.", answers: ["duerme"], tr: "Il bambino dorme tutta la notte.", why: "dormir: o → ue con él, «duerme».", errors: [["dorme", "morphology", "Interferenza dall'italiano: in spagnolo o → ue, «duerme»."]] }),
+              cloze("pide", "grammar", ["es.presente.diptongo"], { text: "Ana siempre ___ pescado en este restaurante.", answers: ["pide"], tr: "Ana ordina sempre pesce in questo ristorante.", why: "pedir: e → i con ella, «pide».", errors: [["pede", "morphology", "pedir cambia e → i: «pide»."]] }),
+              cloze("hago", "grammar", ["es.presente.yo-irregular"], { text: "Los lunes ___ deporte.", answers: ["hago"], tr: "Il lunedì faccio sport.", why: "hacer è irregolare con yo: «hago».", errors: [["hace", "grammar", "«hace» è la 3ª persona. Con «yo»: «hago»."], ["haco", "morphology", "La forma di «yo» è irregolare: «hago», con la g."]] }),
+              choice("salgo", "grammar", ["es.presente.yo-irregular"], { q: "Il venerdì sera ___ con mis amigos.", options: ["salgo", "salo", "sale"], why: "salir: yo salgo.", wrong: { 1: ["morphology", "salir è irregolare alla prima persona: «salgo»."] } }),
+              choice("donde", "grammar", ["es.interrogativos"], {
+                q: "Quale domanda è scritta correttamente?",
+                native: true,
+                options: ["¿Dónde vives?", "¿Donde vives?", "Dónde vives?"],
+                why: "Gli interrogativi portano la tilde, e la domanda si apre con «¿».",
+                wrong: { 1: ["accent", "Nelle domande «dónde» porta l'accento."], 2: ["punctuation", "In spagnolo la domanda si apre con il punto interrogativo rovesciato: «¿Dónde…?»."] },
+              }),
+              order("cuando-empieza", ["es.interrogativos", "es.presente.diptongo"], { tokens: ["¿Cuándo", "empieza", "la", "película?"], distractors: ["empeza"], tr: "Quando comincia il film?", why: "Interrogativo con tilde, poi il verbo (e → ie: empieza), poi il soggetto." }),
+              match("interrogativos", ["es.interrogativos"], [["¿qué?", "che cosa?"], ["¿quién?", "chi?"], ["¿dónde?", "dove?"], ["¿cuándo?", "quando?"], ["¿cómo?", "come?"]], "Nelle domande gli interrogativi portano sempre la tilde."),
+              translate("vuelvo", "writing", ["es.presente.diptongo"], {
+                src: "Torno a casa alle sei.",
+                answers: ["Vuelvo a casa a las seis.", "Regreso a casa a las seis."],
+                why: "volver: o → ue con yo, «vuelvo». Per il moto verso casa si usa «a casa».",
+                errors: [["Volvo a casa a las seis.", "morphology", "Con «yo» volver ha il dittongo: «vuelvo»."], ["Vuelvo a casa a seis.", "grammar", "L'ora vuole l'articolo: «a las seis»."]],
+              }),
+              choice("listen-agenda", "listening", ["es.presente.diptongo", "es.presente.yo-irregular"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Ascolta e rispondi.",
+                audio: "Hola, soy Lucía. Normalmente salgo de casa a las ocho, pero hoy empiezo a trabajar más tarde y puedo dormir una hora más.",
+                q: "🔊 Perché oggi Lucía può dormire di più?",
+                options: ["Perché comincia a lavorare più tardi", "Perché non lavora", "Perché esce di casa alle otto"],
+                why: "«Hoy empiezo a trabajar más tarde y puedo dormir una hora más».",
+              }),
+              speak("speak-que-haces", ["es.interrogativos", "es.presente.yo-irregular"], { text: "¿Qué haces el fin de semana? Salgo con amigos y duermo mucho.", tr: "Che cosa fai nel fine settimana? Esco con gli amici e dormo molto.", why: "Nella domanda con «qué» l'intonazione scende alla fine." }),
+            ],
+          },
+          {
+            id: "test",
+            kind: "unit_test",
+            title: T("Verifica: il presente"),
+            objectives: [T("Dimostrare di saper coniugare al presente verbi regolari, con dittongo e con «yo» irregolare, e di formulare domande")],
+            estimatedMinutes: 14,
+            exercises: [
+              cloze("t-estudia", "grammar", ["es.presente.regular"], { text: "Mi hermana ___ medicina en Salamanca.", answers: ["estudia"], tr: "Mia sorella studia medicina a Salamanca.", why: "ella → -a: estudia." }),
+              cloze("t-viven", "grammar", ["es.presente.regular"], { text: "¿Dónde ___ tus padres?", answers: ["viven"], tr: "Dove abitano i tuoi genitori?", why: "ellos → -en (verbo in -ir): viven.", errors: [["vivon", "morphology", "La 3ª plurale dei verbi in -er/-ir finisce in -en: «viven»."]] }),
+              cloze("t-hablais", "grammar", ["es.presente.regular"], { text: "¿___ francés, chicos?", answers: ["Habláis"], tr: "Parlate francese, ragazzi?", why: "vosotros → -áis, con accento.", errors: [["Hablais", "accent", "Le forme di vosotros portano l'accento: «habláis»."]] }),
+              cloze("t-cuesta", "grammar", ["es.presente.diptongo"], { text: "¿Cuánto ___ este libro?", answers: ["cuesta"], tr: "Quanto costa questo libro?", why: "costar: o → ue con la 3ª persona, «cuesta».", errors: [["costa", "morphology", "costar ha il dittongo: «cuesta»."]] }),
+              cloze("t-prefiero", "grammar", ["es.presente.diptongo"], { text: "Yo ___ el té al café.", answers: ["prefiero"], tr: "Preferisco il tè al caffè.", why: "preferir: e → ie con yo, «prefiero»." }),
+              choice("t-conozco", "grammar", ["es.presente.yo-irregular"], { q: "No ___ a tu hermano.", options: ["conozco", "conoco", "conoce"], why: "conocer: yo conozco.", wrong: { 1: ["morphology", "conocer è irregolare alla prima persona: «conozco»."] } }),
+              choice("t-que", "grammar", ["es.interrogativos"], { q: "¿___ te llamas? — Me llamo Diego.", options: ["Cómo", "Qué", "Quién"], why: "Per chiedere il nome: «¿Cómo te llamas?» (letteralmente: come ti chiami?)." , wrong: { 1: ["lexical", "Calco dall'italiano «che nome hai»: in spagnolo si dice «¿Cómo te llamas?»."] } }),
+              translate("t-empiezo", "writing", ["es.presente.diptongo"], {
+                src: "Comincio a lavorare alle nove.",
+                answers: ["Empiezo a trabajar a las nueve.", "Comienzo a trabajar a las nueve."],
+                why: "empezar (e → ie) + a + infinito; ora con l'articolo: a las nueve.",
+                errors: [["Empezo a trabajar a las nueve.", "morphology", "Con «yo» empezar ha il dittongo: «empiezo»."]],
+              }),
+              choice("t-listen", "listening", ["es.presente.regular"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Ascolta e rispondi.",
+                audio: "Mi amigo Pablo vive en Granada. Trabaja en una librería y los domingos juega al fútbol con su hijo.",
+                q: "🔊 Dove lavora Pablo?",
+                options: ["In una libreria", "In una biblioteca", "In una scuola di calcio"],
+                why: "«Trabaja en una librería»: libreria. Falso amico: «biblioteca» in spagnolo è la biblioteca, «librería» la libreria.",
+              }),
+              speak("t-speak", ["es.presente.diptongo"], { text: "¿Puedes venir mañana? No, mañana no puedo, trabajo todo el día.", tr: "Puoi venire domani? No, domani non posso, lavoro tutto il giorno.", why: "puedes / puedo: il dittongo ue si pronuncia come una sola sillaba." }),
             ],
           },
         ],

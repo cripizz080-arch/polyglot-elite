@@ -16,7 +16,7 @@ export const russian: CourseDef = {
   name: T("Russo"),
   nativeName: "Русский",
   status: "available",
-  contentVersion: 2,
+  contentVersion: 3,
   config: {
     script: {
       code: "Cyrl",

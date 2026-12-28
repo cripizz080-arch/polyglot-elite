@@ -19,6 +19,7 @@ Fatto:
 - Stima dinamica del livello per competenza da tutte le attività valutate (lezioni, letture, ascolti, scrittura, parlato, esami), basata su qualità, quantità e stabilità nel tempo; il livello del corso sale solo con un profilo affidabile.
 
 Manca:
+- Completamento dell'A1: dopo il presente dei verbi (fatto nelle quattro lingue), famiglia, vita quotidiana, cibo e acquisti, luoghi e indicazioni.
 - Contenuti A2, B1, B2, C1, C2 (priorità assoluta).
 - Esami di fine modulo e di fine livello.
 

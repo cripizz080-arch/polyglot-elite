@@ -1,6 +1,6 @@
-/** Deutsch A1 — «sein», Ja/Nein-Fragen, Genus und Artikel. */
+/** Deutsch A1 — «sein», Ja/Nein-Fragen, Genus und Artikel; Präsens, haben, Vokalwechsel, W-Fragen. */
 import type { ModuleDef } from "../../types";
-import { T, choice, cloze, translate, order, dictation, speak, vocab } from "../../dsl";
+import { T, choice, cloze, translate, order, match, dictation, speak, vocab } from "../../dsl";
 
 export const deA1: ModuleDef[] = [
   {
@@ -193,6 +193,273 @@ export const deA1: ModuleDef[] = [
               translate("t-name", "writing", ["de.nomen.genus"], { src: "Il nome è bello.", answers: ["Der Name ist schön.", "Der Name ist schön"], why: "«der Name»: in -e, ma maschile.", errors: [["Die Name ist schön.", "grammar", "«Name» è un'eccezione: termina in -e ma è maschile (der Name)."]] }),
               choice("t-listen", "listening", ["de.verben.sein"], { nativeOptions: true, q: "🔊 Chi è Tobias?", native: true, instr: "Ascolta e rispondi.", audio: "Das ist Tobias. Er ist Student und kommt aus Hamburg.", options: ["Uno studente di Amburgo", "Un insegnante di Amburgo", "Uno studente di Berlino"], why: "«Er ist Student und kommt aus Hamburg.»" }),
               speak("t-speak", ["de.satzbau.ja-nein-frage"], { text: "Bist du müde? Nein, ich bin nicht müde.", tr: "Sei stanco? No, non sono stanco.", why: "Intonazione ascendente nella domanda sì/no." }),
+            ],
+          },
+        ],
+      },
+      {
+        id: "u5-praesens",
+        title: T("Che cosa fai? Il presente dei verbi"),
+        goal: T("Coniugare i verbi regolari, «haben» e i verbi con cambio vocalico; mettere il verbo al secondo posto; fare domande con wer, was, wo, wann, wie."),
+        lessons: [
+          {
+            id: "l1-regelmaessig",
+            title: T("I verbi regolari e il verbo al secondo posto"),
+            objectives: [T("Coniugare al presente i verbi regolari"), T("Riconoscere i verbi che aggiungono -e- (arbeiten) o solo -t (heißen)"), T("Tenere il verbo coniugato in seconda posizione anche quando la frase comincia con un'altra parola")],
+            estimatedMinutes: 18,
+            explanation: [
+              {
+                type: "paragraph",
+                text: T(
+                  "Quasi tutti i verbi tedeschi finiscono in -en all'infinito (wohnen, lernen, trinken). Il presente si forma togliendo -en e aggiungendo una desinenza per ogni persona. Le desinenze sono le stesse per tutti i verbi regolari: imparale una volta e funzionano per centinaia di verbi.",
+                ),
+              },
+              {
+                type: "table",
+                caption: T("wohnen (abitare) — presente"),
+                headers: [T("Persona"), T("Desinenza"), T("wohnen"), T("Italiano")],
+                rows: [
+                  ["ich", "-e", "wohne", "abito"],
+                  ["du", "-st", "wohnst", "abiti"],
+                  ["er / sie / es", "-t", "wohnt", "abita"],
+                  ["wir", "-en", "wohnen", "abitiamo"],
+                  ["ihr", "-t", "wohnt", "abitate"],
+                  ["sie / Sie", "-en", "wohnen", "abitano / Lei abita"],
+                ],
+                speakColumns: [2],
+              },
+              {
+                type: "rule",
+                title: T("Radice in -t o -d: si aggiunge una -e-"),
+                text: T(
+                  "Se la radice finisce in -t o -d (arbeit-en, find-en), davanti a -st e -t si inserisce una -e- per poterla pronunciare: du arbeitest, er arbeitet, ihr arbeitet; du findest, er findet. Senza la -e- la desinenza sparirebbe nella pronuncia.",
+                ),
+              },
+              {
+                type: "rule",
+                title: T("Radice in -s, -ß, -z: con «du» solo -t"),
+                text: T("Se la radice finisce già con un suono sibilante (heiß-en, tanz-en), con «du» si aggiunge solo -t: du heißt, du tanzt. Per questo «du heißt» e «er heißt» sono uguali."),
+              },
+              {
+                type: "rule",
+                title: T("Il verbo coniugato sta al secondo posto"),
+                text: T(
+                  "Nella frase principale il verbo coniugato occupa sempre la seconda posizione. La prima può essere il soggetto, ma anche un'indicazione di tempo o di luogo: allora il soggetto si sposta DOPO il verbo. «Ich trinke am Morgen Kaffee» → «Am Morgen trinke ich Kaffee». In italiano diciamo «la mattina io bevo il caffè», e l'errore tipico è tradurre parola per parola: «Am Morgen ich trinke…» è sbagliato.",
+                ),
+              },
+              {
+                type: "examples",
+                items: [
+                  { target: "Ich wohne in Wien. Heute arbeite ich zu Hause.", translation: T("Abito a Vienna. Oggi lavoro da casa.") },
+                  { target: "Am Abend lernen wir Deutsch.", translation: T("La sera studiamo tedesco.") },
+                  { target: "Wie heißt du? — Ich heiße Paula.", translation: T("Come ti chiami? — Mi chiamo Paula.") },
+                ],
+              },
+              { type: "tip", text: T("Conta le posizioni, non le parole: «am Morgen» è un solo blocco e occupa da solo la prima posizione. Subito dopo deve venire il verbo.") },
+            ],
+            vocab: [
+              vocab("wohnen", "wohnen", "verb", "abitare", { forms: [["ich", "wohne"], ["du", "wohnst"], ["er/sie/es", "wohnt"]], coll: ["in Berlin wohnen", "allein wohnen"], freq: 1 }),
+              vocab("lernen", "lernen", "verb", "imparare, studiare", { forms: [["ich", "lerne"], ["du", "lernst"], ["er/sie/es", "lernt"]], coll: ["Deutsch lernen", "für eine Prüfung lernen"] }),
+              vocab("arbeiten", "arbeiten", "verb", "lavorare", { forms: [["ich", "arbeite"], ["du", "arbeitest"], ["er/sie/es", "arbeitet"], ["ihr", "arbeitet"]], notes: "Radice in -t: du arbeitest, er arbeitet.", coll: ["bei einer Firma arbeiten", "zu Hause arbeiten"] }),
+              vocab("trinken", "trinken", "verb", "bere", { forms: [["ich", "trinke"], ["du", "trinkst"], ["er/sie/es", "trinkt"]] }),
+              vocab("finden", "finden", "verb", "trovare", { forms: [["du", "findest"], ["er/sie/es", "findet"]], notes: "Radice in -d: du findest. Si usa anche per le opinioni: «Ich finde das gut» (lo trovo bello, mi piace)." }),
+              vocab("heute", "heute", "adverb", "oggi"),
+              vocab("am-abend", "am Abend", "phrase", "la sera", { notes: "Così anche am Morgen (la mattina), am Mittag, am Nachmittag." }),
+              vocab("zu-hause", "zu Hause", "phrase", "a casa (stato in luogo)", { notes: "Stato in luogo: «Ich bin zu Hause». Moto verso casa: «Ich gehe nach Hause»." }),
+            ],
+            generate: ["meaning_choice", "match"],
+            exercises: [
+              cloze("wohne", "grammar", ["de.verben.praesens"], { text: "Ich ___ in München.", answers: ["wohne"], tr: "Abito a Monaco.", why: "ich → radice + -e: wohne.", errors: [["wohnen", "grammar", "«wohnen» è l'infinito (o la forma di wir/sie). Con «ich»: «wohne»."]] }),
+              cloze("lernst", "grammar", ["de.verben.praesens"], { text: "Du ___ Deutsch.", answers: ["lernst"], tr: "Studi tedesco.", why: "du → radice + -st: lernst.", errors: [["lernt", "grammar", "«lernt» è la forma di er/sie/es o di ihr. Con «du»: «lernst»."]] }),
+              cloze("arbeitet", "grammar", ["de.verben.praesens"], {
+                text: "Mein Vater ___ in einer Bank.",
+                answers: ["arbeitet"],
+                tr: "Mio padre lavora in una banca.",
+                why: "Radice in -t: davanti alla desinenza -t si inserisce una -e-: arbeit-e-t.",
+                errors: [["arbeit", "morphology", "Manca la desinenza. La radice arbeit- finisce in -t, quindi si aggiunge -e- prima di -t: «arbeitet»."], ["arbeitt", "morphology", "Due -t non si pronunciano: la radice in -t vuole -et, «arbeitet»."]],
+              }),
+              cloze("heisst", "grammar", ["de.verben.praesens"], {
+                text: "Wie ___ du?",
+                answers: ["heißt", "heisst"],
+                tr: "Come ti chiami?",
+                why: "Radice in -ß: con «du» si aggiunge solo -t, «heißt».",
+                errors: [["heißst", "spelling", "Dopo -ß la -s della desinenza cade: «du heißt»."], ["heiße", "grammar", "«heiße» va con «ich». Con «du»: «heißt»."]],
+              }),
+              choice("verbzweit", "grammar", ["de.satzbau.verbzweit"], {
+                q: "Quale frase è corretta?",
+                native: true,
+                options: ["Am Abend trinke ich Tee.", "Am Abend ich trinke Tee.", "Am Abend trinkst ich Tee."],
+                why: "«Am Abend» occupa la prima posizione, il verbo la seconda, il soggetto viene dopo.",
+                wrong: { 1: ["syntax", "Il verbo deve restare in seconda posizione: dopo «Am Abend» viene subito «trinke», poi «ich»."], 2: ["grammar", "La posizione è giusta, ma con «ich» la forma è «trinke»."] },
+              }),
+              order("heute-lernt", ["de.satzbau.verbzweit"], { tokens: ["Heute", "lernt", "Paul", "Deutsch."], distractors: ["lernst"], tr: "Oggi Paul studia tedesco.", why: "«Heute» in prima posizione, il verbo in seconda, poi il soggetto." }),
+              translate("arbeite-mailand", "writing", ["de.verben.praesens"], {
+                src: "Lavoro a Milano.",
+                answers: ["Ich arbeite in Mailand.", "Ich arbeite in Milano."],
+                why: "ich arbeite; «Mailand» è il nome tedesco di Milano.",
+                errors: [["Ich arbeit in Mailand.", "morphology", "Con «ich» serve la desinenza -e: «arbeite»."], ["Arbeite in Mailand.", "grammar", "In tedesco il soggetto non si omette: «Ich arbeite…»."]],
+              }),
+              choice("read-lena", "reading", ["de.verben.praesens", "de.satzbau.verbzweit"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Leggi e rispondi.",
+                passage: "Lena wohnt in Köln. Sie arbeitet in einem Café. Am Abend lernt sie Italienisch.",
+                q: "Che cosa fa Lena la sera?",
+                options: ["Studia italiano", "Lavora in un caffè", "Torna a Colonia"],
+                why: "«Am Abend lernt sie Italienisch»: la sera studia italiano. Il lavoro al caffè non è collegato alla sera.",
+              }),
+              dictation("dict-lernen", ["de.verben.praesens"], { audio: "Wir lernen heute zu Hause.", tr: "Oggi studiamo a casa.", why: "wir → -en; «zu Hause» con la H maiuscola." }),
+              speak("speak-wohne", ["de.verben.praesens"], { text: "Ich wohne in Rom und arbeite in einem Büro.", tr: "Abito a Roma e lavoro in un ufficio.", why: "In «wohne» la h non si pronuncia: indica solo che la o è lunga." }),
+            ],
+          },
+          {
+            id: "l2-haben-vokalwechsel",
+            title: T("Haben, i verbi con cambio vocalico e le domande con W-"),
+            objectives: [T("Coniugare «haben»"), T("Riconoscere i verbi che cambiano vocale con du ed er/sie/es (fahren, essen, sprechen, lesen)"), T("Fare domande con wer, was, wo, wann, wie")],
+            estimatedMinutes: 20,
+            explanation: [
+              {
+                type: "table",
+                caption: T("haben (avere) — presente"),
+                headers: [T("Persona"), T("haben"), T("Italiano")],
+                rows: [
+                  ["ich", "habe", "ho"],
+                  ["du", "hast", "hai"],
+                  ["er / sie / es", "hat", "ha"],
+                  ["wir", "haben", "abbiamo"],
+                  ["ihr", "habt", "avete"],
+                  ["sie / Sie", "haben", "hanno / Lei ha"],
+                ],
+                speakColumns: [1],
+              },
+              {
+                type: "rule",
+                title: T("Verbi con cambio vocalico: solo con du ed er/sie/es"),
+                text: T(
+                  "Alcuni verbi molto frequenti cambiano la vocale della radice, ma SOLO alla 2ª e 3ª persona singolare. Le desinenze restano regolari. Tre tipi: a → ä (fahren: du fährst, er fährt; schlafen: du schläfst), e → i (essen: du isst, er isst; sprechen: du sprichst, er spricht), e → ie (lesen: du liest, er liest; sehen: du siehst, er sieht). Con ich, wir, ihr e sie la vocale non cambia: ich fahre, wir essen, ihr lest.",
+                ),
+              },
+              {
+                type: "table",
+                caption: T("Tre verbi a confronto"),
+                headers: [T("Persona"), T("fahren"), T("sprechen"), T("lesen")],
+                rows: [
+                  ["ich", "fahre", "spreche", "lese"],
+                  ["du", "fährst", "sprichst", "liest"],
+                  ["er / sie / es", "fährt", "spricht", "liest"],
+                  ["wir", "fahren", "sprechen", "lesen"],
+                  ["ihr", "fahrt", "sprecht", "lest"],
+                ],
+                speakColumns: [1, 2, 3],
+              },
+              {
+                type: "rule",
+                title: T("Domande con W-: parola interrogativa, verbo, soggetto"),
+                text: T(
+                  "Le domande aperte cominciano con una parola interrogativa: wer (chi), was (che cosa), wo (dove), woher (da dove), wann (quando), wie (come). Subito dopo viene il verbo coniugato, poi il soggetto: «Wo wohnst du?», «Was isst du?», «Wann fährt der Zug?». È la stessa regola del verbo al secondo posto.",
+                ),
+              },
+              {
+                type: "examples",
+                items: [
+                  { target: "Hast du heute Zeit? — Nein, ich fahre nach Leipzig.", translation: T("Hai tempo oggi? — No, vado a Lipsia.") },
+                  { target: "Was liest du? — Ich lese einen Roman.", translation: T("Che cosa leggi? — Leggo un romanzo.") },
+                  { target: "Sprichst du Italienisch? — Ja, ein bisschen.", translation: T("Parli italiano? — Sì, un po'.") },
+                ],
+              },
+              { type: "tip", text: T("«Wo» e «wer» ingannano un italofono: «wo» vuol dire dove (non «chi»), «wer» vuol dire chi. Ripeti: Wer bist du? Wo wohnst du?") },
+            ],
+            vocab: [
+              vocab("haben", "haben", "verb", "avere", { forms: [["ich", "habe"], ["du", "hast"], ["er/sie/es", "hat"], ["ihr", "habt"]], coll: ["Zeit haben", "Hunger haben", "Durst haben"], freq: 1 }),
+              vocab("fahren", "fahren", "verb", "andare (con un mezzo), guidare, partire", { forms: [["du", "fährst"], ["er/sie/es", "fährt"]], notes: "a → ä con du ed er/sie/es.", coll: ["mit dem Zug fahren", "nach Berlin fahren", "Auto fahren"] }),
+              vocab("essen", "essen", "verb", "mangiare", { forms: [["du", "isst"], ["er/sie/es", "isst"], ["ihr", "esst"]], notes: "e → i: du isst, er isst." }),
+              vocab("sprechen", "sprechen", "verb", "parlare", { forms: [["du", "sprichst"], ["er/sie/es", "spricht"]], notes: "e → i.", coll: ["Deutsch sprechen", "mit jemandem sprechen"] }),
+              vocab("lesen", "lesen", "verb", "leggere", { forms: [["du", "liest"], ["er/sie/es", "liest"], ["ihr", "lest"]], notes: "e → ie." }),
+              vocab("der-zug", "der Zug", "noun", "il treno", { gender: "m", forms: [["plurale", "die Züge"]] }),
+              vocab("wann", "wann", "adverb", "quando (nelle domande)"),
+              vocab("wer", "wer", "pronoun", "chi", { notes: "Attenzione: «wer» = chi, «wo» = dove." }),
+            ],
+            generate: ["meaning_choice", "match", "produce"],
+            exercises: [
+              cloze("hast", "grammar", ["de.verben.haben"], { text: "___ du heute Zeit?", answers: ["Hast"], tr: "Hai tempo oggi?", why: "du → hast (la b della radice cade).", errors: [["Habst", "morphology", "«haben» è irregolare con du ed er/sie/es: «du hast», «er hat»."]] }),
+              cloze("habt", "grammar", ["de.verben.haben"], { text: "Ihr ___ ein schönes Haus.", answers: ["habt"], tr: "Avete una bella casa.", why: "ihr → habt (regolare: radice hab- + -t)." }),
+              cloze("faehrt", "grammar", ["de.verben.vokalwechsel"], {
+                text: "Er ___ morgen nach Berlin.",
+                answers: ["fährt"],
+                tr: "Domani va a Berlino.",
+                why: "fahren cambia a → ä con er/sie/es: «fährt».",
+                errors: [["fahrt", "morphology", "La vocale cambia con er/sie/es: a → ä, «fährt». «fahrt» è la forma di «ihr»."]],
+              }),
+              cloze("isst", "grammar", ["de.verben.vokalwechsel"], {
+                text: "Was ___ du gern?",
+                answers: ["isst"],
+                tr: "Che cosa ti piace mangiare?",
+                why: "essen cambia e → i con du: «isst» (radice in -ss, quindi solo -t).",
+                errors: [["esst", "morphology", "«esst» è la forma di «ihr». Con «du» la vocale cambia: «isst»."], ["ist", "spelling", "«ist» è il verbo essere. Il verbo mangiare con «du» è «isst», con due s."]],
+              }),
+              cloze("spricht", "grammar", ["de.verben.vokalwechsel"], { text: "Anna ___ gut Spanisch.", answers: ["spricht"], tr: "Anna parla bene spagnolo.", why: "sprechen: e → i con er/sie/es, «spricht».", errors: [["sprecht", "morphology", "Con er/sie/es la vocale cambia: «spricht». «sprecht» va con «ihr»."]] }),
+              choice("wo-woher", "grammar", ["de.satzbau.w-frage"], {
+                q: "___ wohnst du? — In Hamburg.",
+                options: ["Wo", "Woher", "Wer"],
+                why: "Per il luogo in cui si abita si chiede «Wo?» (dove?).",
+                wrong: { 1: ["lexical", "«Woher» chiede la provenienza (da dove?): «Woher kommst du?». Per dove abiti: «Wo»."], 2: ["lexical", "«Wer» significa «chi», non «dove»."] },
+              }),
+              order("wann-zug", ["de.satzbau.w-frage", "de.verben.vokalwechsel"], { tokens: ["Wann", "fährt", "der", "Zug?"], distractors: ["fahrt"], tr: "Quando parte il treno?", why: "Parola interrogativa, verbo coniugato, soggetto." }),
+              match("w-woerter", ["de.satzbau.w-frage"], [["wer", "chi"], ["was", "che cosa"], ["wo", "dove"], ["wann", "quando"], ["wie", "come"]], "Le parole interrogative aprono la domanda; il verbo viene subito dopo."),
+              translate("was-liest", "writing", ["de.verben.vokalwechsel", "de.satzbau.w-frage"], {
+                src: "Che cosa leggi?",
+                answers: ["Was liest du?", "Was liest du"],
+                why: "lesen: e → ie con du; nella domanda con W- il verbo viene subito dopo «was».",
+                errors: [["Was lest du?", "morphology", "Con «du» lesen cambia vocale: «liest». «lest» è la forma di «ihr»."], ["Was du liest?", "syntax", "Nella domanda il verbo viene subito dopo la parola interrogativa: «Was liest du?»."]],
+              }),
+              choice("listen-jonas", "listening", ["de.verben.haben", "de.verben.vokalwechsel"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Ascolta e rispondi.",
+                audio: "Hallo, hier ist Jonas. Heute habe ich leider keine Zeit, ich fahre nach Leipzig. Am Sonntag habe ich Zeit.",
+                q: "🔊 Quando ha tempo Jonas?",
+                options: ["Domenica", "Oggi", "Questa sera"],
+                why: "«Heute habe ich leider keine Zeit … Am Sonntag habe ich Zeit»: oggi no, domenica sì.",
+              }),
+              speak("speak-liest", ["de.verben.vokalwechsel"], { text: "Was liest du? Ich lese ein Buch über Wien.", tr: "Che cosa leggi? Leggo un libro su Vienna.", why: "«ie» si legge i lunga: liest [liːst], Wien [viːn]." }),
+            ],
+          },
+          {
+            id: "test",
+            kind: "unit_test",
+            title: T("Verifica: il presente e le domande"),
+            objectives: [T("Dimostrare di saper coniugare verbi regolari, «haben» e verbi con cambio vocalico, e di rispettare la posizione del verbo")],
+            estimatedMinutes: 14,
+            exercises: [
+              cloze("t-findest", "grammar", ["de.verben.praesens"], { text: "Wie ___ du das Buch?", answers: ["findest"], tr: "Come trovi il libro? (Che te ne pare?)", why: "Radice in -d: du find-e-st." }),
+              cloze("t-wohnt", "grammar", ["de.verben.praesens"], { text: "Ihr ___ in Graz, oder?", answers: ["wohnt"], tr: "Abitate a Graz, vero?", why: "ihr → radice + -t: wohnt." }),
+              cloze("t-hat", "grammar", ["de.verben.haben"], { text: "Sie ___ zwei Kinder.", answers: ["hat", "haben"], tr: "Lei ha due figli. / Loro hanno due figli.", why: "«sie» può essere 3ª singolare (lei → hat) o plurale (loro → haben): senza contesto vanno bene entrambe." }),
+              cloze("t-schlaeft", "grammar", ["de.verben.vokalwechsel"], { text: "Das Baby ___ schon.", answers: ["schläft"], tr: "Il bambino dorme già.", why: "schlafen: a → ä con er/sie/es, «schläft».", errors: [["schlaft", "morphology", "Con er/sie/es la a diventa ä: «schläft»."]] }),
+              cloze("t-siehst", "grammar", ["de.verben.vokalwechsel"], { text: "___ du den Bus dort?", answers: ["Siehst"], tr: "Vedi l'autobus laggiù?", why: "sehen: e → ie con du, «siehst».", errors: [["Sehst", "morphology", "Con «du» la vocale cambia: e → ie, «siehst»."]] }),
+              choice("t-verbzweit", "grammar", ["de.satzbau.verbzweit"], {
+                q: "Quale frase è corretta?",
+                native: true,
+                options: ["Morgen fahren wir nach Salzburg.", "Morgen wir fahren nach Salzburg.", "Morgen fahren nach Salzburg wir."],
+                why: "«Morgen» in prima posizione, verbo in seconda, soggetto subito dopo.",
+                wrong: { 1: ["syntax", "Il verbo deve stare al secondo posto: «Morgen fahren wir…»."] },
+              }),
+              choice("t-wer", "grammar", ["de.satzbau.w-frage"], { q: "___ ist das? — Das ist meine Schwester.", options: ["Wer", "Wo", "Was"], why: "Si chiede di una persona: «Wer?» (chi?).", wrong: { 1: ["lexical", "«Wo» significa dove."] } }),
+              translate("t-sprichst", "writing", ["de.verben.vokalwechsel", "de.satzbau.ja-nein-frage"], {
+                src: "Parli tedesco?",
+                answers: ["Sprichst du Deutsch?", "Sprechen Sie Deutsch?"],
+                why: "Domanda sì/no: verbo in prima posizione. sprechen → du sprichst (oppure, formale, Sprechen Sie…?).",
+                errors: [["Sprechst du Deutsch?", "morphology", "Con «du» la vocale cambia: «sprichst»."], ["Du sprichst Deutsch?", "syntax", "Nella domanda sì/no il verbo va al primo posto: «Sprichst du…?»."]],
+              }),
+              choice("t-listen", "listening", ["de.verben.vokalwechsel"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Ascolta e rispondi.",
+                audio: "Meine Schwester heißt Mia. Sie wohnt in Bremen und spricht drei Sprachen. Am Wochenende liest sie viel.",
+                q: "🔊 Che cosa fa Mia nel fine settimana?",
+                options: ["Legge molto", "Va a Brema", "Studia tre lingue"],
+                why: "«Am Wochenende liest sie viel»: nel fine settimana legge molto.",
+              }),
+              speak("t-speak", ["de.satzbau.w-frage"], { text: "Wo wohnst du und was machst du am Abend?", tr: "Dove abiti e che cosa fai la sera?", why: "Nelle domande con W- l'intonazione di solito scende alla fine." }),
             ],
           },
         ],

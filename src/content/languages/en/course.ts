@@ -1,6 +1,6 @@
-/** English course for Italian speakers — A0 foundations + A1 "to be", articles. */
+/** English course for Italian speakers — A0 foundations + A1 "to be", articles, present simple. */
 import type { CourseDef, ModuleDef } from "../../types";
-import { T, choice, cloze, translate, order, dictation, speak, vocab } from "../../dsl";
+import { T, choice, cloze, translate, order, match, dictation, speak, vocab } from "../../dsl";
 import { buildLevels } from "../../cefr";
 import { enPlacement } from "./placement";
 import { enTopics } from "./topics";
@@ -302,7 +302,7 @@ const enA1: ModuleDef[] = [
   {
     id: "a1-everyday",
     title: T("Io e il mio mondo"),
-    description: T("Il verbo «to be», articoli e plurali."),
+    description: T("Il verbo «to be», articoli e plurali, il present simple per abitudini e routine."),
     units: [
       {
         id: "u3-to-be",
@@ -453,6 +453,237 @@ const enA1: ModuleDef[] = [
           },
         ],
       },
+      {
+        id: "u4-present-simple",
+        title: T("Abitudini e routine: il present simple"),
+        goal: T("Usare il present simple per abitudini e fatti: la -s della terza persona, negazioni e domande con do / does, gli avverbi di frequenza."),
+        lessons: [
+          {
+            id: "l1-present-simple",
+            title: T("Il present simple e la -s della terza persona"),
+            objectives: [T("Coniugare il present simple"), T("Scrivere e pronunciare la -s, -es, -ies della terza persona"), T("Distinguere abitudini (present simple) e azioni in corso")],
+            estimatedMinutes: 16,
+            explanation: [
+              {
+                type: "paragraph",
+                text: T(
+                  "Il present simple esprime abitudini, routine e fatti stabili: «I work in a bank», «She lives in Dublin», «Water boils at 100 degrees». La forma è semplicissima: il verbo base per tutte le persone, tranne he / she / it, che aggiungono -s. Il pronome soggetto è sempre obbligatorio.",
+                ),
+              },
+              {
+                type: "table",
+                caption: T("work (lavorare) — present simple"),
+                headers: [T("Persona"), T("work"), T("Italiano")],
+                rows: [
+                  ["I", "work", "lavoro"],
+                  ["you", "work", "lavori / lavorate"],
+                  ["he / she / it", "works", "lavora"],
+                  ["we", "work", "lavoriamo"],
+                  ["they", "work", "lavorano"],
+                ],
+                speakColumns: [1],
+              },
+              {
+                type: "rule",
+                title: T("Come si scrive la -s"),
+                text: T(
+                  "Di regola si aggiunge -s: works, lives, reads. Dopo -s, -sh, -ch, -x e -o si aggiunge -es: watches, washes, goes, does. Consonante + y diventa -ies: study → studies, (ma vocale + y resta: play → plays). Irregolare: have → has.",
+                ),
+              },
+              {
+                type: "rule",
+                title: T("Come si pronuncia la -s"),
+                text: T("[s] dopo suoni sordi (works, likes), [z] dopo suoni sonori (lives, plays), [ɪz] dopo suoni sibilanti (watches, washes, closes): qui la parola guadagna una sillaba."),
+              },
+              {
+                type: "rule",
+                title: T("Abitudine o azione in corso?"),
+                text: T(
+                  "In italiano «lavoro» vale sia per l'abitudine sia per adesso. In inglese il present simple descrive l'abitudine: «I work from home on Fridays». Per ciò che succede proprio ora si usa un'altra forma (present continuous: «I'm working now»), che studierai più avanti. Con «be» non si aggiunge un altro verbo: «He works», non «He is work».",
+                ),
+              },
+              {
+                type: "examples",
+                items: [
+                  { target: "My brother lives in Leeds and works in a school.", translation: T("Mio fratello abita a Leeds e lavora in una scuola.") },
+                  { target: "She watches the news every evening.", translation: T("Guarda il telegiornale ogni sera.") },
+                  { target: "We start work at nine and finish at five.", translation: T("Cominciamo a lavorare alle nove e finiamo alle cinque.") },
+                ],
+              },
+            ],
+            vocab: [
+              vocab("live", "live", "verb", "abitare, vivere", { ipa: "/lɪv/", forms: [["he/she/it", "lives"]], coll: ["live in London", "live alone", "live with someone"], freq: 1 }),
+              vocab("work-v", "work", "verb", "lavorare; funzionare", { ipa: "/wɜːk/", forms: [["he/she/it", "works"]], coll: ["work in a bank", "work from home", "work hard"], notes: "Anche «funzionare»: «The lift doesn't work»." }),
+              vocab("study", "study", "verb", "studiare", { forms: [["he/she/it", "studies"]], notes: "Consonante + y → -ies." }),
+              vocab("watch", "watch", "verb", "guardare (con attenzione, nel tempo)", { forms: [["he/she/it", "watches"]], coll: ["watch TV", "watch a film"], notes: "Si guarda la TV o un film: «watch». Per guardare un momento verso qualcosa: «look at»." }),
+              vocab("go", "go", "verb", "andare", { forms: [["he/she/it", "goes"]], coll: ["go to work", "go home", "go to bed"], notes: "«go home» senza «to»." }),
+              vocab("have-v", "have", "verb", "avere; fare (pasti, attività)", { forms: [["he/she/it", "has"]], coll: ["have breakfast", "have a shower", "have a coffee"] }),
+              vocab("every-day", "every day", "phrase", "ogni giorno", { notes: "Si mette di solito alla fine della frase: «I read every day»." }),
+              vocab("start", "start", "verb", "cominciare", { forms: [["he/she/it", "starts"]], syn: ["begin"], ant: ["finish"] }),
+            ],
+            generate: ["meaning_choice", "match"],
+            exercises: [
+              cloze("lives", "grammar", ["en.present-simple"], { text: "My sister ___ in London. (live)", answers: ["lives"], tr: "Mia sorella abita a Londra.", why: "she → verbo + -s: lives.", errors: [["live", "grammar", "Con he / she / it il present simple vuole la -s: «lives»."]] }),
+              cloze("watches", "grammar", ["en.present-simple.spelling"], { text: "He ___ TV every evening. (watch)", answers: ["watches"], tr: "Guarda la TV ogni sera.", why: "Dopo -ch si aggiunge -es: watches.", errors: [["watchs", "spelling", "Dopo -ch, -sh, -s, -x, -o si scrive -es: «watches»."], ["watch", "grammar", "Con he serve la -es: «watches»."]] }),
+              cloze("studies", "grammar", ["en.present-simple.spelling"], { text: "Tom ___ biology at university. (study)", answers: ["studies"], tr: "Tom studia biologia all'università.", why: "Consonante + y → -ies: studies.", errors: [["studys", "spelling", "Consonante + y diventa -ies: «studies»."]] }),
+              cloze("has", "grammar", ["en.present-simple.spelling"], { text: "She ___ two brothers. (have)", answers: ["has"], tr: "Ha due fratelli.", why: "have è irregolare: she has.", errors: [["haves", "morphology", "«have» alla terza persona è irregolare: «has»."], ["have", "grammar", "Con she: «has»."]] }),
+              choice("works-hospital", "grammar", ["en.present-simple"], {
+                q: "Quale frase è corretta?",
+                native: true,
+                options: ["My father works in a hospital.", "My father work in a hospital.", "My father is work in a hospital."],
+                why: "Present simple, terza persona: works.",
+                wrong: { 1: ["grammar", "Manca la -s della terza persona: «works»."], 2: ["grammar", "Non si aggiunge «is» davanti a un verbo al present simple: «My father works»."] },
+              }),
+              order("start-nine", ["en.present-simple"], { tokens: ["We", "start", "work", "at", "nine."], distractors: ["starts"], tr: "Cominciamo a lavorare alle nove.", why: "Con we il verbo resta alla forma base: start." }),
+              translate("work-bank", "writing", ["en.present-simple", "en.grammar.subject-pronoun"], {
+                src: "Lavoro in una banca.",
+                answers: ["I work in a bank.", "I work at a bank.", "I work for a bank."],
+                why: "Il pronome «I» è obbligatorio; con I il verbo non prende la -s.",
+                errors: [["Work in a bank.", "grammar", "In inglese il pronome soggetto non si omette: «I work…»."], ["I works in a bank.", "grammar", "La -s si aggiunge solo con he / she / it."]],
+              }),
+              choice("read-sara", "reading", ["en.present-simple"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Leggi e rispondi.",
+                passage: "Sara lives in Dublin. She works in a café in the morning and she studies English in the evening. On Sundays she goes to the beach with her friends.",
+                q: "Che cosa fa Sara la domenica?",
+                options: ["Va al mare con gli amici", "Studia inglese", "Lavora in un caffè"],
+                why: "«On Sundays she goes to the beach with her friends». Studia la sera e lavora la mattina.",
+              }),
+              dictation("dict-goes", ["en.present-simple.spelling"], { audio: "She goes to work by bus.", tr: "Va al lavoro in autobus.", why: "go → goes; «by bus» senza articolo." }),
+              speak("speak-watches", ["en.present-simple.spelling"], { text: "He watches TV and she reads a book.", tr: "Lui guarda la TV e lei legge un libro.", why: "watches [ˈwɒtʃɪz]: dopo -ch la -es aggiunge una sillaba; reads [riːdz]." }),
+            ],
+          },
+          {
+            id: "l2-do-does",
+            title: T("Do e does: negazioni, domande e avverbi di frequenza"),
+            objectives: [T("Formare negazioni con don't / doesn't"), T("Formare domande e risposte brevi con do / does"), T("Collocare always, usually, often, sometimes, never nella frase")],
+            estimatedMinutes: 18,
+            explanation: [
+              {
+                type: "rule",
+                title: T("Negazioni e domande hanno bisogno di do"),
+                text: T(
+                  "Al present simple «not» non si attacca direttamente al verbo: serve l'ausiliare do (does con he / she / it). Negazione: I don't (do not) work, she doesn't (does not) work. Domanda: Do you work? Does she work? Dopo do / does il verbo torna alla forma base, senza -s: la -s è già in «does».",
+                ),
+              },
+              {
+                type: "table",
+                caption: T("Present simple: le tre forme"),
+                headers: [T("Forma"), T("I / you / we / they"), T("he / she / it")],
+                rows: [
+                  ["affermativa", "I live here.", "She lives here."],
+                  ["negativa", "I don't live here.", "She doesn't live here."],
+                  ["domanda", "Do you live here?", "Does she live here?"],
+                  ["risposta breve", "Yes, I do. / No, I don't.", "Yes, she does. / No, she doesn't."],
+                ],
+                speakColumns: [1, 2],
+              },
+              {
+                type: "rule",
+                title: T("Domande con le parole interrogative"),
+                text: T("Parola interrogativa + do / does + soggetto + verbo base: «Where do you live?», «What does he do?» (che lavoro fa?), «When does the film start?». Con «be» invece non serve do: «Where are you from?»."),
+              },
+              {
+                type: "rule",
+                title: T("Gli avverbi di frequenza"),
+                text: T(
+                  "always (sempre), usually (di solito), often (spesso), sometimes (a volte), never (mai). Si mettono PRIMA del verbo principale («I usually get up at seven»), ma DOPO «be» («She is always late»). «Never» è già negativo: «I never drink coffee», non «I don't never drink».",
+                ),
+              },
+              {
+                type: "examples",
+                items: [
+                  { target: "Do you like jazz? — Yes, I do, but my wife doesn't.", translation: T("Ti piace il jazz? — Sì, ma a mia moglie no.") },
+                  { target: "What does your brother do? — He's a nurse.", translation: T("Che lavoro fa tuo fratello? — È infermiere.") },
+                  { target: "We often eat out, but we never go to expensive restaurants.", translation: T("Mangiamo spesso fuori, ma non andiamo mai in ristoranti cari.") },
+                ],
+              },
+              { type: "tip", text: T("Nella risposta breve si ripete l'ausiliare, non il verbo: «Do you smoke? — No, I don't.» Rispondere solo «No» è possibile ma suona brusco.") },
+            ],
+            vocab: [
+              vocab("always", "always", "adverb", "sempre", { ipa: "/ˈɔːlweɪz/" }),
+              vocab("usually", "usually", "adverb", "di solito", { ipa: "/ˈjuːʒuəli/" }),
+              vocab("often", "often", "adverb", "spesso", { ipa: "/ˈɒfn/", notes: "La t di solito non si pronuncia." }),
+              vocab("sometimes", "sometimes", "adverb", "a volte", { notes: "Può stare anche all'inizio della frase: «Sometimes I walk to work»." }),
+              vocab("never", "never", "adverb", "mai", { notes: "È già negativo: non si usa con don't." }),
+              vocab("get-up", "get up", "verb", "alzarsi", { notes: "Verbo frasale: «I get up at seven»." }),
+              vocab("weekend", "weekend", "noun", "fine settimana", { notes: "Inglese britannico «at the weekend», americano «on the weekend»." }),
+              vocab("like-v", "like", "verb", "piacere (a qualcuno)", { forms: [["he/she/it", "likes"]], notes: "La costruzione è rovesciata rispetto all'italiano: «I like jazz» = mi piace il jazz." }),
+            ],
+            generate: ["meaning_choice", "match", "produce"],
+            exercises: [
+              cloze("dont", "grammar", ["en.present-simple.negative"], { text: "I ___ like coffee.", answers: ["don't", "do not"], tr: "Non mi piace il caffè.", why: "Negazione con I: don't + verbo base.", errors: [["not", "grammar", "Al present simple serve l'ausiliare: «I don't like»."], ["doesn't", "grammar", "«doesn't» va con he / she / it. Con I: «don't»."]] }),
+              cloze("doesnt", "grammar", ["en.present-simple.negative"], { text: "She ___ work on Fridays.", answers: ["doesn't", "does not"], tr: "Non lavora il venerdì.", why: "Con she: doesn't + verbo base.", errors: [["don't", "grammar", "Con he / she / it la negazione è «doesn't»."]] }),
+              cloze("do-you", "grammar", ["en.present-simple.questions"], { text: "___ you speak French?", answers: ["Do"], tr: "Parli francese?", why: "Domanda al present simple: Do + soggetto + verbo base.", errors: [["Are", "grammar", "Calco dall'italiano: con un verbo diverso da «be» la domanda si fa con «Do»."]] }),
+              cloze("does-live", "grammar", ["en.present-simple.questions"], { text: "Does he ___ in Rome?", answers: ["live"], tr: "Abita a Roma?", why: "Dopo does il verbo torna alla forma base: la -s è già in «does».", errors: [["lives", "grammar", "La -s va su «does», non sul verbo: «Does he live…?»."]] }),
+              choice("doesnt-eat", "grammar", ["en.present-simple.negative"], {
+                q: "Quale frase è corretta?",
+                native: true,
+                options: ["She doesn't eat meat.", "She doesn't eats meat.", "She not eats meat."],
+                why: "doesn't + verbo base.",
+                wrong: { 1: ["grammar", "La -s compare una volta sola, su «doesn't»: «She doesn't eat»."], 2: ["grammar", "La negazione al present simple richiede l'ausiliare: «She doesn't eat»."] },
+              }),
+              choice("usually-position", "grammar", ["en.frequency-adverbs"], {
+                q: "Quale frase è corretta?",
+                native: true,
+                options: ["I usually get up at seven.", "I get up usually at seven.", "I am usually get up at seven."],
+                why: "L'avverbio di frequenza va prima del verbo principale.",
+                wrong: { 1: ["naturalness", "L'avverbio di frequenza si mette prima del verbo: «I usually get up…»."], 2: ["grammar", "Non si aggiunge «am» davanti a un altro verbo: «I usually get up»."] },
+              }),
+              order("always-late", ["en.frequency-adverbs", "en.be.present"], { tokens: ["She", "is", "always", "late."], distractors: ["does"], tr: "È sempre in ritardo.", why: "Con be l'avverbio di frequenza va dopo il verbo." }),
+              match("frequency", ["en.frequency-adverbs"], [["always", "sempre"], ["usually", "di solito"], ["often", "spesso"], ["sometimes", "a volte"], ["never", "mai"]], "Dal più frequente al meno frequente: always, usually, often, sometimes, never."),
+              translate("doesnt-saturday", "writing", ["en.present-simple.negative"], {
+                src: "Non lavora il sabato. (lui)",
+                answers: ["He doesn't work on Saturdays.", "He does not work on Saturdays.", "He doesn't work on Saturday.", "He does not work on Saturday."],
+                why: "he → doesn't + verbo base; con i giorni della settimana si usa «on».",
+                errors: [["He don't work on Saturdays.", "grammar", "Con he la negazione è «doesn't»."], ["He doesn't works on Saturdays.", "grammar", "Dopo doesn't il verbo resta alla forma base: «work»."]],
+              }),
+              choice("listen-mark", "listening", ["en.present-simple", "en.frequency-adverbs"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Ascolta e rispondi.",
+                audio: "Hi, I'm Mark. I usually go to the gym after work, but I never go on Mondays. On Mondays I cook dinner for my family.",
+                q: "🔊 Che cosa fa Mark il lunedì?",
+                options: ["Prepara la cena per la famiglia", "Va in palestra", "Lavora fino a tardi"],
+                why: "«I never go on Mondays. On Mondays I cook dinner for my family.»",
+              }),
+              speak("speak-do-you", ["en.present-simple.questions"], { text: "Do you often go to the cinema? No, I don't. I never have time.", tr: "Vai spesso al cinema? No. Non ho mai tempo.", why: "Nella domanda sì/no la voce sale alla fine; «don't» porta l'accento nella risposta breve." }),
+            ],
+          },
+          {
+            id: "test",
+            kind: "unit_test",
+            title: T("Verifica: il present simple"),
+            objectives: [T("Dimostrare di saper usare il present simple in tutte le forme e gli avverbi di frequenza")],
+            estimatedMinutes: 12,
+            exercises: [
+              cloze("t-goes", "grammar", ["en.present-simple.spelling"], { text: "My brother ___ to school by bike. (go)", answers: ["goes"], tr: "Mio fratello va a scuola in bici.", why: "go → goes (-es dopo -o)." }),
+              cloze("t-closes", "grammar", ["en.present-simple"], { text: "The shop ___ at eight. (close)", answers: ["closes"], tr: "Il negozio chiude alle otto.", why: "it → closes; si pronuncia [ˈkləʊzɪz]." }),
+              cloze("t-does", "grammar", ["en.present-simple.questions"], { text: "___ your sister work here?", answers: ["Does"], tr: "Tua sorella lavora qui?", why: "Soggetto alla terza persona singolare: Does." }),
+              cloze("t-dont-live", "grammar", ["en.present-simple.negative"], { text: "They ___ in London. (not / live)", answers: ["don't live", "do not live"], tr: "Non abitano a Londra.", why: "they → don't + verbo base." }),
+              choice("t-short", "grammar", ["en.present-simple.questions"], { q: "Does she like jazz? — Yes, she ___.", options: ["does", "likes", "is"], why: "La risposta breve riprende l'ausiliare: «Yes, she does»." }),
+              choice("t-never-be", "grammar", ["en.frequency-adverbs"], { q: "Quale frase è corretta?", native: true, options: ["We are never at home on Sundays.", "We never are at home on Sundays.", "We don't never stay at home on Sundays."], why: "Con be l'avverbio va dopo il verbo; «never» non si combina con don't.", wrong: { 2: ["grammar", "«never» è già negativo: non serve «don't»."] } }),
+              translate("t-usually-tea", "writing", ["en.frequency-adverbs"], {
+                src: "Di solito bevo il tè.",
+                answers: ["I usually drink tea.", "Usually I drink tea.", "I usually have tea.", "I usually drink tea"],
+                why: "Avverbio di frequenza prima del verbo; il tè in generale senza articolo.",
+                errors: [["I usually drink the tea.", "grammar", "Parlando del tè in generale non si usa l'articolo: «drink tea»."], ["I drink usually tea.", "syntax", "L'avverbio va prima del verbo: «I usually drink tea»."]],
+              }),
+              choice("t-listen", "listening", ["en.present-simple"], {
+                nativeOptions: true,
+                native: true,
+                instr: "Ascolta e rispondi.",
+                audio: "My parents live in a small town near Cork. My dad works in a hotel and my mum teaches music. They always visit us at Christmas.",
+                q: "🔊 Che lavoro fa la madre?",
+                options: ["Insegna musica", "Lavora in un albergo", "Lavora a Cork"],
+                why: "«My mum teaches music». In albergo lavora il padre.",
+              }),
+              speak("t-speak", ["en.present-simple.questions"], { text: "Where does she live? She lives in Glasgow.", tr: "Dove abita? Abita a Glasgow.", why: "lives [lɪvz]: dopo un suono sonoro la -s si pronuncia [z]." }),
+            ],
+          },
+        ],
+      },
     ],
   },
 ];
@@ -462,7 +693,7 @@ export const english: CourseDef = {
   name: T("Inglese"),
   nativeName: "English",
   status: "available",
-  contentVersion: 2,
+  contentVersion: 3,
   config: {
     script: { code: "Latn", name: T("Alfabeto latino"), direction: "ltr", usesSpaces: true, hasLetterCase: true },
     speech: {

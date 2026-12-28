@@ -16,7 +16,7 @@ export const german: CourseDef = {
   name: T("Tedesco"),
   nativeName: "Deutsch",
   status: "available",
-  contentVersion: 2,
+  contentVersion: 3,
   config: {
     script: { code: "Latn", name: T("Alfabeto latino (con ä, ö, ü, ß)"), direction: "ltr", usesSpaces: true, hasLetterCase: true },
     speech: {
