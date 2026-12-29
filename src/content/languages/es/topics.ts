@@ -98,4 +98,8 @@ export const esTopics: Record<string, string> = {
   "es.ascolto.inferenza": "Ascolto: informazioni implicite",
   "es.ascolto.parole": "Ascolto: riconoscere le parole nel parlato",
   "es.ascolto.dettato": "Ascolto: dettato",
+  "es.imperfecto": "Pretérito imperfecto",
+  "es.imperfecto.irregulares": "Imperfecto: ser, ir, ver",
+  "es.imperfecto-indefinido": "Imperfecto e indefinido nel racconto",
+  "es.gerundio": "Gerundio ed estar + gerundio",
 };

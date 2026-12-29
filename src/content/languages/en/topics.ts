@@ -81,4 +81,7 @@ export const enTopics: Record<string, string> = {
   "en.ascolto.inferenza": "Ascolto: informazioni implicite",
   "en.ascolto.parole": "Ascolto: riconoscere le parole nel parlato",
   "en.ascolto.dettato": "Ascolto: dettato",
+  "en.comparatives.spelling": "Comparativi: ortografia",
+  "en.superlatives": "Superlativi",
+  "en.as-as": "as … as",
 };

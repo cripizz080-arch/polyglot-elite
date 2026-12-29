@@ -82,4 +82,6 @@ export const deTopics: Record<string, string> = {
   "de.ascolto.inferenza": "Ascolto: informazioni implicite",
   "de.ascolto.parole": "Ascolto: riconoscere le parole nel parlato",
   "de.ascolto.dettato": "Ascolto: dettato",
+  "de.modalverben": "Verbi modali",
+  "de.praeteritum": "Präteritum",
 };

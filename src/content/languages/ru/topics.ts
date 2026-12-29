@@ -89,4 +89,5 @@ export const ruTopics: Record<string, string> = {
   "ru.ascolto.inferenza": "Ascolto: informazioni implicite",
   "ru.ascolto.parole": "Ascolto: riconoscere le parole nel parlato",
   "ru.ascolto.dettato": "Ascolto: dettato",
+  "ru.glagol.budushchee": "Futuro (imperfettivo e perfettivo)",
 };
