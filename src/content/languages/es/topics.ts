@@ -102,4 +102,5 @@ export const esTopics: Record<string, string> = {
   "es.imperfecto.irregulares": "Imperfecto: ser, ir, ver",
   "es.imperfecto-indefinido": "Imperfecto e indefinido nel racconto",
   "es.gerundio": "Gerundio ed estar + gerundio",
+  "es.superlativos": "Superlativi",
 };

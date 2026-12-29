@@ -19,7 +19,7 @@ Fatto:
 - Stima dinamica del livello per competenza da tutte le attività valutate (lezioni, letture, ascolti, scrittura, parlato, esami), basata su qualità, quantità e stabilità nel tempo; il livello del corso sale solo con un profilo affidabile.
 
 Manca:
-- A1 completo nelle quattro lingue (presente, famiglia, giornata e orari, cibo e acquisti, città e indicazioni). A2 avviato con il passato (Perfekt; pretérito perfecto e indefinido; passato e aspetto in russo; past simple). Seconda unità A2: dativo (tedesco, russo), pronomi complemento (spagnolo), futuro (inglese). Terza unità A2: verbi modali e Präteritum (tedesco), imperfecto e racconto (spagnolo), futuro e verbi di moto (russo), comparativi e superlativi (inglese). Prossime unità A2: comparativi in tedesco, spagnolo e russo; present perfect in inglese; casa e salute; poi B1.
+- A1 completo nelle quattro lingue (presente, famiglia, giornata e orari, cibo e acquisti, città e indicazioni). A2 avviato con il passato (Perfekt; pretérito perfecto e indefinido; passato e aspetto in russo; past simple). Seconda unità A2: dativo (tedesco, russo), pronomi complemento (spagnolo), futuro (inglese). Terza unità A2: verbi modali e Präteritum (tedesco), imperfecto e racconto (spagnolo), futuro e verbi di moto (russo), comparativi e superlativi (inglese). Quarta unità A2: comparativo e superlativo (tedesco, spagnolo, russo), present perfect (inglese). Prossime unità A2: casa e salute, Nebensätze con weil / dass (tedesco), futuro e condizionale (spagnolo), genitivo e strumentale (russo), modali e obblighi (inglese); poi B1.
 - Contenuti A2, B1, B2, C1, C2 (priorità assoluta).
 - Esami di fine modulo e di fine livello.
 

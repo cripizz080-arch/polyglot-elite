@@ -84,4 +84,6 @@ export const enTopics: Record<string, string> = {
   "en.comparatives.spelling": "Comparativi: ortografia",
   "en.superlatives": "Superlativi",
   "en.as-as": "as … as",
+  "en.present-perfect.just-already-yet": "Present perfect: just, already, yet",
+  "en.present-perfect.for-since": "Present perfect: for e since",
 };

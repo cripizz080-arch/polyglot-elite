@@ -90,4 +90,6 @@ export const ruTopics: Record<string, string> = {
   "ru.ascolto.parole": "Ascolto: riconoscere le parole nel parlato",
   "ru.ascolto.dettato": "Ascolto: dettato",
   "ru.glagol.budushchee": "Futuro (imperfettivo e perfettivo)",
+  "ru.samyy": "Superlativo con самый",
+  "ru.padezhi.roditelnyy": "Caso genitivo",
 };

@@ -84,4 +84,6 @@ export const deTopics: Record<string, string> = {
   "de.ascolto.dettato": "Ascolto: dettato",
   "de.modalverben": "Verbi modali",
   "de.praeteritum": "Präteritum",
+  "de.komparativ": "Comparativo",
+  "de.superlativ": "Superlativo",
 };
