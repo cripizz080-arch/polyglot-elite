@@ -103,4 +103,7 @@ export const esTopics: Record<string, string> = {
   "es.imperfecto-indefinido": "Imperfecto e indefinido nel racconto",
   "es.gerundio": "Gerundio ed estar + gerundio",
   "es.superlativos": "Superlativi",
+  "es.futuro": "Futuro semplice",
+  "es.futuro.irregulares": "Futuro: radici irregolari",
+  "es.condicional": "Condizionale semplice",
 };

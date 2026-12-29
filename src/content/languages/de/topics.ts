@@ -86,4 +86,5 @@ export const deTopics: Record<string, string> = {
   "de.praeteritum": "Präteritum",
   "de.komparativ": "Comparativo",
   "de.superlativ": "Superlativo",
+  "de.indirekte-frage": "Domande indirette (ob, wo, wann…)",
 };

@@ -86,4 +86,8 @@ export const enTopics: Record<string, string> = {
   "en.as-as": "as … as",
   "en.present-perfect.just-already-yet": "Present perfect: just, already, yet",
   "en.present-perfect.for-since": "Present perfect: for e since",
+  "en.modals.obligation": "must, have to, mustn't, don't have to",
+  "en.modals.advice": "should e i consigli",
+  "en.modals.ability": "could: capacità nel passato",
+  "en.modals.requests": "could: richieste e proposte",
 };

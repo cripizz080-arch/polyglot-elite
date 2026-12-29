@@ -92,4 +92,6 @@ export const ruTopics: Record<string, string> = {
   "ru.glagol.budushchee": "Futuro (imperfettivo e perfettivo)",
   "ru.samyy": "Superlativo con самый",
   "ru.padezhi.roditelnyy": "Caso genitivo",
+  "ru.padezhi.tvoritelnyy": "Caso strumentale",
+  "ru.mestoimeniya": "Pronomi personali nei casi",
 };
